@@ -442,9 +442,28 @@ a.tbtn{text-decoration:none}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 }
 </style>
+<script>
+(function(){
+  var modern=true;
+  try { new Function('return ({x:1})?.x')(); }
+  catch(e){ modern=false; }
+  modern=modern&&typeof Promise!=='undefined'&&typeof fetch==='function'&&typeof TextDecoder==='function'&&typeof crypto!=='undefined';
+  if(!modern) document.documentElement.className+=' unsupported-browser';
+})();
+</script>
 <script src="/js/beacon.js" defer></script>
 </head>
 <body>
+<style>
+html.unsupported-browser #app,html.unsupported-browser .bottom,html.unsupported-browser .topbar{display:none!important}
+html.unsupported-browser .browser-fallback{display:block!important}
+.browser-fallback{display:none;max-width:680px;margin:12vh auto;padding:24px;border:1px solid rgba(242,241,236,.22)}
+</style>
+<div class="browser-fallback">
+  <div style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;color:#d9c7a3">LUT ARCHIVE</div>
+  <h1 style="font-size:24px;margin:16px 0">请更新浏览器</h1>
+  <p style="line-height:1.7;color:rgba(242,241,236,.72)">该浏览器无法运行当前 RAW 管线。请使用最新版 Chrome、Edge、Firefox 或 Safari（需要 WebGL2）。</p>
+</div>
 <noscript>
 <div style="position:fixed;inset:0;z-index:99;background:#0a0a0b;color:#f2f1ec;padding:9vh 24px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;overflow:auto">
   <p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;color:#d9c7a3">LUT ARCHIVE</p>
