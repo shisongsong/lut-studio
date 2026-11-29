@@ -62,8 +62,10 @@ export const LOOKS = [
   { id: 'airy-cream', file: 'airy-cream.cube', name: '奶油高光', en: 'Cream Highlight', cat: 'airy', catLabel: '空气感', tag: '柔肩、暖白、低对比', featured: false },
 
   // 徕卡
-  { id: 'leica-classic', file: 'leica-classic.cube', name: '徕卡经典', en: 'Leica Classic', cat: 'leica', catLabel: '徕卡', tag: '暖调深黑、红润低饱和', featured: true },
-  { id: 'leica-modern', file: 'leica-modern.cube', name: '徕卡现代', en: 'Leica Modern', cat: 'leica', catLabel: '徕卡', tag: '干净中性，红黄鲜活', featured: false },
+  // 经典 / 现代 是从真实 Leica 参考照片实测拟合的 LUT（luts-measured/），
+  // 其余四支仍是手写近似。
+  { id: 'leica-classic', file: 'leica-classic.cube', name: '徕卡经典', en: 'Leica Classic', cat: 'leica', catLabel: '徕卡', tag: '实测：亮调、暖高光、温和饱和', featured: true },
+  { id: 'leica-modern', file: 'leica-modern.cube', name: '徕卡现代', en: 'Leica Modern', cat: 'leica', catLabel: '徕卡', tag: '实测：中性自然、明亮阴影', featured: false },
   { id: 'leica-vivid', file: 'leica-vivid.cube', name: '徕卡鲜艳', en: 'Leica Vivid', cat: 'leica', catLabel: '徕卡', tag: '高饱和高对比，浓郁色彩', featured: false },
   { id: 'leica-ccd', file: 'leica-ccd.cube', name: '徕卡 CCD', en: 'Leica CCD', cat: 'leica', catLabel: '徕卡', tag: '洋红阴影，CCD 数码味', featured: false },
   { id: 'leica-mono', file: 'leica-mono.cube', name: '徕卡黑白', en: 'Leica Mono', cat: 'leica', catLabel: '徕卡', tag: '红滤镜黑白，肤色明亮', featured: false },

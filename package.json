@@ -29,7 +29,9 @@
     "build:versions": "node scripts/build-versions.mjs",
     "build:zip": "node scripts/build-cube-zip.mjs",
     "build:cubes": "node scripts/build-cube-files.mjs",
-    "build:previews": "node scripts/build-look-previews.mjs"
+    "build:previews": "node scripts/build-look-previews.mjs",
+    "test:looks": "node scripts/test-look-pack.mjs",
+    "test": "npm run test:tone && npm run test:looks"
   },
   "devDependencies": {
     "wrangler": "^4.85.0"

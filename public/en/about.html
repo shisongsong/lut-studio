@@ -227,7 +227,7 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 <p>Auto Tone uses the same measured anchors: it takes a target placement from a percentile heuristic, then solves shadows/highlights/whites/blacks against the actual rendered histogram and never darkens or further clips the frame. The exposure slider is an offset from the as-opened auto exposure (0 keeps the baseline). At 100 % the export renders the in-memory full-resolution frame in tiles, so the JPEG matches the displayed pipeline.</p>
 
 <h2 id="looks">LUTs</h2>
-<p>The 64 built-in looks come from the original recipes in <code>scripts/looks.mjs</code>, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The same looks ship as standard <code>.cube</code> files in the repository, ready for Resolve, Premiere or Photoshop. They approximate the named film stocks and camera profiles; they are not vendor-published LUT data.</p>
+<p>The 64 built-in looks come from the original recipes in <code>scripts/looks.mjs</code>, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The same looks ship as standard <code>.cube</code> files in the repository, ready for Resolve, Premiere or Photoshop. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
 
 <h2 id="limits">Limits</h2>
 <ul>

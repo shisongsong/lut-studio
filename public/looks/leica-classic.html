@@ -79,10 +79,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "这是柯达/富士/厂商的官方数据吗？",
+      "name": "这是 Leica 官方的 LUT 吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "不是。这是为本站写的原创配方，风格上参考该型号的外观；不含胶片扫描数据，也不含厂商 LUT 数据。"
+        "text": "不是。这是用真实 Leica 参考照片拟合出来的 33³ 色彩变换：参考来源、拟合方法和实测误差写在 luts-measured/README.md。它不含厂商发布的 LUT 文件，也不含厂商数据；参考照片本身没有随仓库分发。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么和上一版的徕卡经典不一样？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "上一版是按描述手写的参数曲线，和真实 Leica 输出差得很远：在参考对上平均 ΔE00 约 9.8，而“什么都不套”是 8.0，旧配方比不调还偏。这一版换成实测拟合后是 3.2。"
       }
     },
     {
@@ -90,7 +98,7 @@
       "name": "能用在 Premiere 或 Resolve 吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "可以。下载的 .cube 是标准 33³ LUT，按页面里的路径导入即可。Lightroom Classic 不能直接读 .cube，但可以在 Photoshop 的 Camera Raw 里包成 .xmp 配置再在配置文件浏览器里使用。"
+        "text": "可以。下载的 .cube 是标准 33³ LUT，按页面里的路径导入即可。Lightroom Classic 不能直接读 .cube，但可以先用 Photoshop 的 Camera Raw 把它包成配置文件。"
       }
     }
   ]
@@ -204,17 +212,17 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 <div class="wrap">
   <p class="crumbs"><a href="/">首页</a><span>/</span>徕卡经典：在浏览器里预览，下载 .cube</p><p class="kicker">徕卡 · LOOK</p>
   <h1>徕卡经典：在浏览器里预览，下载 .cube</h1>
-  <p class="lede">暖调深黑、红润低饱和。这一页给出它在同一张示例照片上的实际效果、适合的拍摄题材，以及和相邻两款的差别；可以直接在编辑器里套用，也可以下载这一支 .cube。</p>
+  <p class="lede">实测：亮调、暖高光、温和饱和。这一页给出它在同一张示例照片上的实际效果、适合的拍摄题材，以及和相邻两款的差别；可以直接在编辑器里套用，也可以下载这一支 .cube。</p>
   <p class="crumbs"><span>更新 2026-11-25</span><span>3 分钟</span></p>
 </div>
 <figure class="figure"><img src="/photos/looks/before.jpg" width="1200" height="801" alt="示例照片的原始显影：没有套 LUT 的中性渲染" loading="lazy"><figcaption>原片：没有套 LUT 的中性显影（同一张示例照片）。</figcaption></figure>
 <figure class="figure"><img src="/photos/looks/leica-classic.jpg" width="1200" height="801" alt="徕卡经典 套用在示例照片上的效果" loading="lazy"><figcaption>徕卡经典：强度 100% 时的显影结果。</figcaption></figure>
 <h2 id="what">徕卡经典 是什么</h2>
-<p>这支的暖是琥珀色的：红通道整体抬高、蓝通道压低，红比蓝多的地方再往红里加一点，画面像蒙了一层旧式暖光。黑位收得深，红通道的对比比蓝更陡，暖色的分离更明显，高光提前一点开始柔和收肩。绿色和蓝色被稍微提了一点饱和，肤色被单独按住。</p>
+<p>这一支不是手写曲线，而是从真实的 Leica Q3「Leica Classic」JPEG 与同机位 RAW 导出逐像素拟合出来的：中间调大幅提亮（128 灰约到 186），阴影保持中性、高光转暖（b* 约 +6），对比比中性略陡（约 1.2 倍），饱和度温和，没有夸张的琥珀色罩。黑位不压死、白位留有余量（约 240），所以在强反差场景里也不容易炸掉。</p>
 <h2 id="use">适合什么照片</h2>
-<ul><li>傍晚暖光下的街头人物</li><li>老城的砖石、木门和暖色墙面</li><li>钨丝灯下的室内人像</li></ul>
+<ul><li>傍晚街头、老城街区这类暖光场景</li><li>阴天或室内需要提亮中间调的照片</li><li>肤色与红色同时出现在画面里的纪实/人像</li></ul>
 <h2 id="near">和相邻的两款差在哪</h2>
-<p>和徕卡现代比，这支的暖偏琥珀、黑位更深、高光更软；和徕卡 CCD 比，CCD 的阴影是洋红的、整体更中性，这一支的琥珀暖调铺得更满，红色也更突出。</p>
+<p>和徕卡现代比，这一支中间调提得更多、高光更暖、对比更陡；和徕卡 CCD 比，CCD 是阴影偏洋红、整体更中性，这一支是「亮调 + 暖高光」，没有洋红阴影。</p>
 <h2 id="get">怎么用</h2>
 <p><a class="btn" href="/?look=leica-classic">在编辑器里套上它</a></p>
 <ol>
@@ -223,7 +231,7 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 <li>放进别的软件：<a href="/guides/install-lut">各软件的确切路径与步骤</a>——Resolve 在 Project Settings → Color Management → Lookup Tables；Premiere 在 Lumetri → Creative → Look；Photoshop 用「颜色查找」调整图层；Lightroom Classic 需要在 Camera Raw 里把 LUT 包成配置文件。</li>
 </ol>
 <h2 id="limits">边界</h2>
-<p>这是为本站写的原创配方，风格上参考 <b>徕卡经典</b> 的外观，<b>不是</b>胶片扫描数据，也不是厂商发布的 LUT。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>
+<p>这一支是<b>实测</b>出来的：用真实的 Leica Classic 相机 JPEG 与同机位 RAW 导出做参考对，按像素拟合出 33³ LUT（参考来源与误差见 <a href="https://github.com/shisongsong/lut-studio/blob/main/luts-measured/README.md"><code>luts-measured/README.md</code></a>）。它仍然<b>不是</b>厂商发布的 LUT 文件，也不含厂商数据；参考照片本身没有随仓库分发。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>
 <p>相关：<a href="/looks">全部 64 款 look</a> · <a href="/looks/compared">同一张照片上的 12 款对比</a> · <a href="/download">64 款打包下载</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/lut-size">LUT 精度实测</a> · <a href="/faq">常见问题</a></p>
 <nav aria-label="其他 look" style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px"><a href="/looks/kodak-portra-400">柯达 Portra 400</a><a href="/looks/kodak-ektar-100">柯达 Ektar 100</a><a href="/looks/kodachrome-64">柯达 Kodachrome 64</a><a href="/looks/kodak-trix-400">柯达 Tri-X 400</a><a href="/looks/fuji-classic-chrome">富士 Classic Chrome</a><a href="/looks/fuji-velvia-50">富士 Velvia 50</a><a href="/looks/fuji-acros-100">富士 Acros 100</a><a href="/looks/hasselblad-natural">哈苏自然</a><a href="/looks/ricoh-positive">理光 GR 正片</a><a href="/looks/cinema-teal">电影青橙</a><a href="/looks/film-bleach">漂白</a></nav>
 

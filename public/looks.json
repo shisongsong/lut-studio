@@ -401,7 +401,7 @@
       "nameEn": "Leica Classic",
       "category": "leica",
       "categoryZh": "徕卡",
-      "tag": "暖调深黑、红润低饱和",
+      "tag": "实测：亮调、暖高光、温和饱和",
       "featured": true,
       "cube": "https://github.com/shisongsong/lut-studio/blob/main/luts-src/leica-classic.cube"
     },
@@ -411,7 +411,7 @@
       "nameEn": "Leica Modern",
       "category": "leica",
       "categoryZh": "徕卡",
-      "tag": "干净中性，红黄鲜活",
+      "tag": "实测：中性自然、明亮阴影",
       "featured": false,
       "cube": "https://github.com/shisongsong/lut-studio/blob/main/luts-src/leica-modern.cube"
     },

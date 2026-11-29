@@ -253,6 +253,31 @@ funnel step), that wins.
 - **Crawler errors:** only `script /actuator/heapdump` (a vulnerability scanner),
   not a real broken link.
 
+
+## Traffic spike (2026-11-28 → 29): investigate before celebrating
+
+The history file jumped from ~30-40 PV/day to **252 PV / 85 UV (11-28)** and
+**469 PV / 162 UV (11-29)**. That is a 10x jump in one day on a site with no
+backlinks, so treat it as "unknown until classified", not growth:
+
+- **`/en/download` is the top landing page** (36 PV / 21 vids today) and 49
+  distinct visitors fired `download_pack` — far more download presses than the
+  17 that reached `ready`. A download event cannot fire before the page loads,
+  so part of this is programmatic (prefetch/scanner) or the same person
+  re-downloading.
+- **UA mix is real-browser-like** (safari mobile 106, chrome desktop 89, chrome
+  mobile 69). Countries: CN 54, IT 42, QA 38, TW 29, ID 29, IN 24, US 23.
+  Referrer: `chatgpt.com` appeared for the first time (1 hit) — the first
+  non-direct referrer in the whole log, which is worth watching.
+- **GPTBot 159 hits and `other-bot` 87** are hitting `/en/download`; the spike
+  correlates with that, so "a link was shared widely" is the less likely story
+  until a non-bot referrer appears at scale.
+
+Action: do not tune the product against this spike. Keep the daily `--append`
+rows; at the next weekly review, split the rows by `ua`/`referrer` and only then
+decide whether the growth is real. If a genuine share happened, the referrer
+will show up in `visits.ref`.
+
 ## Guardrails
 
 - Never claim Lightroom equivalence, never fabricate numbers, never add
