@@ -448,33 +448,19 @@ export const GRADES = [
       return [c[0] + 0.008 * high, c[1] + 0.008 * high, c[2] + 0.026 * high];
     },
   },
-  /* === 品牌风格参考（自研近似；非 Leica / Hasselblad 官方 LUT） === */
+  /* === 品牌风格参考 ===
+   *
+   * 「徕卡风 · 经典 / 现代」不是手写曲线：它们由真实的 Leica Q3 参考照片对
+   * （同机位的相机 JPEG 与 RAW 导出）实测拟合而来，33³ cube 存放在
+   * luts-measured/，`scripts/export-cubes.mjs` 会原样落到 luts-src，不经过
+   * 下文的 fn。参考来源、拟合方法和实测误差见 luts-measured/README.md。
+   * 其余品牌条目仍是手写近似。
+   */
   {
-    id: 'leica-classic', name: '徕卡风 · 经典', category: '徕卡',
-    // 暖调、深黑、红润、低饱和：琥珀阴影 + 轻微红润，收一点饱和
-    color: C.leica,
-    fn: ([r, g, b]) => {
-      let c = [gain(r, 1.055), gain(g, 1.0), gain(b, 0.940)];
-      c = [scurve(c[0], 0.26), scurve(c[1], 0.22), scurve(c[2], 0.19)];
-      c = [lift(c[0], -0.010), lift(c[1], -0.009), lift(c[2], -0.008)];
-      c = splitTone(c[0], c[1], c[2], [0.016, 0.0, -0.012], [0.014, 0.004, -0.014]);
-      c[0] = clamp01(c[0] + 0.060 * clamp01(c[0] - c[2])); // 红润但不偏橙
-      c = [shoulder(c[0], 0.78, 0.14), shoulder(c[1], 0.78, 0.14), shoulder(c[2], 0.80, 0.14)];
-      return sat(c[0], c[1], c[2], 0.90);
-    },
+    id: 'leica-classic', name: '徕卡风 · 经典', category: '徕卡', measured: true,
   },
   {
-    id: 'leica-modern', name: '徕卡风 · 现代', category: '徕卡',
-    // 干净、微冷阴影、红黄鲜活：中性白平衡 + 冷阴影 + 暖高光
-    color: C.leica,
-    fn: ([r, g, b]) => {
-      let c = [gain(r, 1.012), gain(g, 1.0), gain(b, 0.996)];
-      c = [scurve(c[0], 0.16), scurve(c[1], 0.16), scurve(c[2], 0.15)];
-      c = splitTone(c[0], c[1], c[2], [-0.009, -0.002, 0.012], [0.006, 0.002, -0.004]);
-      c[0] = clamp01(c[0] + 0.05 * clamp01(c[0] - c[2])); // 红黄更鲜活
-      c[1] = clamp01(c[1] + 0.02 * clamp01(c[1] - c[2]));
-      return sat(c[0], c[1], c[2], 1.04);
-    },
+    id: 'leica-modern', name: '徕卡风 · 现代', category: '徕卡', measured: true,
   },
   {
     id: 'leica-vivid', name: '徕卡风 · 鲜艳', category: '徕卡',

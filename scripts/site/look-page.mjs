@@ -71,6 +71,9 @@ function figure(lang, src, alt, caption) {
 
 function bodyZh(look, copy) {
   const goodFor = (copy.goodFor || []).map((item) => `<li>${item}</li>`).join('');
+  const limits = copy.measured
+    ? `<p>这一支是<b>实测</b>出来的：用真实的 ${esc(look.en)} 相机 JPEG 与同机位 RAW 导出做参考对，按像素拟合出 33³ LUT（参考来源与误差见 <a href="https://github.com/shisongsong/lut-studio/blob/main/luts-measured/README.md"><code>luts-measured/README.md</code></a>）。它仍然<b>不是</b>厂商发布的 LUT 文件，也不含厂商数据；参考照片本身没有随仓库分发。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>`
+    : `<p>这是为本站写的原创配方，风格上参考 <b>${esc(look.name)}</b> 的外观，<b>不是</b>胶片扫描数据，也不是厂商发布的 LUT。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>`;
   return `${figure('zh', 'before.jpg', '示例照片的原始显影：没有套 LUT 的中性渲染', '原片：没有套 LUT 的中性显影（同一张示例照片）。')}
 ${figure('zh', `${look.id}.jpg`, `${look.name} 套用在示例照片上的效果`, `${look.name}：强度 100% 时的显影结果。`)}
 <h2 id="what">${esc(look.name)} 是什么</h2>
@@ -87,13 +90,16 @@ ${figure('zh', `${look.id}.jpg`, `${look.name} 套用在示例照片上的效果
 <li>放进别的软件：<a href="/guides/install-lut">各软件的确切路径与步骤</a>——Resolve 在 Project Settings → Color Management → Lookup Tables；Premiere 在 Lumetri → Creative → Look；Photoshop 用「颜色查找」调整图层；Lightroom Classic 需要在 Camera Raw 里把 LUT 包成配置文件。</li>
 </ol>
 <h2 id="limits">边界</h2>
-<p>这是为本站写的原创配方，风格上参考 <b>${esc(look.name)}</b> 的外观，<b>不是</b>胶片扫描数据，也不是厂商发布的 LUT。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>
+${limits}
 <p>相关：<a href="/looks">全部 64 款 look</a> · <a href="/looks/compared">同一张照片上的 12 款对比</a> · <a href="/download">64 款打包下载</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/lut-size">LUT 精度实测</a> · <a href="/faq">常见问题</a></p>
 ${siblingsHtml('zh', look.id)}`;
 }
 
 function bodyEn(look, copy) {
   const goodFor = (copy.goodFor || []).map((item) => `<li>${item}</li>`).join('');
+  const limits = copy.measured
+    ? `<p>This one is <b>measured</b>: real ${esc(look.en)} camera JPEGs were compared with untouched RAW exports of the same shots (same framing), and the 33³ LUT was fitted to those pixels — sources and error numbers are in <a href="https://github.com/shisongsong/lut-studio/blob/main/luts-measured/README.md"><code>luts-measured/README.md</code></a>. It is still <b>not</b> a vendor-published LUT and contains no vendor data; the reference photographs themselves are not redistributed. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>`
+    : `<p>An original recipe written for this site. It is inspired by the look of <b>${esc(look.en)}</b>; it is <b>not</b> film-scan data and <b>not</b> a vendor-published LUT. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>`;
   return `${figure('en', 'before.jpg', 'The sample photo, developed neutrally with no LUT applied', 'Before: the same sample photo developed neutrally, no LUT.')}
 ${figure('en', `${look.id}.jpg`, `${look.en} applied to the sample photo`, `${look.en} at 100 % strength.`)}
 <h2 id="what">What ${esc(look.en)} is</h2>
@@ -110,7 +116,7 @@ ${figure('en', `${look.id}.jpg`, `${look.en} applied to the sample photo`, `${lo
 <li>Elsewhere: <a href="/en/guides/install-lut">the exact path and steps for each app</a> — Resolve → Project Settings → Color Management → Lookup Tables; Premiere → Lumetri → Creative → Look; Photoshop → Color Lookup adjustment layer; Lightroom Classic needs the LUT packaged as a Camera Raw profile.</li>
 </ol>
 <h2 id="limits">The limits</h2>
-<p>An original recipe written for this site. It is inspired by the look of <b>${esc(look.en)}</b>; it is <b>not</b> film-scan data and <b>not</b> a vendor-published LUT. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>
+${limits}
 <p>Related: <a href="/en/looks">all 64 looks</a> · <a href="/en/looks/compared">12 looks compared on one photo</a> · <a href="/en/download">the 64-look pack</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/lut-size">measured LUT precision</a> · <a href="/en/faq">FAQ</a></p>
 ${siblingsHtml('en', look.id)}`;
 }

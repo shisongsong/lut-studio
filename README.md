@@ -473,6 +473,23 @@ in other software:
   `public/js/looks.js` order). Delta coding is lossless and brings the gzipped
   pack to 1.34 MB; the page decodes a look lazily the first time it is used.
 
+### Measured looks
+
+Most grades are hand-written recipes, but two are fitted from real reference
+photographs: **Leica Classic** and **Leica Contemporary** (Leica Q3 camera JPEGs
+against untouched RAW exports of the same shots). Their cubes live in
+`luts-measured/` and are copied through by `npm run export:cubes`; the fitting
+method, sources and measured error are in
+[`luts-measured/README.md`](luts-measured/README.md).
+
+On the reference pairs the measured cubes score a mean ΔE00 of 3.2 (Classic) and
+2.6 (Contemporary); the hand-written versions they replaced scored 9.8 and 7.9,
+while applying no LUT at all scores 8.0 / 7.4 — i.e. the old "Leica" recipes were
+further from the real output than leaving the photo ungraded. Leave-one-scene-out
+for Classic is 4.1. The remaining brand looks are still hand-written; the same
+fitting path can be pointed at them as reference pairs become available.
+
+
 Adding a look: add a recipe to `GRADES` in `scripts/looks.mjs`, add the matching
 entry to `public/js/looks.js`, then run `npm run export:cubes && npm run build:luts`.
 The build fails if the manifest and the recipes disagree.

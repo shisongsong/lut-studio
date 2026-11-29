@@ -104,8 +104,8 @@ export default {
     title: '64 款内置 LUT：电影、胶片、黑白与相机风格',
     description: '按类别浏览 64 款内置 look：电影青橙、经典胶片、柯达、富士、理光、松下、徕卡与哈苏风格，附适用场景说明。',
     kicker: 'LUT 目录',
-    h1: '64 款内置 look，全部来自原创配方',
-    lede: '这些不是厂商发布的 LUT 文件，而是按对应风格的色彩响应写的原始配方：电影、胶片、黑白、冷暖、复古、空气感，以及柯达、富士、理光、松下、徕卡、哈苏的风格近似。',
+    h1: '64 款内置 look：实测的徕卡色，加上原创配方',
+    lede: '这些不是厂商发布的 LUT 文件。柯达、富士、理光、松下等风格是按色彩响应写的原创配方；其中<b>徕卡经典</b>和<b>徕卡现代</b>更进一步，是用真实 Leica 参考照片对（相机 JPEG ↔ 同机位 RAW 导出）实测拟合的 33³ LUT。',
     body: `<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 用 33³ 精度打包，和下载到的立方体是同一份数据。</p>
 ${pageCards('zh')}
 ${groups('zh')}
@@ -114,7 +114,7 @@ ${groups('zh')}
 <p>打开浏览器里的编辑器，拖入一张照片，在底部的胶片条里切换 look；底部的纵向滑轨调强度，<code>DUAL LUT</code> 打开第二个槽位。想把这些 look 用在别的软件里，可以直接<a href="/download">打包下载全部 64 款 .cube</a>（MIT 许可、不注册）；要用厂商的 LOG LUT，去 <a href="/get-luts">官方下载入口</a> 拿文件再导入编辑器。</p>
 <p>不确定 LUT 精度会不会影响画质，可以先看 <a href="/guides/lut-size">LUT 精度实测</a>。</p>`,
     faq: [
-      ['这些 LUT 和柯达、富士官方的一样吗？', '不一样。它们是按对应风格的色彩响应重新生成的配方，不是厂商文件；观感接近，但不是逐字节复刻。'],
+      ['这些 LUT 和柯达、富士官方的一样吗？', '不一样。绝大多数是按对应风格的色彩响应重新生成的配方；徕卡经典与徕卡现代是从真实徕卡参考照片实测拟合的。两者都不是厂商文件，也不是逐字节复刻。'],
       ['可以在 Premiere 或 Resolve 里用吗？', '可以。仓库里的 <code>.cube</code> 是标准 3D LUT 文件，直接导入即可。'],
       ['黑白 look 是怎么做的？', '在 LUT 内把三通道映射到同一亮度轴并保留局部对比，所以在浏览器里套用后饱和度会归零，而不是靠降低饱和度滑块模拟。'],
     ],
@@ -123,8 +123,8 @@ ${groups('zh')}
     title: 'All 64 built-in LUT looks: cinema, film, B&W and camera styles',
     description: 'Browse all 64 built-in looks by category: cinema, film, B&W, Kodak, Fujifilm, Ricoh, Panasonic, Leica and Hasselblad-inspired grades.',
     kicker: 'LOOK CATALOGUE',
-    h1: '64 built-in looks, all from original recipes',
-    lede: 'These are not vendor-published LUT files. They are original colour recipes written to match the response of the named styles: cinema, film, black and white, warm/cool, vintage, airy, plus Kodak, Fujifilm, Ricoh, Panasonic, Leica and Hasselblad-inspired grades.',
+    h1: '64 built-in looks: measured Leica colour plus original recipes',
+    lede: 'These are not vendor-published LUT files. Kodak, Fujifilm, Ricoh, Panasonic and the rest are original recipes written to match those colour responses; <b>Leica Classic</b> and <b>Leica Contemporary</b> go further and are 33³ LUTs fitted from real Leica reference pairs (camera JPEG ↔ untouched RAW export of the same shot).',
     body: `<p>Every look has an adjustable strength, two looks can be stacked (a film base plus a slight highlight tint, for example), and the stack can be baked into one <code>.cube</code> for other software. The built-in pack is 33³, and it is the same data as the downloadable cubes.</p>
 ${pageCards('en')}
 ${groups('en')}
@@ -133,7 +133,7 @@ ${groups('en')}
 <p>Open the editor in the browser, drop in a photo, and switch looks in the filmstrip along the bottom; the vertical rail sets strength and <code>DUAL LUT</code> opens the second slot. To use the same grades in other software, <a href="/download">download all 64 as .cube files</a> (MIT, no signup); for vendor LOG LUTs, the <a href="/en/get-luts">LUT sources</a> page covers where the camera makers publish theirs.</p>
 <p>If you are unsure whether LUT precision matters, the <a href="/guides/lut-size">measured LUT precision</a> write-up has the numbers.</p>`,
     faq: [
-      ['Are these the same as the official Kodak or Fujifilm LUTs?', 'No. They are recipes regenerated to match the colour response of those styles, not vendor files. Close in look, not a byte-for-byte reproduction.'],
+      ['Are these the same as the official Kodak or Fujifilm LUTs?', 'No. Most are recipes regenerated to match those colour responses; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs. None are vendor files or byte-for-byte reproductions.'],
       ['Can I use them in Premiere or Resolve?', 'Yes. The <code>.cube</code> files in the repository are standard 3D LUTs and import directly.'],
       ['How are the black-and-white looks made?', 'Inside the LUT the three channels are mapped onto one luminance axis while preserving local contrast, so applying one drops saturation to zero instead of approximating it with the saturation slider.'],
     ],
