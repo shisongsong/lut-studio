@@ -96,37 +96,86 @@ function addDays(day, n) {
 }
 
 /**
+ * Run several SELECTs in one wrangler call and return every result set.
+ *
+ * The history row must describe ONE day, and the main report's numbers are
+ * window aggregates — writing those into a per-day row produced fake "10x
+ * growth" (469 PV was a 14-day window total, not a day). This helper gets the
+ * real per-day numbers with a single D1 round trip.
+ */
+async function querySets(sql) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const { stdout } = await run(
+        'npx',
+        ['wrangler', 'd1', 'execute', DB, '--remote', '--json', '--command', sql],
+        { maxBuffer: 40 * 1024 * 1024 }
+      );
+      const start = stdout.indexOf('[');
+      if (start < 0) return [];
+      return JSON.parse(stdout.slice(start)).map((set) => set.results || []);
+    } catch (error) {
+      if (attempt === 0) continue;
+      console.error(`history query failed: ${String(error.message).split('\n')[0]}`);
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
  * One CSV row per day, idempotent: a second run on the same day replaces the
- * row instead of stacking duplicates. Enough columns to see a trend at a glance
- * and small enough to read in a diff.
+ * row. The row describes the most recent COMPLETE day (the run happens in the
+ * morning), and every column is a per-day value.
  */
 async function appendHistory(report) {
   const fs = await import('node:fs/promises');
+  const day = report.yesterday.day;
+  const sets = await querySets(`
+    SELECT COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv, SUM(new_visitor) AS fresh FROM visits WHERE day = '${day}';
+    SELECT COUNT(*) AS bots FROM bot_hits WHERE day = '${day}';
+    SELECT path, COUNT(*) AS n FROM visits WHERE day = '${day}' GROUP BY path ORDER BY n DESC LIMIT 1;
+    SELECT ref, COUNT(*) AS n FROM visits WHERE day = '${day}' AND ref != '' GROUP BY ref ORDER BY n DESC LIMIT 1;
+    SELECT lcp, inp, cls FROM vitals WHERE day = '${day}' LIMIT 20000;
+    SELECT COUNT(*) AS n FROM events WHERE day = '${day}' AND name = 'js-error';
+  `);
+  if (!sets || sets.length < 6) {
+    console.warn('  history file not written: per-day queries failed');
+    return;
+  }
+  const [visitRows, botRows, topPathRows, refRows, vitalsRows, errRows] = sets;
+  const v = visitRows[0] || {};
+  const lcp = vitalsRows.map((r) => r.lcp).filter((n) => n != null).sort((a, b) => a - b);
+  const inp = vitalsRows.map((r) => r.inp).filter((n) => n != null).sort((a, b) => a - b);
+  const cls = vitalsRows.map((r) => r.cls).filter((n) => n != null).sort((a, b) => a - b);
+  const p = (arr, q) => (arr.length ? arr[Math.min(arr.length - 1, Math.round((q / 100) * (arr.length - 1)))] : '');
   const header = 'day,pv,uv,new_visitors,crawler_hits,top_path,top_referrer,lcp_p75_ms,inp_p75_ms,cls_p75,js_errors\n';
-  const top = report.topPaths[0];
-  const ref = report.referrers[0];
   const row = [
-    report.day,
-    report.window.pv,
-    report.window.uv,
-    report.daily.reduce((sum, d) => sum + d.newVisitors, 0),
-    report.window.botHits,
-    (top ? top.path : '').replace(/,/g, '%2C'),
-    (ref ? ref.host : '').replace(/,/g, '%2C'),
-    report.vitals.lcp?.p75 ?? '',
-    report.vitals.inp?.p75 ?? '',
-    report.vitals.cls?.p75 == null ? '' : (report.vitals.cls.p75 / 1000).toFixed(3),
-    report.jsErrors.reduce((sum, e) => sum + e.n, 0),
+    day,
+    num(v.pv),
+    num(v.uv),
+    num(v.fresh),
+    num(botRows[0]?.bots),
+    String((topPathRows[0]?.path ?? '')).replace(/,/g, '%2C'),
+    String((refRows[0]?.ref ?? '')).replace(/,/g, '%2C'),
+    p(lcp, 75),
+    p(inp, 75),
+    cls.length ? (p(cls, 75) / 1000).toFixed(3) : '',
+    num(errRows[0]?.n),
   ].join(',');
   let text = header;
   try {
     text = await fs.readFile(HISTORY, 'utf8');
     if (!text.endsWith('\n')) text += '\n';
   } catch { /* first run */ }
-  const lines = text.split('\n').filter((line, i) => i === 0 || (line && !line.startsWith(`${report.day},`)));
+  const lines = text
+    .split('\n')
+    .filter((line, i) => i === 0 || (line && !line.startsWith(`${day},`)));
   lines.push(row);
-  await fs.writeFile(HISTORY, lines.join('\n') + '\n');
-  console.log(`history: docs/traffic-history.csv updated for ${report.day}`);
+  const [head, ...rows] = lines;
+  rows.sort((a, b) => a.slice(0, 10).localeCompare(b.slice(0, 10)));
+  await fs.writeFile(HISTORY, [head, ...rows].join('\n') + '\n');
+  console.log(`history: docs/traffic-history.csv updated for ${day} (per-day values)`);
 }
 
 async function main() {

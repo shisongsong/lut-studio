@@ -254,29 +254,33 @@ funnel step), that wins.
   not a real broken link.
 
 
-## Traffic spike (2026-11-28 → 29): investigate before celebrating
+## Traffic, 2026-11-25 → 29 (per-day, after fixing the history row)
 
-The history file jumped from ~30-40 PV/day to **252 PV / 85 UV (11-28)** and
-**469 PV / 162 UV (11-29)**. That is a 10x jump in one day on a site with no
-backlinks, so treat it as "unknown until classified", not growth:
+`docs/traffic-history.csv` used to write window totals into a per-day row, which
+made the trend look like a fake 10x jump (469 "PV" was a 14-day window total).
+Fixed on 2026-11-29: the row now contains the most recent COMPLETE day, with
+per-day queries for PV/UV/new visitors, crawler hits, top path, top referrer,
+vitals p75 and JS errors. Corrected rows:
 
-- **`/en/download` is the top landing page** (36 PV / 21 vids today) and 49
-  distinct visitors fired `download_pack` — far more download presses than the
-  17 that reached `ready`. A download event cannot fire before the page loads,
-  so part of this is programmatic (prefetch/scanner) or the same person
-  re-downloading.
-- **UA mix is real-browser-like** (safari mobile 106, chrome desktop 89, chrome
-  mobile 69). Countries: CN 54, IT 42, QA 38, TW 29, ID 29, IN 24, US 23.
-  Referrer: `chatgpt.com` appeared for the first time (1 hit) — the first
-  non-direct referrer in the whole log, which is worth watching.
-- **GPTBot 159 hits and `other-bot` 87** are hitting `/en/download`; the spike
-  correlates with that, so "a link was shared widely" is the less likely story
-  until a non-bot referrer appears at scale.
+| day | PV | UV | new | crawlers | top path | top referrer | LCP p75 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11-25 | 37 | 1 | 1 | 146 | `/` | — | 764 ms |
+| 11-26 | 27 | 10 | 10 | 55 | `/en/looks/leica-classic` | google.com | 644 ms |
+| 11-27 | 95 | 46 | 46 | 81 | `/en/download` | google.com | 912 ms |
+| 11-28 | 233 | 75 | 73 | 162 | `/en/download` | google.com | 960 ms |
+| 11-29 (partial) | 77 | 30 | 26 | 50 | `/en/download` | google.com | 732 ms |
 
-Action: do not tune the product against this spike. Keep the daily `--append`
-rows; at the next weekly review, split the rows by `ua`/`referrer` and only then
-decide whether the growth is real. If a genuine share happened, the referrer
-will show up in `visits.ref`.
+So the growth is real and it is coming from the new content: `/en/download` is
+the top landing page, `/en/looks/*` pages are being found, and **google.com is
+the top non-empty referrer on four days in a row** (the first organic search
+visitors this project has had). `chatgpt.com` appeared once — first AI referrer.
+`direct/none` still dominates individual pageviews (referrer stripped by apps),
+so treat per-referrer numbers as a floor, not the full story.
+
+Milestone update: "first organic search visitor" — **reached** (2026-11-26).
+Next 30-day goals: weekly UV ≥ 100 (already 75 in a day), `/en/download` stays
+top-3 landing page, and at least one non-brand, non-Google referrer with ≥5
+visits (to distinguish "shared somewhere" from "search").
 
 ## Guardrails
 
