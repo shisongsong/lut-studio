@@ -183,7 +183,7 @@ async function main() {
   const since = `date('${today}', '-${DAYS} day')`;
   const yesterday = addDays(today, -1);
 
-  const [daily, byPath, clients, referrers, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors] =
+  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors] =
     await Promise.all([
       query(`SELECT day, COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv,
                     SUM(new_visitor) AS fresh
@@ -193,6 +193,10 @@ async function main() {
       query(`SELECT client, COUNT(*) AS pv FROM visits WHERE day >= ${since} GROUP BY client`),
       query(`SELECT CASE WHEN ref = '' THEN '(direct/none)' ELSE ref END AS host, COUNT(*) AS pv
              FROM visits WHERE day >= ${since} GROUP BY host ORDER BY pv DESC LIMIT 12`),
+      query(`SELECT path, COUNT(*) AS landings FROM (
+               SELECT path, ROW_NUMBER() OVER (PARTITION BY vid, day ORDER BY ts) AS rn
+               FROM visits WHERE day >= ${since}
+             ) WHERE rn = 1 GROUP BY path ORDER BY landings DESC LIMIT 12`),
       query(`SELECT CASE WHEN country = '' THEN '??' ELSE country END AS country, COUNT(*) AS pv
              FROM visits WHERE day >= ${since} GROUP BY country ORDER BY pv DESC LIMIT 10`),
       query(`SELECT CASE WHEN device = '' THEN '??' ELSE device END AS device, COUNT(*) AS pv
@@ -239,6 +243,7 @@ async function main() {
     window: { pv: totalPv, uv: totalUv, botHits: botTotal, days: daily.length },
     daily: daily.map((r) => ({ day: r.day, pv: num(r.pv), uv: num(r.uv), newVisitors: num(r.fresh) })),
     topPaths: byPath.map((r) => ({ path: r.path, pv: num(r.pv), uv: num(r.uv) })),
+    landingPages: landings.map((r) => ({ path: r.path, landings: num(r.landings) })),
     referrers: referrers.map((r) => ({ host: r.host, pv: num(r.pv) })),
     countries: countries.map((r) => ({ country: r.country, pv: num(r.pv) })),
     devices: devices.map((r) => ({ device: r.device, pv: num(r.pv) })),
@@ -286,6 +291,11 @@ async function main() {
   console.log(`\n● pages (${DAYS}d)`);
   const maxPath = Math.max(0, ...byPath.map((r) => num(r.pv)));
   for (const row of byPath) line(`  ${row.path}`, `${pad(num(row.pv), 5)} pv · ${pad(num(row.uv), 4)} uv  ${bar(num(row.pv), maxPath, 14)}`);
+
+  console.log(`\n● landing pages (first page of each visitor-day)`);
+  if (!landings.length) console.log('  (none)');
+  const maxLand = Math.max(0, ...landings.map((r) => num(r.landings)));
+  for (const row of landings) line(`  ${row.path}`, `${pad(num(row.landings), 5)}  ${bar(num(row.landings), maxLand, 14)}`);
 
   console.log(`\n● referrers`);
   if (!referrers.length) console.log('  (none)');
