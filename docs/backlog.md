@@ -252,6 +252,21 @@ funnel step), that wins.
   watch whether the next visitors interact.
 - **Crawler errors:** only `script /actuator/heapdump` (a vulnerability scanner),
   not a real broken link.
+- **The Cloudflare dashboard is a request count, not a visitor count
+  (2026-11-30).** The zone serves several hostnames and only ~22% of today's
+  requests were LUT (`openanthropic.com` 71%, `dsh.` 5%, `gleit.`/`comfyui.`
+  rest); most of the main-site traffic is MCP-directory probes
+  (`SentinelOracle`, `mcpbeat`, `HostedMCPBot`, `INITE-Atlas`, `rokmcp-collector`
+  …) hitting `/mcp`, not people. On the LUT host the single largest client today
+  was our own `LutArchiveSeoMonitor` (271 requests) — that is
+  `seo:audit`/`seo:validate` walking the sitemap, and it is why the request
+  chart spikes every morning at ~09:40–10:15. Measured window 09:25–09:50 on
+  2026-11-30: 267 requests, 176 of them our audit, ~17 a browser, and **1** real
+  visitor in `visits` (Google → `/en/looks/hasselblad-natural`). The worker now
+  logs that UA as `self-monitor` in `bot_hits`, so the daily report can name it;
+  it is reported separately and never counted as a crawler. Visitor numbers come
+  from `scripts/traffic-report.mjs` only. If a clean edge chart is ever wanted,
+  point the daily audit at the `workers.dev` mirror instead of the custom domain.
 
 
 ## Traffic, 2026-11-25 → 29 (per-day, after fixing the history row)

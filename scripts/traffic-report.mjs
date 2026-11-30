@@ -232,7 +232,15 @@ async function main() {
 
   const totalPv = daily.reduce((sum, r) => sum + num(r.pv), 0);
   const totalUv = daily.reduce((sum, r) => sum + num(r.uv), 0);
-  const botTotal = bots.reduce((sum, r) => sum + num(r.hits), 0);
+  // Our own SEO checks are logged in bot_hits like any other non-human client.
+  // They must not be read as crawler interest, but they are the explanation for
+  // "why does the edge chart spike at 09:40", so keep the count visible.
+  const selfMonitorHits = bots
+    .filter((r) => r.bot === 'self-monitor')
+    .reduce((sum, r) => sum + num(r.hits), 0);
+  const crawlerBots = bots.filter((r) => r.bot !== 'self-monitor');
+  const crawlerPaths = botPaths.filter((r) => r.bot !== 'self-monitor');
+  const botTotal = crawlerBots.reduce((sum, r) => sum + num(r.hits), 0);
 
   const report = {
     generatedAt: new Date().toISOString(),
@@ -240,7 +248,7 @@ async function main() {
     windowDays: DAYS,
     yesterday: { day: yesterday, pv: yPv, uv: yUv, newVisitors: num(yRow.fresh) },
     previousWindowAvgPv: Number(prevAvg.toFixed(1)),
-    window: { pv: totalPv, uv: totalUv, botHits: botTotal, days: daily.length },
+    window: { pv: totalPv, uv: totalUv, botHits: botTotal, selfMonitorHits, days: daily.length },
     daily: daily.map((r) => ({ day: r.day, pv: num(r.pv), uv: num(r.uv), newVisitors: num(r.fresh) })),
     topPaths: byPath.map((r) => ({ path: r.path, pv: num(r.pv), uv: num(r.uv) })),
     landingPages: landings.map((r) => ({ path: r.path, landings: num(r.landings) })),
@@ -249,7 +257,8 @@ async function main() {
     devices: devices.map((r) => ({ device: r.device, pv: num(r.pv) })),
     languages: langs.map((r) => ({ lang: r.lang, pv: num(r.pv) })),
     events: events.map((r) => ({ day: r.day, name: r.name, n: num(r.n), people: num(r.people) })),
-    bots: bots.map((r) => ({ bot: r.bot, hits: num(r.hits) })),
+    bots: crawlerBots.map((r) => ({ bot: r.bot, hits: num(r.hits) })),
+    selfMonitorHits,
     jsErrors: errors.map((r) => ({ meta: r.meta, n: num(r.n) })),
     crawlErrors: crawlErrors.map((r) => ({ bot: r.bot, path: r.path, status: num(r.status), hits: num(r.hits) })),
     vitals: summarizeVitals(vitalsRows),
@@ -268,7 +277,8 @@ async function main() {
   }
 
   // ---- human report ------------------------------------------------------
-  const line = (label, value) => console.log(`${label.padEnd(22)}${value}`);
+  // Long labels (crawler paths) must not run into their value.
+  const line = (label, value) => console.log(`${label.length >= 22 ? `${label} ` : label.padEnd(22)}${value}`);
 
   console.log(`\n■ LUT ARCHIVE traffic — ${today} (UTC+8), window ${DAYS}d\n`);
 
@@ -281,7 +291,7 @@ async function main() {
   const delta = prevAvg ? Math.round(((yPv - prevAvg) / prevAvg) * 100) : null;
   line('yesterday', `${yesterday}  ${yPv} pv · ${yUv} uv`);
   line('7d avg before', prevAvg ? `${prevAvg.toFixed(1)} pv/day${delta == null ? '' : `  (${delta >= 0 ? '+' : ''}${delta}%)`}` : 'no baseline');
-  line(`window total`, `${totalPv} pv · ${totalUv} uv · ${botTotal} crawler hits`);
+  line(`window total`, `${totalPv} pv · ${totalUv} uv · ${botTotal} crawler hits${selfMonitorHits ? ` · ${selfMonitorHits} self-monitor` : ''}`);
   line('new visitors', `${num(yRow.fresh)} yesterday (${pct(num(yRow.fresh), yUv)}% of uv)`);
 
   const clientTotal = clients.reduce((s, r) => s + num(r.pv), 0);
@@ -334,9 +344,12 @@ async function main() {
   }
 
   console.log(`\n● crawlers`);
-  if (!bots.length) console.log('  (none — search engines have not fetched any page this window)');
-  for (const row of bots) line(`  ${row.bot}`, `${pad(num(row.hits), 5)}`);
-  for (const row of botPaths) line(`  ↳ ${row.bot} ${row.path}`, `${num(row.hits)}`);
+  if (!crawlerBots.length) console.log('  (none — search engines have not fetched any page this window)');
+  for (const row of crawlerBots) line(`  ${row.bot}`, `${pad(num(row.hits), 5)}`);
+  for (const row of crawlerPaths) line(`  ↳ ${row.bot} ${row.path}`, `${num(row.hits)}`);
+  if (selfMonitorHits) {
+    line('  self-monitor (us)', `${pad(selfMonitorHits, 5)}  our own SEO audit, not a visitor or a crawler`);
+  }
 
   if (crawlErrors.length) {
     console.log('\n● crawler errors (a 404 seen by a crawler is a broken link somewhere)');
