@@ -68,6 +68,12 @@ async function asset(env, request, pathname) {
 // pages are written for answer engines too, and this is the only way to know
 // whether they actually arrive.
 const NAMED_BOTS = [
+  // Our own probes (scripts/seo-audit.mjs, scripts/seo-validate.mjs) fetch every
+  // page in the sitemap whenever the daily run checks the deploy. They are real
+  // requests at the edge — they appear in the Cloudflare request chart and make
+  // 09:40 look like a traffic spike — so they get their own family instead of
+  // being silently mixed into visitor data or into the crawler counts.
+  [/lutarchiveseomonitor/i, 'self-monitor'],
   [/googlebot|google-inspectiontool|googleother/i, 'googlebot'],
   [/bingbot|bingpreview|adidxbot/i, 'bingbot'],
   [/baiduspider/i, 'baiduspider'],
