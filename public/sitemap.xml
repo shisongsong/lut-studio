@@ -289,6 +289,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/kodak-ektar-100" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/looks/kodak-gold-200</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/kodak-gold-200" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/kodak-gold-200" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/kodak-gold-200" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/kodak-gold-200</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/kodak-gold-200" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/kodak-gold-200" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/kodak-gold-200" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/kodak-portra-400</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -341,6 +359,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-classic" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-classic" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-classic" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/leica-modern</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-modern" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-modern" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-modern" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/leica-modern</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-modern" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-modern" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-modern" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/ricoh-positive</loc>

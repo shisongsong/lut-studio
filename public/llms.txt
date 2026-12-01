@@ -51,6 +51,8 @@
 - [Ricoh GR Positive LUT](https://lut.openanthropic.com/en/looks/ricoh-positive): an original 33³ recipe inspired by Ricoh GR Positive; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/ricoh-positive
 - [Cinema Teal LUT](https://lut.openanthropic.com/en/looks/cinema-teal): an original 33³ recipe inspired by Cinema Teal; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/cinema-teal
 - [Bleach Bypass LUT](https://lut.openanthropic.com/en/looks/film-bleach): an original 33³ recipe inspired by Bleach Bypass; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-bleach
+- [Leica Modern LUT](https://lut.openanthropic.com/en/looks/leica-modern): an original 33³ recipe inspired by Leica Modern; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/leica-modern
+- [Kodak Gold 200 LUT](https://lut.openanthropic.com/en/looks/kodak-gold-200): an original 33³ recipe inspired by Kodak Gold 200; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/kodak-gold-200
 
 ## Formats
 

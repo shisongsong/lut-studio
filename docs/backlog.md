@@ -131,10 +131,21 @@ funnel step), that wins.
   package it as a Camera Raw profile (Presets ⋯ → Create Profile → Color Lookup
   Table) and use it from the Profile Browser — that is the accurate route, per
   Adobe documentation and Phlearn's install guide.
-  **Next batch:** add ids to `LAUNCHED_LOOK_IDS`, run
-  `PLAYWRIGHT_CORE=… npm run build:previews`, write the modules, deploy. Keep
-  batches at 4–6 and only after the first 12 have been indexed — thin-content
-  risk is real for 64 near-identical pages.
+  **Batch 2 shipped 2026-12-01 (2 of 6):** `leica-modern` and `kodak-gold-200`
+  are live (`/looks/…` + `/en/looks/…`, sitemap lastmod 2026-12-01, previews
+  rendered from the real pipeline, IndexNow submitted 71 URLs, seo:validate
+  71/71 clean). Decision basis: googlebot had reached 13/13 of the batch-1 look
+  pages against the Monday criterion of 5+ distinct pages, so indexation was no
+  longer the bottleneck. Copy is written from measurements rather than from the
+  recipe's intent — each shipped `.cube` was profiled on a grey ramp and a hue
+  ring before writing: `kodak-gold-200` puts a 128 grey at (139,130,112) with
+  b* +11 and holds the white point near 218; `leica-modern` is the flat, neutral
+  half of the measured Leica pair (contrast slope 0.93, 128 grey → 168, greens
+  pulled ×0.82). The factory now takes a per-page `updated` date so new batches
+  carry an honest sitemap lastmod. **Remaining 4:** `kodak-portra-160`,
+  `fuji-pro400h`, `fuji-provia-100f`, `hasselblad-portrait` — two per daily run.
+  Keep batches at 2–4 per run and only after the previous batch has been
+  indexed — thin-content risk is real for 64 near-identical pages.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
@@ -238,7 +249,7 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-11-26)
+## Watch (current as of 2026-12-01)
 
 - **Crawl spread started.** Googlebot 78 hits in the window, and it now fetches
   more than one page: `/looks/fuji-acros-100`, `/raw/dng`, several guides —
@@ -250,8 +261,19 @@ funnel step), that wins.
   187 ms), which is more likely a background tab than a site problem — the same
   profile loads locally at LCP ~460 ms. n=2: do not optimise against this yet;
   watch whether the next visitors interact.
-- **Crawler errors:** only `script /actuator/heapdump` (a vulnerability scanner),
-  not a real broken link.
+- **Crawler errors (2026-11-30):** `script /actuator/heapdump` (a vulnerability
+  scanner) and `/api*` scans are noise, not links. New: `/license` and
+  `/en/license` were probed by a crawler that read the `opensource.org/license/mit`
+  URL out of the JSON-LD; nothing on the site links to a licence page, so this is
+  **not** a broken link — a real `/license` page (MIT terms, what is and is not
+  redistributed) would be a reasonable small content item later.
+- **Monthly maintenance (2026-12-01).** `--prune` ran with nothing to delete
+  (oldest row is 2026-11-25, retention 180 d). D1 total: 828 visits, 726 events,
+  758 vitals, 735 bot_hits. `npx wrangler tail` cannot connect from this Mac
+  (`AggregateError [ETIMEDOUT]` on the tail websocket, the same DNS-path trouble
+  as the GitHub pushes), so the monthly 5xx check was done over the Cloudflare
+  GraphQL API instead: 34 h of LUT traffic had **0 × 5xx** (615 × 200, 460 × 204
+  beacon, 296 × 404 scans, 5 × 499 client aborts, 6 × 403 = A1 AI-crawler blocks).
 - **The Cloudflare dashboard is a request count, not a visitor count
   (2026-11-30).** The zone serves several hostnames and only ~22% of today's
   requests were LUT (`openanthropic.com` 71%, `dsh.` 5%, `gleit.`/`comfyui.`
@@ -283,11 +305,17 @@ vitals p75 and JS errors. Corrected rows:
 | 11-26 | 27 | 10 | 10 | 55 | `/en/looks/leica-classic` | google.com | 644 ms |
 | 11-27 | 95 | 46 | 46 | 81 | `/en/download` | google.com | 912 ms |
 | 11-28 | 233 | 75 | 73 | 162 | `/en/download` | google.com | 960 ms |
-| 11-29 (partial) | 77 | 30 | 26 | 50 | `/en/download` | google.com | 732 ms |
+| 11-29 | 182 | 63 | 58 | 135 | `/en/download` | google.com | 1028 ms |
+| 11-30 | **215** | **90** | 85 | 96 | `/en/download` | google.com | 880 ms |
+
+11-30 is the best day so far on unique visitors (90 vs a previous best of 75) and
+the second-best on pageviews. `download_pack` keeps running ahead of `ready`
+because most visitors land on `/en/download` and never load the app — read the
+funnel against landing pages, not against `/`.
 
 So the growth is real and it is coming from the new content: `/en/download` is
 the top landing page, `/en/looks/*` pages are being found, and **google.com is
-the top non-empty referrer on four days in a row** (the first organic search
+the top non-empty referrer on five days in a row** (the first organic search
 visitors this project has had). `chatgpt.com` appeared once — first AI referrer.
 `direct/none` still dominates individual pageviews (referrer stripped by apps),
 so treat per-referrer numbers as a floor, not the full story.

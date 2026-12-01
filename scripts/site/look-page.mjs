@@ -29,6 +29,10 @@ export const LAUNCHED_LOOK_IDS = [
   'ricoh-positive',
   'cinema-teal',
   'film-bleach',
+  // Batch 2 (2026-12-01): picked for search demand — film-stock and camera
+  // names people actually type, not the ones already ranking.
+  'leica-modern',
+  'kodak-gold-200',
 ];
 
 const CAT_EN = {
@@ -142,6 +146,9 @@ export function lookPage(id, copy) {
       ? `按${look.name}风格自制的原创 33³ LUT：可直接套在 RAW 或 JPEG 上预览，也能下载 .cube 给 Resolve 与 PS 用。`
       : `An original 33³ LUT inspired by ${look.en}: preview it on your own RAW or JPEG in the browser, then download the .cube for Resolve or Photoshop.`);
   const image = `/photos/looks/${id}.jpg`;
+  // New batches get their own date; older pages keep the date they were written
+  // so the sitemap lastmod and the Article JSON-LD stay honest.
+  const updated = copy.updated || '2026-11-25';
 
   return {
     slug: `looks/${id}`,
@@ -149,7 +156,7 @@ export function lookPage(id, copy) {
     kind: 'guide',
     priority: 0.7,
     changefreq: 'monthly',
-    updated: '2026-11-25',
+    updated,
     readMinutes: 3,
     image,
     jsonLd: (lang) => [
@@ -159,7 +166,7 @@ export function lookPage(id, copy) {
         description: description(lang),
         path: path(lang),
         image,
-        updated: '2026-11-25',
+        updated,
         hub: lang === 'zh' ? 'LUT 目录' : 'Look catalogue',
       }),
     ],
