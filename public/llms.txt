@@ -53,6 +53,8 @@
 - [Bleach Bypass LUT](https://lut.openanthropic.com/en/looks/film-bleach): an original 33³ recipe inspired by Bleach Bypass; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-bleach
 - [Leica Modern LUT](https://lut.openanthropic.com/en/looks/leica-modern): an original 33³ recipe inspired by Leica Modern; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/leica-modern
 - [Kodak Gold 200 LUT](https://lut.openanthropic.com/en/looks/kodak-gold-200): an original 33³ recipe inspired by Kodak Gold 200; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/kodak-gold-200
+- [Kodak Portra 160 LUT](https://lut.openanthropic.com/en/looks/kodak-portra-160): an original 33³ recipe inspired by Kodak Portra 160; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/kodak-portra-160
+- [Fujifilm Pro 400H LUT](https://lut.openanthropic.com/en/looks/fuji-pro400h): an original 33³ recipe inspired by Fujifilm Pro 400H; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/fuji-pro400h
 
 ## Formats
 

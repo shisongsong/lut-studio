@@ -33,6 +33,8 @@ export const LAUNCHED_LOOK_IDS = [
   // names people actually type, not the ones already ranking.
   'leica-modern',
   'kodak-gold-200',
+  'kodak-portra-160',
+  'fuji-pro400h',
 ];
 
 const CAT_EN = {
