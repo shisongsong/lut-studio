@@ -142,8 +142,19 @@ funnel step), that wins.
   b* +11 and holds the white point near 218; `leica-modern` is the flat, neutral
   half of the measured Leica pair (contrast slope 0.93, 128 grey → 168, greens
   pulled ×0.82). The factory now takes a per-page `updated` date so new batches
-  carry an honest sitemap lastmod. **Remaining 4:** `kodak-portra-160`,
-  `fuji-pro400h`, `fuji-provia-100f`, `hasselblad-portrait` — two per daily run.
+  carry an honest sitemap lastmod.
+  **Batch 2 continued 2026-12-02 (4 of 6):** `kodak-portra-160` and
+  `fuji-pro400h` are live (sitemap lastmod 2026-12-02, IndexNow 75 URLs,
+  seo:validate 75/75 clean). Same measured-copy method: Portra 160 is the
+  near-cast-free one — greys stay neutral (128 grey → (129,125,124), b* +1.0)
+  while the 0.18 S-curve pushes mid-tone *chroma* about 1.4–1.6×, so it reads
+  clean but solid, not soft; Pro 400H is defined by its split (128 grey a* −2.6
+  mint shadows, a faint pink highlight tone, slope 1.04, white point 224). Both
+  are gentle on a bright scene, which is why their before/after previews look
+  subtler than the Kodak Gold one — that is the look, not a render failure.
+  First crawl signal for the 12-01 pair arrived within hours: gptbot fetched all
+  four URLs (via the `workers.dev` mirror), yandexbot one.
+  **Remaining 2:** `fuji-provia-100f`, `hasselblad-portrait` — tomorrow's run.
   Keep batches at 2–4 per run and only after the previous batch has been
   indexed — thin-content risk is real for 64 near-identical pages.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
@@ -307,11 +318,14 @@ vitals p75 and JS errors. Corrected rows:
 | 11-28 | 233 | 75 | 73 | 162 | `/en/download` | google.com | 960 ms |
 | 11-29 | 182 | 63 | 58 | 135 | `/en/download` | google.com | 1028 ms |
 | 11-30 | **215** | **90** | 85 | 96 | `/en/download` | google.com | 880 ms |
+| 12-01 | 141 | 49 | 44 | 268 | `/en/download` | google.com | 688 ms |
 
 11-30 is the best day so far on unique visitors (90 vs a previous best of 75) and
-the second-best on pageviews. `download_pack` keeps running ahead of `ready`
-because most visitors land on `/en/download` and never load the app — read the
-funnel against landing pages, not against `/`.
+the second-best on pageviews. 12-01 (141/49) is a normal weekday after that
+bump — still far above the 11-27 level, and its 268 crawler hits are the highest
+yet. `download_pack` keeps running ahead of `ready` because most visitors land on
+`/en/download` and never load the app — read the funnel against landing pages,
+not against `/`.
 
 So the growth is real and it is coming from the new content: `/en/download` is
 the top landing page, `/en/looks/*` pages are being found, and **google.com is
