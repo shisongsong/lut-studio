@@ -55,6 +55,8 @@
 - [Kodak Gold 200 LUT](https://lut.openanthropic.com/en/looks/kodak-gold-200): an original 33³ recipe inspired by Kodak Gold 200; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/kodak-gold-200
 - [Kodak Portra 160 LUT](https://lut.openanthropic.com/en/looks/kodak-portra-160): an original 33³ recipe inspired by Kodak Portra 160; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/kodak-portra-160
 - [Fujifilm Pro 400H LUT](https://lut.openanthropic.com/en/looks/fuji-pro400h): an original 33³ recipe inspired by Fujifilm Pro 400H; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/fuji-pro400h
+- [Fujifilm Provia 100F LUT](https://lut.openanthropic.com/en/looks/fuji-provia-100f): an original 33³ recipe inspired by Fujifilm Provia 100F; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/fuji-provia-100f
+- [Hasselblad Portrait LUT](https://lut.openanthropic.com/en/looks/hasselblad-portrait): an original 33³ recipe inspired by Hasselblad Portrait; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-portrait
 
 ## Formats
 
