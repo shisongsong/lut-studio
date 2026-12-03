@@ -35,6 +35,8 @@ export const LAUNCHED_LOOK_IDS = [
   'kodak-gold-200',
   'kodak-portra-160',
   'fuji-pro400h',
+  'fuji-provia-100f',
+  'hasselblad-portrait',
 ];
 
 const CAT_EN = {

@@ -154,9 +154,20 @@ funnel step), that wins.
   subtler than the Kodak Gold one — that is the look, not a render failure.
   First crawl signal for the 12-01 pair arrived within hours: gptbot fetched all
   four URLs (via the `workers.dev` mirror), yandexbot one.
-  **Remaining 2:** `fuji-provia-100f`, `hasselblad-portrait` — tomorrow's run.
-  Keep batches at 2–4 per run and only after the previous batch has been
-  indexed — thin-content risk is real for 64 near-identical pages.
+  **Batch 2 complete 2026-12-03 (6 of 6):** `fuji-provia-100f` and
+  `hasselblad-portrait` are live — sitemap 79 URLs, IndexNow 79, seo:validate
+  79/79 clean. Provia is the accurate, slightly cool one (32 grey b* −2.4,
+  slope 1.10, measured chroma ×1.6–1.8, white point 224); Hasselblad Portrait is
+  compressed contrast (slope 0.94) + warm mid-tones (128 grey b* +5.0) + a low
+  shoulder (white point 212) with vibrance and skin protection, so whites go
+  cream on purpose. The 12-02 pair was crawled within ~2 h by yandexbot and by
+  gptbot/other-bot the same day; googlebot still lags, which matches the
+  long-standing googlebot budget on new URLs.
+  **Next content decision belongs to Monday 2026-12-07:** wait for Googlebot to
+  fetch the batch-2 pages before opening batch 3 (the batch-1 → batch-2 gate
+  worked). If Google's coverage stays low while Bing/Yandex take everything,
+  the bottleneck is Google-side crawl budget, not content volume — write fewer,
+  deeper pages instead of a third batch. Keep batches at 2–4 per run.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
@@ -319,13 +330,14 @@ vitals p75 and JS errors. Corrected rows:
 | 11-29 | 182 | 63 | 58 | 135 | `/en/download` | google.com | 1028 ms |
 | 11-30 | **215** | **90** | 85 | 96 | `/en/download` | google.com | 880 ms |
 | 12-01 | 141 | 49 | 44 | 268 | `/en/download` | google.com | 688 ms |
+| 12-02 | 184 | 73 | 71 | 306 | `/en/download` | google.com | 740 ms |
 
 11-30 is the best day so far on unique visitors (90 vs a previous best of 75) and
 the second-best on pageviews. 12-01 (141/49) is a normal weekday after that
-bump — still far above the 11-27 level, and its 268 crawler hits are the highest
-yet. `download_pack` keeps running ahead of `ready` because most visitors land on
-`/en/download` and never load the app — read the funnel against landing pages,
-not against `/`.
+bump — still far above the 11-27 level. 12-02 (184/73) is the second-best UV day
+and the best crawler day yet (306 hits), which is the batch-2 pages being found:
+`/en/download` keeps running ahead of `ready` because most visitors land there
+and never load the app — read the funnel against landing pages, not against `/`.
 
 So the growth is real and it is coming from the new content: `/en/download` is
 the top landing page, `/en/looks/*` pages are being found, and **google.com is
