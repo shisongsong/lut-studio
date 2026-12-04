@@ -104,6 +104,28 @@ funnel step), that wins.
   both languages, no page errors, no horizontal overflow. Watch `events.photo`
   and the ready→photo conversion in the daily report; if conversion does not move
   in two weeks, try a larger empty-state CTA over the canvas.
+  **Intent split added 2026-12-04:** the conversion has sat at 10–11 % for the
+  whole window (11 of 102 app visitors) and `photo` alone cannot say why —
+  "nobody tried" and "tried, then the picker was cancelled or the file failed"
+  look identical. `events.photo-pick` now fires the moment a file is asked for,
+  with `meta.via = button | drop`, so the funnel reads
+  ready → photo-pick → photo. Verified end-to-end in production with a real
+  Chrome UA and a fixed test visitor id (the Worker intentionally drops
+  headless/crawler beacons, so the first attempt recorded nothing); the test rows
+  were deleted from D1 afterwards. Give it a week before acting on it.
+- **B7 — mobile first screen leaves a dead band above the demo (measured
+  2026-12-04, not fixed).** At 390×844 the demo (3:2 landscape) is *contained*
+  inside a full-bleed stage that is 414×895 at y = −26, so the photo sits at
+  y ≈ 280–540 with **≈215 px of empty black above it** and the chrome starting at
+  y ≈ 558. The photo therefore owns only ~31 % of the first screen. The staged
+  fix already exists for user photos (`updateStageLift()` lifts the contained
+  frame by half the bottom chrome) but it is gated on `state.userPhoto`, so the
+  demo — the first thing every visitor sees — never gets it. Left unfixed on
+  purpose: on a tall phone a 3:2 photo letterboxes no matter what, and the two
+  candidate fixes (lift the demo, or stop the stage from being taller than the
+  photo) trade one empty band for another. Decide with a screenshot set at
+  360/390/430 px and a real device, and treat any change as a visual experiment
+  with before/after images, not a "fix".
 
 ## Growth (needs content, not code)
 

@@ -3502,7 +3502,7 @@ function bindSliderGesture(input){
 
 function bind(){
   window.addEventListener('resize', () => { sizeCanvases(); drawBase(); render({ instant: true }); updateQualityDims(); });
-  el.photoBtn.addEventListener('click', () => el.fileInput.click());
+  el.photoBtn.addEventListener('click', () => { track('photo-pick', { via: 'button' }); el.fileInput.click(); });
   el.fileInput.addEventListener('change', () => { const f = el.fileInput.files?.[0]; if (f) loadFile(f); el.fileInput.value = ''; });
   el.exportBtn.addEventListener('click', openExport);
   el.logBtn.addEventListener('click', () => {
@@ -3918,7 +3918,7 @@ function bind(){
   // drag/drop
   addEventListener('dragover', (e) => { e.preventDefault(); el.drop.classList.add('on'); });
   addEventListener('dragleave', (e) => { if (!e.relatedTarget) el.drop.classList.remove('on'); });
-  addEventListener('drop', (e) => { e.preventDefault(); el.drop.classList.remove('on'); const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f); });
+  addEventListener('drop', (e) => { e.preventDefault(); el.drop.classList.remove('on'); const f = e.dataTransfer?.files?.[0]; if (f) { track('photo-pick', { via: 'drop' }); loadFile(f); } });
 }
 
 function snapFilm(){
