@@ -314,7 +314,13 @@ function cacheControlFor(path, search, versions) {
     const version = new URLSearchParams(search).get('v');
     if (version && versions[path] === version) return 'public, max-age=31536000, immutable';
   }
-  if (LONG_LIVED.test(path) || path === '/og.png' || path === '/favicon.svg') {
+  if (
+    LONG_LIVED.test(path) ||
+    path === '/og.png' ||
+    path === '/favicon.svg' ||
+    path === '/favicon-32.png' ||
+    path === '/apple-touch-icon.png'
+  ) {
     return 'public, max-age=604800, stale-while-revalidate=86400';
   }
   // The downloadable LUT pack changes only when the looks change, and it is
@@ -352,6 +358,11 @@ async function route(request, env, ctx, url, path, versions) {
       const clean = path.slice(0, -5) || '/';
       return REDIRECT(`${clean}${url.search}`);
     }
+    // Browsers and iOS still ask for the legacy icon paths even when <link>
+    // declares an SVG (iOS ignores SVG touch icons entirely), so point them at
+    // the files we actually ship instead of answering 404.
+    if (path === '/favicon.ico') return REDIRECT('/favicon.svg');
+    if (path === '/apple-touch-icon-precomposed.png') return REDIRECT('/apple-touch-icon.png');
 
     let response = path === '/' ? await asset(env, request, '/index.html') : await env.ASSETS.fetch(request);
 
@@ -360,6 +371,14 @@ async function route(request, env, ctx, url, path, versions) {
     // page path.
     if (response.status === 404 && path.endsWith('/')) {
       response = await asset(env, request, `${path}index.html`);
+    }
+    // A stray trailing slash on a clean page URL (/faq/, /looks/, /download/)
+    // is not a directory: 301 it to the page that exists instead of 404-ing at
+    // whatever a crawler or a pasted link guessed.
+    if (response.status === 404 && path.endsWith('/') && path !== '/') {
+      const clean = path.replace(/\/+$/, '');
+      const html = clean ? await asset(env, request, `${clean}.html`) : null;
+      if (html && html.status === 200) return REDIRECT(`${clean}${url.search}`);
     }
     if (response.status === 404 && !path.includes('.') && !path.endsWith('/')) {
       const html = await asset(env, request, `${path}.html`);
