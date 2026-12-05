@@ -381,7 +381,8 @@ ${prevNext || ''}
 <link rel="canonical" href="${canonical}">
 ${hreflang}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 ${page.robots ? `<meta name="robots" content="${page.robots}">` : ''}
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:type" content="article">

@@ -126,6 +126,24 @@ funnel step), that wins.
   photo) trade one empty band for another. Decide with a screenshot set at
   360/390/430 px and a real device, and treat any change as a visual experiment
   with before/after images, not a "fix".
+- **B8 — URL and icon hygiene: shipped 2026-12-05.** The edge log (Cloudflare
+  GraphQL, 3 days on the LUT host) showed a steady trickle of avoidable 404s:
+  `/favicon.ico` **32**, `/apple-touch-icon.png` **9** + `/apple-touch-icon-precomposed.png`
+  **8**, plus trailing-slash variants of real pages (`/faq/`, `/looks/`,
+  `/download/`). Two causes: the `<link rel="apple-touch-icon">` pointed at
+  `favicon.svg`, which iOS ignores — it then asks for the default PNG paths — and
+  the router only knew `.html` → clean redirects and directory indexes, so
+  `/faq/` fell through to 404. Fix: `apple-touch-icon.png` (180×180, opaque
+  background because iOS composites transparent icons onto black) and
+  `favicon-32.png` rasterised from the existing `favicon.svg` with headless
+  Chromium, declared in the shared head; `/favicon.ico` → 301 `/favicon.svg`;
+  `/apple-touch-icon-precomposed.png` → 301 the PNG; a trailing-slash 404 → 301
+  the clean page with the query string kept; both icons moved to the 7-day cache
+  tier. Verified in `wrangler dev` and then in production: `/faq/`, `/looks/`,
+  `/download/`, `/en/looks/<id>/` all 301 to the clean URL (query preserved),
+  `/guides/` still 200 (a real directory), icons 200 `image/png` with
+  `max-age=604800`. `/en/` stays 404 deliberately: there is no `/en` page and
+  inventing one would be worse than the 404.
 
 ## Growth (needs content, not code)
 
@@ -318,6 +336,14 @@ funnel step), that wins.
   as the GitHub pushes), so the monthly 5xx check was done over the Cloudflare
   GraphQL API instead: 34 h of LUT traffic had **0 × 5xx** (615 × 200, 460 × 204
   beacon, 296 × 404 scans, 5 × 499 client aborts, 6 × 403 = A1 AI-crawler blocks).
+- **This Mac's egress is unreliable, so prod probes need `-4` and patience
+  (2026-12-05).** Direct HTTPS from here to `lut.openanthropic.com` took
+  **1.6–3.5 s TTFB and up to 25 s total** for a 12 KB file, and some requests
+  returned `000` (curl could not connect at all) while `www.cloudflare.com`
+  answered in 0.4 s; IPv4 (`curl -4`) works, IPv6 path appears to hang. Real
+  users are fine — `vitals.ttfb` p75 is 564 ms — so this is the machine, not the
+  site. Daily checks must use `curl -4 -m 30` and treat a lone `000` as a probe
+  failure, not an outage; re-run before alarming.
 - **The Cloudflare dashboard is a request count, not a visitor count
   (2026-11-30).** The zone serves several hostnames and only ~22% of today's
   requests were LUT (`openanthropic.com` 71%, `dsh.` 5%, `gleit.`/`comfyui.`
