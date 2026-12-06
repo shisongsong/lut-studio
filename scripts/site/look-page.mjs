@@ -99,7 +99,7 @@ ${figure('zh', `${look.id}.jpg`, `${look.name} 套用在示例照片上的效果
 </ol>
 <h2 id="limits">边界</h2>
 ${limits}
-<p>相关：<a href="/looks">全部 64 款 look</a> · <a href="/looks/compared">同一张照片上的 12 款对比</a> · <a href="/download">64 款打包下载</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/lut-size">LUT 精度实测</a> · <a href="/faq">常见问题</a></p>
+<p>相关：<a href="/looks">全部 ${LOOKS.length} 款 look</a> · <a href="/looks/compared">同一张照片上的 ${LAUNCHED_LOOK_IDS.length} 款对比</a> · <a href="/download">${LOOKS.length} 款打包下载</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/lut-size">LUT 精度实测</a> · <a href="/faq">常见问题</a></p>
 ${siblingsHtml('zh', look.id)}`;
 }
 
@@ -125,7 +125,7 @@ ${figure('en', `${look.id}.jpg`, `${look.en} applied to the sample photo`, `${lo
 </ol>
 <h2 id="limits">The limits</h2>
 ${limits}
-<p>Related: <a href="/en/looks">all 64 looks</a> · <a href="/en/looks/compared">12 looks compared on one photo</a> · <a href="/en/download">the 64-look pack</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/lut-size">measured LUT precision</a> · <a href="/en/faq">FAQ</a></p>
+<p>Related: <a href="/en/looks">all ${LOOKS.length} looks</a> · <a href="/en/looks/compared">${LAUNCHED_LOOK_IDS.length} looks compared on one photo</a> · <a href="/en/download">the ${LOOKS.length}-look pack</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/lut-size">measured LUT precision</a> · <a href="/en/faq">FAQ</a></p>
 ${siblingsHtml('en', look.id)}`;
 }
 

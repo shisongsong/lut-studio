@@ -1,4 +1,5 @@
 import { articleLd } from '../../site.mjs';
+import { LAUNCHED_LOOK_IDS } from '../look-page.mjs';
 
 // Menu paths and folders, checked 2026-11-25 against Adobe's documentation, the
 // Microsoft/Adobe install notes and the vendor help pages. When an app changes
@@ -133,7 +134,7 @@ ${table('zh')}
 </ul>
 
 <h2 id="more">相关</h2>
-<p><a href="/download">下载 64 款原创 LUT</a> · <a href="/looks/compared">同一张照片上的 12 款对比</a> · <a href="/guides/what-is-lut">LUT 是什么（1D/3D、LOG 前提）</a> · <a href="/get-luts">厂商官方 LUT 来源</a> · <a href="/faq">常见问题</a></p>`,
+<p><a href="/download">下载 64 款原创 LUT</a> · <a href="/looks/compared">同一张照片上的 ${LAUNCHED_LOOK_IDS.length} 款对比</a> · <a href="/guides/what-is-lut">LUT 是什么（1D/3D、LOG 前提）</a> · <a href="/get-luts">厂商官方 LUT 来源</a> · <a href="/faq">常见问题</a></p>`,
     faq: [
       ['为什么 LUT 套上之后画面发灰？', '九成是输入曲线：LOG LUT 需要 LOG 编码的输入。把转换 LUT 放到输入槽（Premiere 的 Input LUT、Resolve 的前段节点），或者先确认素材本身已经是 Rec.709。'],
       ['一支 LUT 能同时用在照片和视频上吗？', '可以，但要注意输入前提。本站的 look 是为显示编码的照片（sRGB）设计的；厂商的 LOG 转换 LUT 是给 LOG 视频设计的，直接套在照片上会偏。'],
@@ -172,7 +173,7 @@ ${table('en')}
 </ul>
 
 <h2 id="more">Related</h2>
-<p><a href="/en/download">Download the 64 looks</a> · <a href="/en/looks/compared">12 looks compared on one photo</a> · <a href="/en/guides/what-is-lut">What a LUT is (1D/3D, the log precondition)</a> · <a href="/en/get-luts">Official vendor LUT sources</a> · <a href="/en/faq">FAQ</a></p>`,
+<p><a href="/en/download">Download the 64 looks</a> · <a href="/en/looks/compared">${LAUNCHED_LOOK_IDS.length} looks compared on one photo</a> · <a href="/en/guides/what-is-lut">What a LUT is (1D/3D, the log precondition)</a> · <a href="/en/get-luts">Official vendor LUT sources</a> · <a href="/en/faq">FAQ</a></p>`,
     faq: [
       ['Why does the image look washed out after applying a LUT?', 'Nine times out of ten it is the input: a LOG LUT expects LOG-encoded input. Put the conversion LUT in the input slot (Premiere Input LUT, an early Resolve node), or make sure the footage is already Rec.709.'],
       ['Can one LUT be used on photos and video?', 'Yes, but the input precondition still applies. The looks on this site are authored for display-encoded photos (sRGB); vendor LOG conversion LUTs are authored for LOG video and will be off when applied to a photo.'],

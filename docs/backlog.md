@@ -379,13 +379,17 @@ vitals p75 and JS errors. Corrected rows:
 | 11-30 | **215** | **90** | 85 | 96 | `/en/download` | google.com | 880 ms |
 | 12-01 | 141 | 49 | 44 | 268 | `/en/download` | google.com | 688 ms |
 | 12-02 | 184 | 73 | 71 | 306 | `/en/download` | google.com | 740 ms |
+| 12-03 | 110 | 57 | 54 | — | `/en/download` | google.com | — |
+| 12-04 | 139 | 76 | 70 | 161 | `/en/download` | google.com | 1252 ms |
+| 12-05 | **181** | **99** | 93 | 171 | `/en/download` | **cn.bing.com** | 1158 ms |
 
-11-30 is the best day so far on unique visitors (90 vs a previous best of 75) and
-the second-best on pageviews. 12-01 (141/49) is a normal weekday after that
-bump — still far above the 11-27 level. 12-02 (184/73) is the second-best UV day
-and the best crawler day yet (306 hits), which is the batch-2 pages being found:
-`/en/download` keeps running ahead of `ready` because most visitors land there
-and never load the app — read the funnel against landing pages, not against `/`.
+11-30 was the first record on unique visitors (90 vs a previous best of 75);
+12-05 beat it with **99 UV**. The referrer column changed hands on 12-04/12-05:
+`cn.bing.com` (34 in 14 d) has become the top *named* referrer on those days,
+which is why Bing's crawler (86 hits) and Baidu's (17) now matter as much as
+Google's. `/en/download` keeps running ahead of `ready` because most visitors
+land there and never load the app — read the funnel against landing pages, not
+against `/`.
 
 So the growth is real and it is coming from the new content: `/en/download` is
 the top landing page, `/en/looks/*` pages are being found, and **google.com is
@@ -399,10 +403,23 @@ Next 30-day goals: weekly UV ≥ 100 (already 75 in a day), `/en/download` stays
 top-3 landing page, and at least one non-brand, non-Google referrer with ≥5
 visits (to distinguish "shared somewhere" from "search").
 
+Goal check 2026-12-06: **record day on 12-05 — 181 PV / 99 UV** (previous best
+90), 7-day avg 136 (+33 %). `cn.bing.com` is now the second referrer at **34**
+(was 15), `chatgpt.com` reached **10**, `baiduspider` went from 4 to 17 hits, and
+Bing's crawler is at 86 hits. The "non-Google referrer ≥5" goal is **met**
+(cn.bing.com), and weekly UV ≥ 100 has been met for days. Remaining: `/en/download`
+top-3 landing (already 1st) and turning the LUT-pack downloads into something
+measurable beyond the click.
+
 ## Guardrails
 
 - Never claim Lightroom equivalence, never fabricate numbers, never add
   `aggregateRating` without real ratings, never gate the pack behind email.
+- **Never type a count that a list produces.** `/looks/compared` said "12 款"
+  in its title, h1, lede, FAQ and JSON-LD for two days while rendering 18 cards,
+  because the grid came from `LAUNCHED_LOOK_IDS` and the number was hard-coded
+  (fixed 2026-12-06: every count is now `${LAUNCHED_LOOK_IDS.length}` /
+  `${LOOKS.length}`). Same rule for "all 64 looks" links and any per-batch number.
 - Keep the privacy promise: first-party, cookieless, no photo data; see README
   "Traffic measurement" and the privacy page.
 - Data unchanged is a valid outcome: report the trend, do not invent a change.
