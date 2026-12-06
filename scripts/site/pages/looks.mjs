@@ -109,7 +109,7 @@ export default {
     body: `<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 用 33³ 精度打包，和下载到的立方体是同一份数据。</p>
 ${pageCards('zh')}
 ${groups('zh')}
-<p>想看同一张照片上这些 look 的真实差别（同一套中性显影、每支 100% 强度）：<a href="/looks/compared">12 款 look 并排对比</a>。</p>
+<p>想看同一张照片上这些 look 的真实差别（同一套中性显影、每支 100% 强度）：<a href="/looks/compared">${LAUNCHED_LOOK_IDS.length} 款 look 并排对比</a>。</p>
 <h2 id="how-to">怎么用</h2>
 <p>打开浏览器里的编辑器，拖入一张照片，在底部的胶片条里切换 look；底部的纵向滑轨调强度，<code>DUAL LUT</code> 打开第二个槽位。想把这些 look 用在别的软件里，可以直接<a href="/download">打包下载全部 64 款 .cube</a>（MIT 许可、不注册）；要用厂商的 LOG LUT，去 <a href="/get-luts">官方下载入口</a> 拿文件再导入编辑器。</p>
 <p>不确定 LUT 精度会不会影响画质，可以先看 <a href="/guides/lut-size">LUT 精度实测</a>。</p>`,
