@@ -203,11 +203,16 @@ funnel step), that wins.
   cream on purpose. The 12-02 pair was crawled within ~2 h by yandexbot and by
   gptbot/other-bot the same day; googlebot still lags, which matches the
   long-standing googlebot budget on new URLs.
-  **Next content decision belongs to Monday 2026-12-07:** wait for Googlebot to
-  fetch the batch-2 pages before opening batch 3 (the batch-1 → batch-2 gate
-  worked). If Google's coverage stays low while Bing/Yandex take everything,
-  the bottleneck is Google-side crawl budget, not content volume — write fewer,
-  deeper pages instead of a third batch. Keep batches at 2–4 per run.
+  **Batch 3 decided 2026-12-07 (cluster depth, not a new brand):** Google now has
+  32 of the 38 look URLs, so the cadence gate is met — but the traffic says brand
+  clusters are what earn visits (14-day pv on the top look pages: Kodak Portra 400
+  79, Ricoh Positive 51, Leica Classic 50, Hasselblad Natural 32), so the next
+  four pages deepen the clusters that are already working instead of opening a
+  fifth brand: `ricoh-negative`, `ricoh-teal`, `leica-ccd`,
+  `hasselblad-landscape`. Two per day from 12-08, measured copy as always. Baidu
+  remains a separate problem: 1 of 38 look URLs crawled in two weeks while China
+  is the #1 country — IndexNow does not reach Baidu at all, so that needs a manual
+  百度搜索资源平台 submission (owner account).
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
@@ -381,15 +386,20 @@ vitals p75 and JS errors. Corrected rows:
 | 12-02 | 184 | 73 | 71 | 306 | `/en/download` | google.com | 740 ms |
 | 12-03 | 110 | 57 | 54 | — | `/en/download` | google.com | — |
 | 12-04 | 139 | 76 | 70 | 161 | `/en/download` | google.com | 1252 ms |
-| 12-05 | **181** | **99** | 93 | 171 | `/en/download` | **cn.bing.com** | 1158 ms |
+| 12-05 | 181 | **99** | 93 | 171 | `/en/download` | **cn.bing.com** | 1158 ms |
+| 12-06 | **324** | 96 | 94 | 146 | `/en/download` | **cn.bing.com** | 844 ms |
 
 11-30 was the first record on unique visitors (90 vs a previous best of 75);
-12-05 beat it with **99 UV**. The referrer column changed hands on 12-04/12-05:
-`cn.bing.com` (34 in 14 d) has become the top *named* referrer on those days,
-which is why Bing's crawler (86 hits) and Baidu's (17) now matter as much as
-Google's. `/en/download` keeps running ahead of `ready` because most visitors
-land there and never load the app — read the funnel against landing pages, not
-against `/`.
+12-05 beat it with **99 UV**, and 12-06 set the pageview record at **324 PV**
+(96 UV). The referrer column changed hands on 12-04 → 12-06: **cn.bing.com is now
+the top named referrer** (55 in the week vs google.com 51), which is why Bing's
+crawler (106 hits) and Baidu's (17) matter as much as Google's. `/en/download`
+keeps running ahead of `ready` because most visitors land there and never load
+the app — read the funnel against landing pages, not against `/`.
+
+The week of 12-01 → 12-07: **1 133 PV / 455 UV** (162 pv and 65 uv per day, up
++23 % pv/+43 % uv per day on the previous week). Full write-up with the funnel,
+crawl coverage and next week's plan: `docs/research/weekly-2026-12-07.md`.
 
 So the growth is real and it is coming from the new content: `/en/download` is
 the top landing page, `/en/looks/*` pages are being found, and **google.com is
