@@ -37,6 +37,10 @@ export const LAUNCHED_LOOK_IDS = [
   'fuji-pro400h',
   'fuji-provia-100f',
   'hasselblad-portrait',
+  // Batch 3 (2026-12-08): cluster depth — deepen the brands that already earn
+  // visits (Kodak / Ricoh / Leica / Hasselblad) instead of opening a fifth brand.
+  'ricoh-negative',
+  'ricoh-teal',
 ];
 
 const CAT_EN = {

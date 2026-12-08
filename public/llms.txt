@@ -57,6 +57,8 @@
 - [Fujifilm Pro 400H LUT](https://lut.openanthropic.com/en/looks/fuji-pro400h): an original 33³ recipe inspired by Fujifilm Pro 400H; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/fuji-pro400h
 - [Fujifilm Provia 100F LUT](https://lut.openanthropic.com/en/looks/fuji-provia-100f): an original 33³ recipe inspired by Fujifilm Provia 100F; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/fuji-provia-100f
 - [Hasselblad Portrait LUT](https://lut.openanthropic.com/en/looks/hasselblad-portrait): an original 33³ recipe inspired by Hasselblad Portrait; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-portrait
+- [Ricoh GR Negative LUT](https://lut.openanthropic.com/en/looks/ricoh-negative): an original 33³ recipe inspired by Ricoh GR Negative; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/ricoh-negative
+- [Ricoh GR Teal LUT](https://lut.openanthropic.com/en/looks/ricoh-teal): an original 33³ recipe inspired by Ricoh GR Teal; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/ricoh-teal
 
 ## Formats
 

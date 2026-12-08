@@ -451,6 +451,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-modern" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/looks/ricoh-negative</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-negative" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-negative" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-negative" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/ricoh-negative</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-negative" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-negative" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-negative" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/ricoh-positive</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -467,6 +485,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-positive" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-positive" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-positive" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/ricoh-teal</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-teal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-teal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-teal" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/ricoh-teal</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-teal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-teal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-teal" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/compared</loc>
