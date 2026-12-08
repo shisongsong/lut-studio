@@ -213,6 +213,14 @@ funnel step), that wins.
   remains a separate problem: 1 of 38 look URLs crawled in two weeks while China
   is the #1 country — IndexNow does not reach Baidu at all, so that needs a manual
   百度搜索资源平台 submission (owner account).
+  **Batch 3 shipped 2026-12-08 (2 of 4):** `ricoh-negative` and `ricoh-teal` are
+  live (sitemap 83 URLs, IndexNow 83, seo:validate 83/83). Measured copy again:
+  Ricoh Negative is the warm, lifted-black one (128 grey → (136,128,119), b* +5.8,
+  black point 1, white 224, slope 1.07) — gentler in the warmth than Gold 200
+  (b* +11) and deliberately not the sharp, magenta-shadow Positive; Ricoh Teal is
+  the cool-shadow night one (32 grey b* −4.1, mid −2.5, highlights back to −0.3,
+  slope 1.11, blue chroma ×1.72) and stays far more restrained than Cinema Teal.
+  Remaining: `leica-ccd`, `hasselblad-landscape` on 12-09.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
