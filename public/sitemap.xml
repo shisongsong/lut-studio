@@ -271,6 +271,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/fuji-velvia-50" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/looks/hasselblad-landscape</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-landscape" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-landscape" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-landscape" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/hasselblad-landscape</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-landscape" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-landscape" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-landscape" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/hasselblad-natural</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -413,6 +431,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/kodak-trix-400" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/kodak-trix-400" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/kodak-trix-400" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/leica-ccd</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-ccd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-ccd" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-ccd" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/leica-ccd</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-ccd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-ccd" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-ccd" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/leica-classic</loc>

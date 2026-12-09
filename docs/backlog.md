@@ -221,6 +221,14 @@ funnel step), that wins.
   the cool-shadow night one (32 grey b* −4.1, mid −2.5, highlights back to −0.3,
   slope 1.11, blue chroma ×1.72) and stays far more restrained than Cinema Teal.
   Remaining: `leica-ccd`, `hasselblad-landscape` on 12-09.
+  **Batch 3 complete 2026-12-09 (4 of 4):** `leica-ccd` and
+  `hasselblad-landscape` are live — sitemap **87 URLs**, IndexNow 87,
+  seo:validate 87/87, 22 look pages in two languages. Measured copy again: Leica
+  CCD is the period-digital one (32 grey → (35,16,36), a* +14.1 / b* −10.0 — the
+  darks go magenta-purple, skin hue −13.8°, slope 1.04, white 225) and is
+  deliberately the opposite of Leica Modern's no-cast render; Hasselblad
+  Landscape is the cool-ramp one (32 grey b* −9.1, 128 grey −7.7, highlights back
+  to −2.5, blue chroma ×2.0, slope 1.06, white 219).
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
@@ -396,14 +404,22 @@ vitals p75 and JS errors. Corrected rows:
 | 12-04 | 139 | 76 | 70 | 161 | `/en/download` | google.com | 1252 ms |
 | 12-05 | 181 | **99** | 93 | 171 | `/en/download` | **cn.bing.com** | 1158 ms |
 | 12-06 | **324** | 96 | 94 | 146 | `/en/download` | **cn.bing.com** | 844 ms |
+| 12-07 | 208 | 95 | 88 | 307 | `/download` | cn.bing.com | 1336 ms |
+| 12-08 | **369** | **152** | 142 | 301 | `/download` | cn.bing.com | 1317 ms |
 
 11-30 was the first record on unique visitors (90 vs a previous best of 75);
-12-05 beat it with **99 UV**, and 12-06 set the pageview record at **324 PV**
-(96 UV). The referrer column changed hands on 12-04 → 12-06: **cn.bing.com is now
-the top named referrer** (55 in the week vs google.com 51), which is why Bing's
-crawler (106 hits) and Baidu's (17) matter as much as Google's. `/en/download`
-keeps running ahead of `ready` because most visitors land there and never load
-the app — read the funnel against landing pages, not against `/`.
+12-05 beat it with **99 UV**, 12-06 set the pageview record (**324 PV**), and
+12-08 broke both again (**369 PV / 152 UV**, new visitors 142). The referrer
+column changed hands on 12-04 → 12-08: **cn.bing.com is the top named referrer**
+(134 over 14 d vs google.com 111), which is why Bing's crawler (106 hits) and
+Baidu's (17) matter as much as Google's. `/download` became the top path on
+12-07/12-08 — the zh download page is picking up the Chinese audience.
+
+**The 12-08 jump is mostly direct traffic, and it is Chinese**: 284 of 369 pv and
+105 of 152 uv carry no referrer; CN desktop 48 uv + CN mobile 31 uv, with 97
+visitors on a single pageview. That pattern is a link shared inside a Chinese app
+(WeChat/QQ strip the referrer), not search. Not verifiable from our side — we can
+only watch whether it persists. If it does, it is a channel worth naming.
 
 The week of 12-01 → 12-07: **1 133 PV / 455 UV** (162 pv and 65 uv per day, up
 +23 % pv/+43 % uv per day on the previous week). Full write-up with the funnel,

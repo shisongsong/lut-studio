@@ -59,6 +59,8 @@
 - [Hasselblad Portrait LUT](https://lut.openanthropic.com/en/looks/hasselblad-portrait): an original 33³ recipe inspired by Hasselblad Portrait; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-portrait
 - [Ricoh GR Negative LUT](https://lut.openanthropic.com/en/looks/ricoh-negative): an original 33³ recipe inspired by Ricoh GR Negative; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/ricoh-negative
 - [Ricoh GR Teal LUT](https://lut.openanthropic.com/en/looks/ricoh-teal): an original 33³ recipe inspired by Ricoh GR Teal; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/ricoh-teal
+- [Leica CCD LUT](https://lut.openanthropic.com/en/looks/leica-ccd): an original 33³ recipe inspired by Leica CCD; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/leica-ccd
+- [Hasselblad Landscape LUT](https://lut.openanthropic.com/en/looks/hasselblad-landscape): an original 33³ recipe inspired by Hasselblad Landscape; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-landscape
 
 ## Formats
 

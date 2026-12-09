@@ -41,6 +41,8 @@ export const LAUNCHED_LOOK_IDS = [
   // visits (Kodak / Ricoh / Leica / Hasselblad) instead of opening a fifth brand.
   'ricoh-negative',
   'ricoh-teal',
+  'leica-ccd',
+  'hasselblad-landscape',
 ];
 
 const CAT_EN = {
