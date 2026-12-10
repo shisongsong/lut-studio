@@ -321,8 +321,10 @@ async function main() {
   for (const row of events) totals.set(row.name, (totals.get(row.name) || 0) + num(row.people));
   // `photo-pick` sits before `photo` on purpose: it is the moment the visitor
   // asks for a file, so photo-pick → photo separates "never tried" (no intent)
-  // from "tried and did not finish" (friction: picker cancelled, HEIC/RAW fail).
-  const order = ['ready', 'looks-first', 'looks', 'photo-pick', 'photo', 'look', 'autotone', 'export', 'cube', 'download_pack', 'deeplink', 'lang', 'js-error'];
+  // from "tried and did not finish". `photo-fail` closes the last gap: it names
+  // WHY the ask did not become a photo (type / heic / tiff / decode / timeout /
+  // read / no-preview / empty), so the next change is aimed at a real cause.
+  const order = ['ready', 'looks-first', 'looks', 'photo-pick', 'photo', 'photo-fail', 'look', 'autotone', 'export', 'cube', 'download_pack', 'deeplink', 'lang', 'js-error'];
   const names = [...order.filter((n) => totals.has(n)), ...[...totals.keys()].filter((n) => !order.includes(n))];
   if (!names.length) console.log('  (no events yet)');
   const readyPeople = totals.get('ready') || 0;

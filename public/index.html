@@ -663,6 +663,12 @@ const $ = (s) => document.querySelector(s);
 // the photo. window.lutTrack is absent when the visitor opted out, so every
 // call site must tolerate that.
 function track(name, meta){ try { if (window.lutTrack) window.lutTrack(name, meta); } catch (e) {} }
+// Why a photo did not open. `photo-pick` says somebody asked for a file; this says
+// the ask did not become a photo, and which of the four usual causes it was:
+// `empty` (0 bytes), `type` (not an image at all), `heic`/`tiff` (a format the
+// browser cannot decode here), `timeout` (decode never finished), `decode`
+// (everything else) — plus `read`/`no-preview` on the RAW path.
+function photoFail(kind, reason, mb){ track('photo-fail', { kind, reason, mb: mb || 0 }); }
 let trackReady = false;
 let trackLook = false;
 function trackWhenReady(){
@@ -4131,11 +4137,19 @@ function applyLinearRaw(out, name, note, buffer = null){
 async function loadFile(file){
   if (/\.cube$/i.test(file.name)) { await handleImport([file]); return; }
   if (RAW_EXT.test(file.name)) { await loadRaw(file); return; }
+  const mb = Math.round((file.size || 0) / 1048576);
+  // Fail fast and visibly for files that were never going to open, instead of
+  // showing a read/decode overlay first: the visitor gets the answer sooner, and
+  // the funnel records which kind of "no" it was.
+  const imageish = !file.type || file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(file.name);
+  if (!file.size) { photoFail('image', 'empty', mb); toast(t(state.lang, 'formatError')); return; }
+  if (!imageish) { photoFail('image', 'type', mb); toast(t(state.lang, 'formatError')); return; }
   busyShow({
     title: t(state.lang, 'busyOpen'),
     steps: [t(state.lang, 'busyRead'), t(state.lang, 'busyDecode')],
     sub: `${file.name} · ${fmtBytes(file.size)}`,
   });
+  let timer = 0;
   try {
     // Stream big files so the bar moves; small ones decode in a frame anyway.
     let blob = file;
@@ -4146,22 +4160,43 @@ async function loadFile(file){
       blob = new Blob([ab], { type: file.type || 'image/jpeg' });
     }
     busyUpdate({ step: 1, progress: null, sub: `${file.name} · ${fmtBytes(file.size)}` });
-    const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(() => null);
-    const url = bitmap ? '' : URL.createObjectURL(blob);
-    const img = bitmap || await new Promise((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = rej;
-      i.src = url;
-    });
-    if (url) URL.revokeObjectURL(url);
+    const decoded = (async () => {
+      const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(() => null);
+      const url = bitmap ? '' : URL.createObjectURL(blob);
+      const img = bitmap || await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = url;
+      });
+      if (url) URL.revokeObjectURL(url);
+      return img;
+    })();
+    // A phone that runs out of memory can leave a decode pending forever; 25 s is
+    // already far past anything a working decoder needs.
+    const img = await Promise.race([
+      decoded,
+      new Promise((_, rej) => {
+        timer = setTimeout(() => {
+          const err = new Error('decode timeout');
+          err.name = 'TimeoutError';
+          rej(err);
+        }, 25000);
+      }),
+    ]);
     state.rawMeta = null;
     beginPhoto(0);
     applyCanvasImage(img, file.name);
-    track('photo', { kind: 'image', mb: Math.round((file.size || 0) / 1048576) });
+    track('photo', { kind: 'image', mb });
     setDevelop(true);
-  } catch { toast(t(state.lang, 'formatError')); }
-  finally { busyHide(); }
+  } catch (err) {
+    const reason = err && err.name === 'TimeoutError' ? 'timeout'
+      : /\.(heic|heif)$/i.test(file.name) ? 'heic'
+        : /\.tiff?$/i.test(file.name) ? 'tiff'
+          : 'decode';
+    photoFail('image', reason, mb);
+    toast(t(state.lang, 'formatError'));
+  } finally { clearTimeout(timer); busyHide(); }
 }
 
 // RAW goes through a real development pipeline first (LibRaw in WASM: demosaic,
@@ -4225,12 +4260,17 @@ async function loadRaw(file){
     }
     busyUpdate({ title: t(state.lang, 'busyExtract'), step: 2, progress: null, sub: `${file.name} · ${size}` });
     const preview = await extractRawPreview(buffer);
-    if (!preview) { toast(t(state.lang, 'rawUnsupported')); return; }
+    if (!preview) {
+      photoFail('raw', reason || 'no-preview', Math.round((file.size || 0) / 1048576));
+      toast(t(state.lang, 'rawUnsupported'));
+      return;
+    }
     state.rawMeta = { model: '', width: preview.width, height: preview.height };
     beginPhoto(0);
     applyCanvasImage(preview.bitmap, file.name, `${t(state.lang, 'rawPreview')} · ${preview.width} × ${preview.height}`);
     setDevelop(true);
   } catch {
+    photoFail('raw', 'read', Math.round((file.size || 0) / 1048576));
     toast(t(state.lang, 'rawUnsupported'));
   } finally {
     busyHide();
