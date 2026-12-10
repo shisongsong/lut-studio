@@ -113,6 +113,18 @@ funnel step), that wins.
   Chrome UA and a fixed test visitor id (the Worker intentionally drops
   headless/crawler beacons, so the first attempt recorded nothing); the test rows
   were deleted from D1 afterwards. Give it a week before acting on it.
+  **Failure reason added 2026-12-10:** `events.photo-fail` with
+  `meta = { kind, reason, mb }` — `reason` is one of `empty` (0 bytes), `type`
+  (dropped a PDF/MOV/text), `heic` / `tiff` (a format the browser cannot decode
+  here), `timeout` (25 s decode guard — the phone-out-of-memory case), `decode`
+  (everything else), or, on the RAW path, `read` (file could not be read) and
+  `no-preview` (LibRaw unsupported *and* no embedded JPEG). The two obvious
+  non-image cases now fail fast with the error toast instead of showing a
+  read/decode overlay first. Verified: local drops of a `.txt`, a 0-byte image
+  and a corrupt JPEG produced `type` / `empty` / `decode`, a valid PNG still
+  produced `photo` with no fail; then production with a real Chrome UA + test vid
+  produced `photo-fail {"kind":"image","reason":"type"}` and the test rows were
+  deleted. Read it for a week before changing UI.
 - **B7 — mobile first screen leaves a dead band above the demo (measured
   2026-12-04, not fixed).** At 390×844 the demo (3:2 landscape) is *contained*
   inside a full-bleed stage that is 414×895 at y = −26, so the photo sits at
@@ -406,6 +418,7 @@ vitals p75 and JS errors. Corrected rows:
 | 12-06 | **324** | 96 | 94 | 146 | `/en/download` | **cn.bing.com** | 844 ms |
 | 12-07 | 208 | 95 | 88 | 307 | `/download` | cn.bing.com | 1336 ms |
 | 12-08 | **369** | **152** | 142 | 301 | `/download` | cn.bing.com | 1317 ms |
+| 12-09 | 256 | 106 | 94 | 354 | `/download` | cn.bing.com | 1456 ms |
 
 11-30 was the first record on unique visitors (90 vs a previous best of 75);
 12-05 beat it with **99 UV**, 12-06 set the pageview record (**324 PV**), and
@@ -413,13 +426,15 @@ vitals p75 and JS errors. Corrected rows:
 column changed hands on 12-04 → 12-08: **cn.bing.com is the top named referrer**
 (134 over 14 d vs google.com 111), which is why Bing's crawler (106 hits) and
 Baidu's (17) matter as much as Google's. `/download` became the top path on
-12-07/12-08 — the zh download page is picking up the Chinese audience.
+12-07 → 12-09 — the zh download page is picking up the Chinese audience.
 
-**The 12-08 jump is mostly direct traffic, and it is Chinese**: 284 of 369 pv and
-105 of 152 uv carry no referrer; CN desktop 48 uv + CN mobile 31 uv, with 97
-visitors on a single pageview. That pattern is a link shared inside a Chinese app
-(WeChat/QQ strip the referrer), not search. Not verifiable from our side — we can
-only watch whether it persists. If it does, it is a channel worth naming.
+**The 12-08 → 12-09 traffic is mostly direct and Chinese, and it did not
+disappear**: 12-08 had 284/369 pv and 105/152 uv with no referrer (CN desktop
+48 uv + CN mobile 31 uv, 97 single-page visitors); 12-09 still had 58 uv direct
+and 52 uv from CN. That shape is a link shared inside a Chinese app
+(WeChat/QQ strip the referrer), not search. We cannot name the source from our
+side — what we can do is watch whether it holds for a week; if it does, it is a
+channel that deserves a page of its own.
 
 The week of 12-01 → 12-07: **1 133 PV / 455 UV** (162 pv and 65 uv per day, up
 +23 % pv/+43 % uv per day on the previous week). Full write-up with the funnel,
