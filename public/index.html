@@ -667,8 +667,28 @@ function track(name, meta){ try { if (window.lutTrack) window.lutTrack(name, met
 // the ask did not become a photo, and which of the four usual causes it was:
 // `empty` (0 bytes), `type` (not an image at all), `heic`/`tiff` (a format the
 // browser cannot decode here), `timeout` (decode never finished), `decode`
-// (everything else) — plus `read`/`no-preview` on the RAW path.
-function photoFail(kind, reason, mb){ track('photo-fail', { kind, reason, mb: mb || 0 }); }
+// (everything else) — plus `read`/`no-preview` on the RAW path. RAW failures also
+// carry `ext` (a camera format family like `nef`/`cr3`, never the file name), so a
+// format LibRaw cannot unpack can be told apart from a corrupt file.
+function photoExt(name){
+  const m = /\.([a-z0-9]{2,5})$/i.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : '';
+}
+function photoFail(kind, reason, mb, ext){ track('photo-fail', { kind, reason, mb: mb || 0, ext: ext || '' }); }
+// Nothing in the open path may hang forever: a stalled decoder download (flaky
+// connection) or a phone that runs out of memory otherwise leaves the busy
+// overlay up with no way out. Rejects with a TimeoutError the callers can name.
+function withTimeout(promise, ms, label){
+  let timer = 0;
+  const timeout = new Promise((_, rej) => {
+    timer = setTimeout(() => {
+      const err = new Error(`${label} timeout after ${ms}ms`);
+      err.name = 'TimeoutError';
+      rej(err);
+    }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 let trackReady = false;
 let trackLook = false;
 function trackWhenReady(){
@@ -4142,8 +4162,8 @@ async function loadFile(file){
   // showing a read/decode overlay first: the visitor gets the answer sooner, and
   // the funnel records which kind of "no" it was.
   const imageish = !file.type || file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(file.name);
-  if (!file.size) { photoFail('image', 'empty', mb); toast(t(state.lang, 'formatError')); return; }
-  if (!imageish) { photoFail('image', 'type', mb); toast(t(state.lang, 'formatError')); return; }
+  if (!file.size) { photoFail('image', 'empty', mb, photoExt(file.name)); toast(t(state.lang, 'formatError')); return; }
+  if (!imageish) { photoFail('image', 'type', mb, photoExt(file.name)); toast(t(state.lang, 'formatError')); return; }
   busyShow({
     title: t(state.lang, 'busyOpen'),
     steps: [t(state.lang, 'busyRead'), t(state.lang, 'busyDecode')],
@@ -4187,14 +4207,14 @@ async function loadFile(file){
     state.rawMeta = null;
     beginPhoto(0);
     applyCanvasImage(img, file.name);
-    track('photo', { kind: 'image', mb });
+    track('photo', { kind: 'image', mb, ext: photoExt(file.name) });
     setDevelop(true);
   } catch (err) {
     const reason = err && err.name === 'TimeoutError' ? 'timeout'
       : /\.(heic|heif)$/i.test(file.name) ? 'heic'
         : /\.tiff?$/i.test(file.name) ? 'tiff'
           : 'decode';
-    photoFail('image', reason, mb);
+    photoFail('image', reason, mb, photoExt(file.name));
     toast(t(state.lang, 'formatError'));
   } finally { clearTimeout(timer); busyHide(); }
 }
@@ -4234,9 +4254,11 @@ async function loadRaw(file){
     }
     busyUpdate({ step: 1, progress: null, sub: `${file.name} · ${size}` });
     try {
-      out = await developRaw(buffer);
+      // A full RAW decode on a phone can legitimately take 10–20 s; 30 s means it
+      // is not decoding, it is stuck (decoder download stalled, or out of memory).
+      out = await withTimeout(developRaw(buffer), 30000, 'raw develop');
     } catch (err) {
-      reason = err instanceof RawUnsupported ? err.reason : null;
+      reason = err instanceof RawUnsupported ? err.reason : err && err.name === 'TimeoutError' ? 'timeout' : null;
       if (!reason) console.warn('RAW development failed, falling back to the embedded preview', err);
     }
     if (out) {
@@ -4245,7 +4267,7 @@ async function loadRaw(file){
       busyUpdate({ step: 2, progress: 1 });
       state.rawMeta = { model: out.model || '', width: out.width, height: out.height };
       beginPhoto(out.exposureEV || 0);
-      track('photo', { kind: 'raw', mb: Math.round((file.size || 0) / 1048576) });
+      track('photo', { kind: 'raw', mb: Math.round((file.size || 0) / 1048576), ext: photoExt(file.name) });
       const ev = state.autoBright && state.rawExposure
         ? ` · ${t(state.lang, 'autoBright')} ${state.rawExposure >= 0 ? '+' : ''}${state.rawExposure.toFixed(1)} EV`
         : '';
@@ -4259,18 +4281,22 @@ async function loadRaw(file){
       return;
     }
     busyUpdate({ title: t(state.lang, 'busyExtract'), step: 2, progress: null, sub: `${file.name} · ${size}` });
-    const preview = await extractRawPreview(buffer);
+    const preview = await withTimeout(extractRawPreview(buffer), 15000, 'raw preview').catch(() => null);
     if (!preview) {
-      photoFail('raw', reason || 'no-preview', Math.round((file.size || 0) / 1048576));
+      photoFail('raw', reason || 'no-preview', Math.round((file.size || 0) / 1048576), photoExt(file.name));
       toast(t(state.lang, 'rawUnsupported'));
       return;
     }
     state.rawMeta = { model: '', width: preview.width, height: preview.height };
     beginPhoto(0);
     applyCanvasImage(preview.bitmap, file.name, `${t(state.lang, 'rawPreview')} · ${preview.width} × ${preview.height}`);
+    // The input file itself could not be developed, so the visitor is looking at the
+    // camera's embedded JPEG. That is a real (if degraded) success and must be
+    // counted, otherwise the funnel looks like "every unsupported RAW vanished".
+    track('photo', { kind: 'raw-preview', mb: Math.round((file.size || 0) / 1048576), ext: photoExt(file.name) });
     setDevelop(true);
   } catch {
-    photoFail('raw', 'read', Math.round((file.size || 0) / 1048576));
+    photoFail('raw', 'read', Math.round((file.size || 0) / 1048576), photoExt(file.name));
     toast(t(state.lang, 'rawUnsupported'));
   } finally {
     busyHide();

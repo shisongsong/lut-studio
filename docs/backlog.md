@@ -125,6 +125,23 @@ funnel step), that wins.
   produced `photo` with no fail; then production with a real Chrome UA + test vid
   produced `photo-fail {"kind":"image","reason":"type"}` and the test rows were
   deleted. Read it for a week before changing UI.
+  **Format attribution + hang guards added 2026-12-11:** every photo event now
+  carries `meta.ext` (a format family such as `nef`/`cr3`/`heic` — never the file
+  name), so a format LibRaw cannot unpack can be told apart from a corrupt file,
+  and the RAW path now records a real success when it falls back to the camera's
+  embedded JPEG (`photo {kind:"raw-preview"}`) — until now that fallback was
+  invisible, which made "unsupported RAW" look like a total loss. Two hang guards
+  were added while testing it: `developRaw` is capped at **30 s** and
+  `extractRawPreview` at **15 s** (the image path already had 25 s). Why: on
+  production a dropped fake `.CR3` produced `photo-pick` and then *nothing* for
+  12 s because the decoder download was stalled by this machine's bad network —
+  i.e. a real visitor on a flaky connection could sit on the busy overlay
+  forever. After the guard the same drop records
+  `photo-fail {"kind":"raw","reason":"decode","ext":"cr3"}` instead of hanging.
+  Verified locally (fake `.NEF` → `decode` + `ext:nef`, 0-byte PNG → `empty` +
+  `ext:png`, valid PNG → `photo` + `ext:png`) and in production; test rows
+  deleted. The timeout branches themselves were not forced end-to-end — treat
+  that as code-reviewed, not exercised.
 - **B7 — mobile first screen leaves a dead band above the demo (measured
   2026-12-04, not fixed).** At 390×844 the demo (3:2 landscape) is *contained*
   inside a full-bleed stage that is 414×895 at y = −26, so the photo sits at
@@ -377,6 +394,18 @@ funnel step), that wins.
   users are fine — `vitals.ttfb` p75 is 564 ms — so this is the machine, not the
   site. Daily checks must use `curl -4 -m 30` and treat a lone `000` as a probe
   failure, not an outage; re-run before alarming.
+- **The headless browser moved (2026-12-11).** The full Chromium that all of the
+  preview/audit scripts default to (`~/Library/Caches/ms-playwright/chromium-1254/
+  chrome-mac-arm64/Google Chrome for Testing.app/...`) was cleaned off this
+  machine; only `chromium_headless_shell-1255` (and `-1243`) remain. The headless
+  shell does drive `playwright-core` as `executablePath` and it worked for the
+  page/beacon checks today, but **it has not been checked against the WebGL
+  canvas path** that `build-look-previews.mjs` needs. Before the next batch of
+  previews: run one look with
+  `PLAYWRIGHT_CHROMIUM=$HOME/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`,
+  inspect the two images, and only then trust it — otherwise `npx playwright-core
+  install chromium` to restore the full browser. Same for `scripts/bench-app-load.mjs`
+  and any future headless audit.
 - **The Cloudflare dashboard is a request count, not a visitor count
   (2026-11-30).** The zone serves several hostnames and only ~22% of today's
   requests were LUT (`openanthropic.com` 71%, `dsh.` 5%, `gleit.`/`comfyui.`
