@@ -333,6 +333,23 @@ async function main() {
     const share = name === 'ready' ? 100 : pct(people, readyPeople || totalUv);
     line(`  ${name}`, `${pad(people, 5)} people  ${pad(share, 3)}% of visitors`);
   }
+  // The two numbers that matter are "did anyone try" and "did the try finish".
+  // Only compare days where `photo-pick` actually existed: `photo` has rows from
+  // before the event shipped, and mixing the two windows is exactly how I once
+  // concluded a 60 % failure rate that was not there.
+  const pickDays = new Set(events.filter((r) => r.name === 'photo-pick' && num(r.people) > 0).map((r) => r.day));
+  if (pickDays.size) {
+    const sumOn = (name) => events.filter((r) => r.name === name && pickDays.has(r.day)).reduce((s, r) => s + num(r.people), 0);
+    const picked = sumOn('photo-pick');
+    const got = sumOn('photo');
+    const failed = sumOn('photo-fail');
+    const rest = Math.max(0, picked - got - failed);
+    line(
+      '  pick -> photo',
+      `${got}/${picked} = ${pct(got, picked)}% over ${pickDays.size}d   ` +
+        `(${failed} fail, ${rest} cancelled/never finished)`
+    );
+  }
 
   console.log(`\n● field performance (${DAYS}d, real devices)`);
   const v = report.vitals;
