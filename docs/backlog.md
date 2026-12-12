@@ -142,6 +142,16 @@ funnel step), that wins.
   `ext:png`, valid PNG → `photo` + `ext:png`) and in production; test rows
   deleted. The timeout branches themselves were not forced end-to-end — treat
   that as code-reviewed, not exercised.
+  **Correction 2026-12-12 — the "60 % of attempts fail" reading was wrong.** With
+  eight days of `photo-pick` (12-04 → 12-11): **37 people asked for a file, 25 got
+  a photo, 1 failed, 11 cancelled the picker** → completion **68 %**, real failure
+  **3 %**. The earlier 60 % came from comparing `photo` (which has rows from
+  before `photo-pick` existed) against a `photo-pick` window that only started on
+  12-04. So **do not build a picker fix**: the funnel's constraint is *intent* —
+  only 13 % of app visitors (37 of 287) even try with their own photo. The daily
+  report now prints `pick -> photo 25/37 = 68 % over 8d (1 fail, 11 cancelled)`
+  computed only over days where `photo-pick` existed, so this cannot be misread
+  again.
 - **B7 — mobile first screen leaves a dead band above the demo (measured
   2026-12-04, not fixed).** At 390×844 the demo (3:2 landscape) is *contained*
   inside a full-bleed stage that is 414×895 at y = −26, so the photo sits at
@@ -448,6 +458,12 @@ vitals p75 and JS errors. Corrected rows:
 | 12-07 | 208 | 95 | 88 | 307 | `/download` | cn.bing.com | 1336 ms |
 | 12-08 | **369** | **152** | 142 | 301 | `/download` | cn.bing.com | 1317 ms |
 | 12-09 | 256 | 106 | 94 | 354 | `/download` | cn.bing.com | 1456 ms |
+| 12-10 | 243 | **110** | 101 | 246 | `/en/download` | cn.bing.com | 1304 ms |
+| 12-11 | 246 | 106 | 92 | 239 | `/download` | cn.bing.com | 1348 ms |
+
+The new level held for a week: 12-07 → 12-11 ran 208, 369, 256, 243, 246 PV a day
+(7-day average 214). It is no longer one spike: the platform moved from ~130 to
+~240 PV/day, and **unique visitors are the reason** (95 → 152 → 110 → 106).
 
 11-30 was the first record on unique visitors (90 vs a previous best of 75);
 12-05 beat it with **99 UV**, 12-06 set the pageview record (**324 PV**), and
