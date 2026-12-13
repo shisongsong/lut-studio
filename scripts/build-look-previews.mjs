@@ -24,14 +24,16 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LOOKS } from '../public/js/looks.js';
 import { LAUNCHED_LOOK_IDS } from './site/look-page.mjs';
+import { resolveChromium } from './lib/browser.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'photos', 'looks');
 const PORT = Number(process.env.PREVIEW_PORT || 8901);
 const BASE = `http://127.0.0.1:${PORT}`;
-const CHROMIUM =
-  process.env.PLAYWRIGHT_CHROMIUM ||
-  join(process.env.HOME || '', 'Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
+// Browser resolution lives in scripts/lib/browser.mjs: this machine's Playwright
+// cache gets rotated (build 1254 disappeared, 1208 appeared), so a hard-coded path
+// breaks the daily run. Empty string means "let Playwright pick its own build".
+const CHROMIUM = resolveChromium();
 
 async function loadPlaywright() {
   const candidates = [
@@ -75,7 +77,12 @@ const server = startServer();
 try {
   await waitForServer();
   mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true, args: ['--no-proxy-server'] });
+  const browser = await chromium.launch({
+    ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+    headless: true,
+    args: ['--no-proxy-server'],
+  });
+
   const page = await browser.newPage({ viewport: { width: 1200, height: 801 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

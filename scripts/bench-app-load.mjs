@@ -27,6 +27,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveChromium } from './lib/browser.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.BENCH_PORT || 8907);
@@ -36,9 +37,9 @@ const RUNS = Number(process.env.RUNS || 3);
 const RTT_MS = Number(process.env.RTT_MS || 200);
 const MBPS = Number(process.env.MBPS || 1.6);
 const TIMEOUT_MS = Number(process.env.FIRST_LOOK_TIMEOUT || 120000);
-const CHROMIUM =
-  process.env.PLAYWRIGHT_CHROMIUM ||
-  join(process.env.HOME || '', 'Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
+// See scripts/lib/browser.mjs — the local Playwright cache gets rotated, so find
+// whatever build is actually present instead of hard-coding one.
+const CHROMIUM = resolveChromium();
 
 async function loadPlaywright() {
   for (const candidate of [process.env.PLAYWRIGHT_CORE, 'playwright-core', join(ROOT, 'node_modules', 'playwright-core', 'index.mjs')].filter(Boolean)) {
@@ -66,7 +67,11 @@ if (OWN_SERVER) {
 
 try {
   const { chromium } = await loadPlaywright();
-  const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true, args: ['--no-proxy-server'] });
+  const browser = await chromium.launch({
+    ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+    headless: true,
+    args: ['--no-proxy-server'],
+  });
   const runs = [];
   for (let run = 0; run < RUNS; run++) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

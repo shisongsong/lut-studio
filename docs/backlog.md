@@ -404,18 +404,21 @@ funnel step), that wins.
   users are fine — `vitals.ttfb` p75 is 564 ms — so this is the machine, not the
   site. Daily checks must use `curl -4 -m 30` and treat a lone `000` as a probe
   failure, not an outage; re-run before alarming.
-- **The headless browser moved (2026-12-11).** The full Chromium that all of the
-  preview/audit scripts default to (`~/Library/Caches/ms-playwright/chromium-1254/
-  chrome-mac-arm64/Google Chrome for Testing.app/...`) was cleaned off this
-  machine; only `chromium_headless_shell-1255` (and `-1243`) remain. The headless
-  shell does drive `playwright-core` as `executablePath` and it worked for the
-  page/beacon checks today, but **it has not been checked against the WebGL
-  canvas path** that `build-look-previews.mjs` needs. Before the next batch of
-  previews: run one look with
-  `PLAYWRIGHT_CHROMIUM=$HOME/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`,
-  inspect the two images, and only then trust it — otherwise `npx playwright-core
-  install chromium` to restore the full browser. Same for `scripts/bench-app-load.mjs`
-  and any future headless audit.
+- **The headless browser churn is fixed (2026-12-13).** This machine's
+  `~/Library/Caches/ms-playwright` gets rotated without warning: build 1254
+  vanished, then 1208 appeared, then Playwright's own resolver started asking for
+  a headless shell 1259 that was never installed. Two changes make the workflow
+  survive that: `playwright-core` is now a **devDependency** (so `/tmp` getting
+  cleaned no longer breaks the daily run — 12-13 was the third time), and
+  `scripts/lib/browser.mjs` resolves a browser by scanning the cache
+  (`PLAYWRIGHT_CHROMIUM` → newest cached full Chromium → newest cached
+  `chrome-headless-shell` → `''`, which lets Playwright print its own
+  "run `npx playwright install`" hint). `build-look-previews.mjs` and
+  `bench-app-load.mjs` both use it. Verified: a full re-render of `ricoh-teal`
+  with the older cached Chromium 1208 produced an image within **1 code value per
+  channel** of the committed one (4×4 downsample), i.e. the WebGL pipeline works
+  on the fallback build — the committed images were then restored so the diff
+  stayed clean.
 - **The Cloudflare dashboard is a request count, not a visitor count
   (2026-11-30).** The zone serves several hostnames and only ~22% of today's
   requests were LUT (`openanthropic.com` 71%, `dsh.` 5%, `gleit.`/`comfyui.`
