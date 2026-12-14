@@ -268,6 +268,16 @@ funnel step), that wins.
   deliberately the opposite of Leica Modern's no-cast render; Hasselblad
   Landscape is the cool-ramp one (32 grey b* −9.1, 128 grey −7.7, highlights back
   to −2.5, blue chroma ×2.0, slope 1.06, white 219).
+  **Batch 4 decided 2026-12-14 (one deep page, not four thin ones):** the data
+  changed the priority — half of all pageviews are mobile, CN is the top country,
+  `/download` (zh) is the busiest page, and **every install guide we have assumes
+  a desktop app** (Resolve / Premiere / Photoshop / Lightroom Classic). There is
+  nothing explaining what a phone can do with a `.cube`. So batch 4 is
+  `guides/lut-on-phone` (zh + en) — written only from checked current app
+  documentation, and dropped rather than padded if the facts cannot be pinned
+  down — plus two look pages in the clusters that already earn visits
+  (`ricoh-hi-bw`, `fuji-astia-100f`). Google has slipped to 29 of 44 look URLs
+  (bingbot 42, yandexbot 45), so no big content push until that recovers.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
@@ -419,6 +429,14 @@ funnel step), that wins.
   channel** of the committed one (4×4 downsample), i.e. the WebGL pipeline works
   on the fallback build — the committed images were then restored so the diff
   stayed clean.
+- **`js-error` is mostly Cloudflare's beacon, and it now names the host
+  (2026-12-14).** 60 of 65 error people last week came from
+  `static.cloudflareinsights.com` (injected by Cloudflare, not our bundle) and 5
+  from opaque `Script error.`; nothing from our own code. The meta used to store
+  only the **last 48 characters** of the asset URL, so our own image looked like
+  `hropic.com/photos/...` — nonsense that reads like a third-party request. Now it
+  stores `host + pathname` (no query, 96 chars), verified in production. Do not
+  read a high js-error share as a site bug before checking that split.
 - **The Cloudflare dashboard is a request count, not a visitor count
   (2026-11-30).** The zone serves several hostnames and only ~22% of today's
   requests were LUT (`openanthropic.com` 71%, `dsh.` 5%, `gleit.`/`comfyui.`
@@ -463,10 +481,13 @@ vitals p75 and JS errors. Corrected rows:
 | 12-09 | 256 | 106 | 94 | 354 | `/download` | cn.bing.com | 1456 ms |
 | 12-10 | 243 | **110** | 101 | 246 | `/en/download` | cn.bing.com | 1304 ms |
 | 12-11 | 246 | 106 | 92 | 239 | `/download` | cn.bing.com | 1348 ms |
+| 12-12 | 347 | 114 | 107 | 178 | `/download` | cn.bing.com | 1212 ms |
+| 12-13 | **461** | **156** | 150 | 192 | `/download` | cn.bing.com | 1044 ms |
 
-The new level held for a week: 12-07 → 12-11 ran 208, 369, 256, 243, 246 PV a day
-(7-day average 214). It is no longer one spike: the platform moved from ~130 to
-~240 PV/day, and **unique visitors are the reason** (95 → 152 → 110 → 106).
+The level held and then rose again: 12-07 → 12-13 ran 208, 369, 256, 243, 246,
+347, **461** PV a day (7-day average 228). The platform moved from ~130 to
+~240–460 PV/day, driven by unique visitors (95 → 152 → 110 → 106 → 114 → 156).
+**`/download` (zh) is now the busiest page on the site**, ahead of `/en/download`.
 
 11-30 was the first record on unique visitors (90 vs a previous best of 75);
 12-05 beat it with **99 UV**, 12-06 set the pageview record (**324 PV**), and

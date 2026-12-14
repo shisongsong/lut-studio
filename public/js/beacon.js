@@ -220,7 +220,17 @@
     if (e && e.message) return reportError(e.message);
     var target = e && e.target;
     if (target && target.tagName) {
-      reportError('resource:' + target.tagName.toLowerCase() + ':' + String(target.src || target.href || '').slice(-48));
+      // Keep the host: slicing the URL from the end used to turn
+      // "lut.openanthropic.com/photos/..." into "hropic.com/photos/...", which
+      // reads like a third-party request that never existed. Host + path, no
+      // query string, is enough to name the asset and stays privacy-safe.
+      var raw = String(target.src || target.href || '');
+      var where = raw;
+      try {
+        var parsed = new URL(raw, location.href);
+        where = parsed.host + parsed.pathname.slice(-48);
+      } catch (err) { where = raw.slice(0, 72); }
+      reportError('resource:' + target.tagName.toLowerCase() + ':' + where.slice(0, 96));
     }
   }, true);
   window.addEventListener('unhandledrejection', function (e) {
