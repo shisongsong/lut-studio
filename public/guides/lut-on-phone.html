@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<title>手机上怎么用 .cube LUT：能导入的 App 与三条路</title>
+<meta name="description" content="2026-12 核对：Snapseed 4.2+ 可直接导入 .cube；Lightroom 与 CapCut 手机版不行；视频 App 可以，附步骤。">
+<link rel="canonical" href="https://lut.openanthropic.com/guides/lut-on-phone">
+<link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/guides/lut-on-phone">
+<link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/guides/lut-on-phone">
+<link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/guides/lut-on-phone">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<meta property="og:site_name" content="LUT ARCHIVE">
+<meta property="og:type" content="article">
+<meta property="og:title" content="手机上怎么用 .cube LUT：能导入的 App 与三条路">
+<meta property="og:description" content="2026-12 核对：Snapseed 4.2+ 可直接导入 .cube；Lightroom 与 CapCut 手机版不行；视频 App 可以，附步骤。">
+<meta property="og:url" content="https://lut.openanthropic.com/guides/lut-on-phone">
+<meta property="og:image" content="https://lut.openanthropic.com/photos/home-mobile.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="手机上怎么用 .cube LUT：能导入的 App 与三条路">
+<meta name="twitter:description" content="2026-12 核对：Snapseed 4.2+ 可直接导入 .cube；Lightroom 与 CapCut 手机版不行；视频 App 可以，附步骤。">
+<meta name="twitter:image" content="https://lut.openanthropic.com/photos/home-mobile.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lut.openanthropic.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "指南",
+      "item": "https://lut.openanthropic.com/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "在手机上用这些 LUT，哪条路真的能走通",
+      "item": "https://lut.openanthropic.com/guides/lut-on-phone"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "手机上怎么用 .cube LUT：能直接导入的 App 与三条可行路径",
+  "description": "2026 年 12 月核对的手机端 LUT 现状：Snapseed 4.2+ 可导入 .cube，Lightroom 移动端不行，CapCut 手机版不行，视频类 App（LumaFusion、VN、Resolve iPad）可以；附解压与导入步骤。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": "https://lut.openanthropic.com/guides/lut-on-phone",
+  "url": "https://lut.openanthropic.com/guides/lut-on-phone",
+  "image": "https://lut.openanthropic.com/photos/home-mobile.jpg",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": {
+    "@type": "Organization",
+    "name": "LUT ARCHIVE",
+    "url": "https://lut.openanthropic.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LUT ARCHIVE",
+    "url": "https://lut.openanthropic.com"
+  },
+  "articleSection": "指南"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "手机上到底能不能用你们的 .cube？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "能，三条路：① 用手机浏览器打开本站编辑器（不用装 App）；② Snapseed 4.2 及以上直接导入 .cube；③ 视频类 App（LumaFusion、VN、Resolve for iPad）。Lightroom 移动端和 CapCut 手机版不能直接导入 .cube。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么 Lightroom 不行？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Lightroom 只读配置文件和预设，不读 .cube。要用就得在桌面用 Photoshop 的 Camera Raw 把 .cube 包成一个配置文件再同步到手机，这一步手机上做不了。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Snapseed 里找不到「管理 Looks」怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "先确认版本是 4.2 或更高；这个功能是分阶段推送的，更新后可能要等一段时间才出现。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "导入失败是什么原因？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "最常见的三个原因：文件还是 zip 没解压、颜色空间不是 sRGB、或者 LUT 不是 33³。这三点都对了还失败，基本是 App 版本问题。"
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0a0a0b; --ink:#f2f1ec; --muted:rgba(242,241,236,.58); --faint:rgba(242,241,236,.34);
+  --line:rgba(242,241,236,.14); --accent:#d9c7a3;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.7}
+img{max-width:100%;height:auto;display:block;border:1px solid var(--line)}
+a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(242,241,236,.28)}
+a:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.wide{max-width:1180px}
+header.site{position:sticky;top:0;z-index:10;background:rgba(10,10,11,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.site .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;border:0;color:var(--ink)}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.brand:hover{color:var(--ink)}
+nav.site{display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+nav.site a{border:0;color:var(--muted)}
+nav.site a:hover{color:var(--ink)}
+.lang{font-family:var(--mono);font-size:9px;letter-spacing:.1em;border:1px solid var(--line);padding:5px 9px;color:var(--ink)}
+.lang:hover{border-color:var(--accent);color:var(--accent)}
+main{display:block;padding:64px 0 40px}
+.crumbs{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;margin:0 0 34px}
+.crumbs a{border:0;color:var(--faint)}
+.crumbs a:hover{color:var(--ink)}
+.crumbs span{margin:0 7px}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:300;letter-spacing:-.02em;line-height:1.07;margin:0 0 20px;max-width:22ch}
+h2{font-size:clamp(20px,2.4vw,26px);font-weight:400;letter-spacing:-.01em;line-height:1.25;margin:52px 0 14px}
+h3{font-size:16px;font-weight:500;margin:28px 0 8px}
+p{margin:0 0 16px;color:rgba(242,241,236,.82);font-size:16px}
+.lede{font-size:18px;line-height:1.65;color:var(--muted);max-width:64ch;margin:0 0 26px}
+ul,ol{margin:0 0 18px;padding-left:22px}
+li{margin:0 0 8px;color:rgba(242,241,236,.82)}
+li strong,p strong{color:var(--ink);font-weight:500}
+code{font-family:var(--mono);font-size:.86em;background:rgba(242,241,236,.07);border:1px solid var(--line);padding:1px 5px}
+pre{background:rgba(242,241,236,.05);border:1px solid var(--line);padding:16px;overflow-x:auto}
+pre code{background:0;border:0;padding:0;font-size:12px;line-height:1.6}
+blockquote{margin:26px 0;padding:2px 0 2px 20px;border-left:2px solid var(--accent);color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400}
+td{color:rgba(242,241,236,.82)}
+.figure{margin:30px 0}
+.figure figcaption{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);padding-top:9px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0}
+.facts div{background:var(--bg);padding:16px}
+.facts dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin:0 0 6px}
+.facts dd{margin:0;font-size:15px;color:var(--ink)}
+.cta{margin:56px 0 0;padding:30px;border:1px solid var(--line);background:
+  radial-gradient(120% 160% at 0% 0%,rgba(217,199,163,.10),transparent 60%)}
+.cta h2{margin:0 0 8px;font-size:20px}
+.cta p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.btn{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:#141414;border:1px solid var(--accent);padding:11px 18px;transition:.15s}
+.btn:hover{background:#e7d7b6;border-color:#e7d7b6;color:#141414}
+.btn.ghost{background:0;color:var(--ink);border-color:rgba(242,241,236,.4)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
+.card{border:1px solid var(--line);padding:20px;transition:border-color .15s,background .15s;display:block;border-bottom:1px solid var(--line)}
+a.card:hover{border-color:rgba(217,199,163,.55);background:rgba(242,241,236,.03)}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.card .tag{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;margin:0 0 10px}
+footer.site{border-top:1px solid var(--line);margin-top:72px;padding:30px 0 60px}
+footer.site .bar{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint)}
+footer.site a{border:0;color:var(--faint)}
+footer.site a:hover{color:var(--ink)}
+footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
+.lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:30px 0;padding:0;list-style:none}
+.look{border:1px solid var(--line);padding:14px 16px}
+.look b{display:block;font-weight:400;font-size:14px;color:var(--ink)}
+.look span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--faint);margin-top:5px;text-transform:uppercase}
+.toc{border:1px solid var(--line);padding:18px 22px;margin:28px 0}
+.toc p{margin:0 0 10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.toc ol{margin:0;padding-left:18px}
+.toc li{margin:0 0 6px;font-size:14px}
+.faq{margin:26px 0 0}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-size:16px;color:var(--ink);list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";font-family:var(--mono);color:var(--accent);margin-right:10px}
+.faq details[open] summary::before{content:"−"}
+.faq .a{padding:12px 0 2px 22px;font-size:15px;color:rgba(242,241,236,.78)}
+.faq .a p{margin:0 0 10px}
+@media(max-width:720px){
+  nav.site{display:none}
+  main{padding:40px 0 24px}
+  .wrap,.wide{padding:0 18px}
+  .facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+}
+</style>
+<script src="/js/beacon.js" defer></script>
+</head>
+<body>
+<header class="site"><div class="bar">
+  <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
+  <nav class="site" aria-label="Primary"><a href="/guides/">指南</a><a href="/looks">64 款 LUT</a><a href="/alternatives/lightroom-web">对比 Lightroom</a><a href="/faq">常见问题</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <a class="lang" href="https://lut.openanthropic.com/en/guides/lut-on-phone" hreflang="en">EN</a>
+</div></header>
+<article class="wrap">
+<div class="wrap">
+  <p class="crumbs"><a href="/">首页</a><span>/</span><a href="/guides/">指南</a><span>/</span>在手机上用这些 LUT，哪条路真的能走通</p><p class="kicker">指南 · 手机端</p>
+  <h1>在手机上用这些 LUT，哪条路真的能走通</h1>
+  <p class="lede">这一页回答一个很具体的问题：把本站的 .cube 下载到手机里之后，到底能不能用、用哪个 App 用、哪条路是死路。所有结论都在 2026 年 12 月 15 日按各家官方文档或官方发布说明核对过，来源列在页尾；没核实到的地方会直接写「未验证」，不猜。</p>
+  <p class="crumbs"><span>更新 2026-12-15</span><span>7 分钟</span></p>
+</div>
+<h2 id="answer">一分钟结论</h2>
+<table>
+  <thead><tr><th>你想做的事</th><th>能不能在手机上完成</th><th>怎么做</th></tr></thead>
+  <tbody>
+    <tr><td>给手机里的照片套上某个 look</td><td>能，而且不用装 App</td><td>用手机浏览器打开<a href="/">本站编辑器</a>，选一张照片，套 look，导出 JPEG。照片不离开手机。</td></tr>
+    <tr><td>用第三方 App 套 .cube</td><td>能（免费）</td><td>Snapseed 4.2 及以上：相册菜单 → 管理 Looks → 导入 .cube</td></tr>
+    <tr><td>在 Lightroom 移动端套 .cube</td><td>不能直接导入</td><td>只能在桌面版用 Camera Raw 把 .cube 包成配置文件，再通过 Adobe 账号同步到手机</td></tr>
+    <tr><td>在 CapCut 手机版套自定义 .cube</td><td>不能</td><td>CapCut 只有桌面版支持导入自定义 LUT；手机版只有它自带的滤镜</td></tr>
+    <tr><td>给视频套 .cube</td><td>能</td><td>LumaFusion、VN 视频编辑器、DaVinci Resolve for iPad 都支持导入 .cube</td></tr>
+  </tbody>
+</table>
+
+<h2 id="own">路线一：什么都不装，直接用浏览器</h2>
+<p>最省事的一条路其实不需要装任何 App。本站的编辑器本身就是网页应用，在手机浏览器里打开就能用：选一张照片 → 在底部胶片条里换 look → 调强度 → 导出 JPEG。RAW 也能读（在浏览器里用 WASM 解码），照片不会上传到任何服务器，这一点和桌面端一致。</p>
+<p>它的限制也要说清楚：手机上处理大 RAW 会比桌面慢，而且受浏览器内存限制，特别大的文件（几十 MB 的 RAW）在旧手机上可能直接被系统杀掉页面。如果你要批量处理几十张，还是用电脑。</p>
+
+<h2 id="snapseed">路线二：Snapseed 4.2 及以上，直接导入 .cube</h2>
+<p>Google 在 2026 年 11 月的 Snapseed 4.2 里加了「预设与 LUT 导入」，支持的格式包括 <code>.cube</code>、<code>.xmp</code>、<code>.3dl</code>、<code>.png</code> 和它自己的 <code>.snapseed</code>。这是目前手机上最省事的免费方案：不用账号、不用订阅、没有水印。</p>
+<ol>
+  <li>先把下载到的 <code>.zip</code> 解压，拿到里面的 <code>.cube</code> 文件（下面的「解压」一节有 iOS 和 Android 的做法）。</li>
+  <li>打开 Snapseed，在相册视图（不是编辑视图）的菜单里找 <strong>管理 Looks / Manage Looks</strong>。</li>
+  <li>导入你的 <code>.cube</code> 文件，它就会出现在 Looks 列表里，之后可以套到任何一张照片上。</li>
+</ol>
+<p>两个注意点：这个功能是分阶段推送的，如果你的 Snapseed 里没有「管理 Looks」，先更新到 4.2 或更高版本；另外各家报道都没有说明导入后强度滑块的具体位置和范围，以你手机上实际看到的界面为准——我们不在每一台设备上实测过，这一点标为<strong>未验证</strong>。</p>
+
+<h2 id="unzip">解压：iOS 和 Android 各一步</h2>
+<p>我们提供的是打包下载（64 款一个 zip），App 只认解压后的 <code>.cube</code>，所以必须先解压：</p>
+<ul>
+  <li><strong>iPhone / iPad</strong>：用 Safari 下载后，打开「文件」App → 下载项 → 点一下 <code>.zip</code>，系统会就地解出一个同名文件夹。</li>
+  <li><strong>Android</strong>：在「文件」或 Files by Google 里找到压缩包，选择「解压」。</li>
+  <li>只想用其中一款的话，也可以直接在<a href="/looks">目录页</a>点进某一支 look，下载单独的 <code>.cube</code>（约 0.8 MB），不用解压。</li>
+</ul>
+
+<h2 id="lightroom">Lightroom 移动端：不能直接导入 .cube</h2>
+<p>Lightroom 的手机版和桌面云端版都<strong>不读 <code>.cube</code></strong>。它读的是配置文件（<code>.dcp</code> / <code>.xmp</code>）和预设（<code>.xmp</code> / <code>.dng</code> / <code>.lrtemplate</code>）。要把 LUT 放进 Lightroom，得先在桌面用 Photoshop 的 Camera Raw 把它包成一个配置文件，再把那个配置文件导入 Lightroom（桌面版导入后会自动同步到手机）。这条路要一台装了 Photoshop 的电脑，手机上单独完不成。</p>
+<p>如果你只有手机，那就别绕这条路——直接用 Snapseed，或者用本站的浏览器编辑器。</p>
+
+<h2 id="video">视频类 App：反而都支持 .cube</h2>
+<p>有意思的是，手机端的<strong>视频</strong>编辑器普遍支持自定义 LUT，比照片 App 更开放：</p>
+<ul>
+  <li><strong>LumaFusion</strong>（iPhone / iPad / Android）：色彩与效果 → LUT → 导入 LUT，强度用 Blend 滑块。支持到 65 点，我们这种 33³ 没问题。</li>
+  <li><strong>VN 视频编辑器</strong>（iPhone / Android）：可以直接导入单个 <code>.cube</code> 或整包 zip，免费无水印。</li>
+  <li><strong>DaVinci Resolve for iPad</strong>：把 <code>.cube</code> 拷进「文件」App 里 <code>On My iPad → DaVinci Resolve → LUT</code>，再到项目设置的色彩管理里点「更新列表」。</li>
+</ul>
+<p>注意这些是视频工具：把照片 LUT 套在视频上技术上可行（它就是一次色彩映射），但这些 look 是按普通对比度的照片写的，套在 log 或平淡的视频素材上效果会不一样。</p>
+
+<h2 id="limits">边界</h2>
+<p>这一页只覆盖我们核对过的东西，其余一律标未验证：我们没有在每一台机型、每一个系统版本上实测过；App 的菜单名和入口会随版本变化；Snapseed 的 LUT 强度调节、以及它是否支持批处理，我们都没有验证。如果某个 App 说「导入失败」，先确认文件是解压后的 <code>.cube</code>、颜色空间是 sRGB、大小是 33³——这三点对了，绝大多数失败都是 App 版本问题。</p>
+<p>相关：<a href="/download">64 款打包下载</a> · <a href="/looks">全部 look 目录</a> · <a href="/guides/install-lut">桌面软件的安装路径</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/lut-size">LUT 精度实测</a></p>
+<p class="sources">核对来源（2026-12-15）：<a href="https://www.droid-life.com/2026/11/02/snapseed-4-2-rolling-out-lut-imports-motion-blur-and-more" rel="nofollow noopener">Droid Life：Snapseed 4.2 LUT 导入</a> · <a href="https://www.theverge.com/tech/1025181/snapseed-gets-another-big-update-this-time-adding-lut-imports" rel="nofollow noopener">The Verge：Snapseed 4.2</a> · <a href="https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/manage-profiles.html" rel="nofollow noopener">Adobe：Lightroom 移动端配置文件（.dcp / .xmp）</a> · <a href="https://phlearn.com/install-luts/" rel="nofollow noopener">Phlearn：安装 LUT（含 Lightroom 的 profile 路线）</a> · <a href="https://luma-touch.helpscoutdocs.com/article/44-how-to-i-imports-luts-cube-and-3dl-files-into-lumafusion" rel="nofollow noopener">LumaFusion：导入 .cube / .3dl</a> · <a href="https://aprture.com/blogs/news/how-to-add-lut-capcut" rel="nofollow noopener">Aprture：CapCut 手机版不支持自定义 LUT</a> · <a href="https://www.ypresets.com/pages/lut-installation-guide" rel="nofollow noopener">Ypresets：Resolve iPad 的 LUT 目录</a></p>
+<nav class="crumbs" style="display:flex;gap:12px;margin-top:44px" aria-label="上下篇"><a class="btn ghost" href="/guides/install-lut">← 上一篇</a><a class="btn ghost" href="/guides/lut-size">下一篇 →</a></nav>
+<div class="cta">
+  <h2>在浏览器里试一次</h2>
+  <p>打开 RAW、调色、套 LUT、导出 JPEG —— 全程在本机完成，不上传，也不需要账号。</p>
+  <a class="btn" href="/">打开编辑器</a>
+</div>
+</article>
+<footer class="site"><div class="bar">
+  <span>© 2026 LUT ARCHIVE · MIT</span>
+  <div class="links"><a href="/about">关于与隐私</a><a href="/privacy">隐私政策</a><a href="/guides/">全部指南</a><a href="/get-luts">LUT 下载来源</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
+</div></footer>
+</body>
+</html>

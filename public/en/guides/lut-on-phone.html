@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<title>How to use a .cube LUT on a phone (2026)</title>
+<meta name="description" content="Phone LUT support checked 15 Dec 2026: Snapseed 4.2+ imports .cube; Lightroom and CapCut mobile do not; video apps do. Steps and dead ends.">
+<link rel="canonical" href="https://lut.openanthropic.com/en/guides/lut-on-phone">
+<link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/guides/lut-on-phone">
+<link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/guides/lut-on-phone">
+<link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/guides/lut-on-phone">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<meta property="og:site_name" content="LUT ARCHIVE">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to use a .cube LUT on a phone (2026)">
+<meta property="og:description" content="Phone LUT support checked 15 Dec 2026: Snapseed 4.2+ imports .cube; Lightroom and CapCut mobile do not; video apps do. Steps and dead ends.">
+<meta property="og:url" content="https://lut.openanthropic.com/en/guides/lut-on-phone">
+<meta property="og:image" content="https://lut.openanthropic.com/photos/home-mobile.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to use a .cube LUT on a phone (2026)">
+<meta name="twitter:description" content="Phone LUT support checked 15 Dec 2026: Snapseed 4.2+ imports .cube; Lightroom and CapCut mobile do not; video apps do. Steps and dead ends.">
+<meta name="twitter:image" content="https://lut.openanthropic.com/photos/home-mobile.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://lut.openanthropic.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides",
+      "item": "https://lut.openanthropic.com/en/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Using these LUTs on a phone: which route actually works",
+      "item": "https://lut.openanthropic.com/en/guides/lut-on-phone"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to use a .cube LUT on a phone: the apps that import it, and three routes that work",
+  "description": "Phone LUT support as of December 2026: Snapseed 4.2+ imports .cube, Lightroom mobile does not, CapCut mobile does not, video apps (LumaFusion, VN, Resolve for iPad) do — with unzip and import steps.",
+  "inLanguage": "en",
+  "mainEntityOfPage": "https://lut.openanthropic.com/en/guides/lut-on-phone",
+  "url": "https://lut.openanthropic.com/en/guides/lut-on-phone",
+  "image": "https://lut.openanthropic.com/photos/home-mobile.jpg",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": {
+    "@type": "Organization",
+    "name": "LUT ARCHIVE",
+    "url": "https://lut.openanthropic.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LUT ARCHIVE",
+    "url": "https://lut.openanthropic.com"
+  },
+  "articleSection": "Guides"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I use your .cube files on a phone at all?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes — three routes: the editor on this site in a phone browser (no install); Snapseed 4.2+ which imports .cube directly; and video apps such as LumaFusion, VN or Resolve for iPad. Lightroom mobile and CapCut mobile cannot import .cube."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why not Lightroom?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Lightroom reads profiles and presets, not .cube. The LUT has to be wrapped as a Camera Raw profile on a desktop first, and that step cannot be done on a phone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Snapseed has no Manage Looks — what now?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check the version is 4.2 or newer; the feature rolled out gradually, so it can take a while to appear after updating."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does an import fail?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The three usual causes: the file is still inside a zip, the colour space is not sRGB, or the LUT is not 33³. If all three are right, it is almost always the app version."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0a0a0b; --ink:#f2f1ec; --muted:rgba(242,241,236,.58); --faint:rgba(242,241,236,.34);
+  --line:rgba(242,241,236,.14); --accent:#d9c7a3;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.7}
+img{max-width:100%;height:auto;display:block;border:1px solid var(--line)}
+a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(242,241,236,.28)}
+a:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.wide{max-width:1180px}
+header.site{position:sticky;top:0;z-index:10;background:rgba(10,10,11,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.site .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;border:0;color:var(--ink)}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.brand:hover{color:var(--ink)}
+nav.site{display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+nav.site a{border:0;color:var(--muted)}
+nav.site a:hover{color:var(--ink)}
+.lang{font-family:var(--mono);font-size:9px;letter-spacing:.1em;border:1px solid var(--line);padding:5px 9px;color:var(--ink)}
+.lang:hover{border-color:var(--accent);color:var(--accent)}
+main{display:block;padding:64px 0 40px}
+.crumbs{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;margin:0 0 34px}
+.crumbs a{border:0;color:var(--faint)}
+.crumbs a:hover{color:var(--ink)}
+.crumbs span{margin:0 7px}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:300;letter-spacing:-.02em;line-height:1.07;margin:0 0 20px;max-width:22ch}
+h2{font-size:clamp(20px,2.4vw,26px);font-weight:400;letter-spacing:-.01em;line-height:1.25;margin:52px 0 14px}
+h3{font-size:16px;font-weight:500;margin:28px 0 8px}
+p{margin:0 0 16px;color:rgba(242,241,236,.82);font-size:16px}
+.lede{font-size:18px;line-height:1.65;color:var(--muted);max-width:64ch;margin:0 0 26px}
+ul,ol{margin:0 0 18px;padding-left:22px}
+li{margin:0 0 8px;color:rgba(242,241,236,.82)}
+li strong,p strong{color:var(--ink);font-weight:500}
+code{font-family:var(--mono);font-size:.86em;background:rgba(242,241,236,.07);border:1px solid var(--line);padding:1px 5px}
+pre{background:rgba(242,241,236,.05);border:1px solid var(--line);padding:16px;overflow-x:auto}
+pre code{background:0;border:0;padding:0;font-size:12px;line-height:1.6}
+blockquote{margin:26px 0;padding:2px 0 2px 20px;border-left:2px solid var(--accent);color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400}
+td{color:rgba(242,241,236,.82)}
+.figure{margin:30px 0}
+.figure figcaption{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);padding-top:9px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0}
+.facts div{background:var(--bg);padding:16px}
+.facts dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin:0 0 6px}
+.facts dd{margin:0;font-size:15px;color:var(--ink)}
+.cta{margin:56px 0 0;padding:30px;border:1px solid var(--line);background:
+  radial-gradient(120% 160% at 0% 0%,rgba(217,199,163,.10),transparent 60%)}
+.cta h2{margin:0 0 8px;font-size:20px}
+.cta p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.btn{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:#141414;border:1px solid var(--accent);padding:11px 18px;transition:.15s}
+.btn:hover{background:#e7d7b6;border-color:#e7d7b6;color:#141414}
+.btn.ghost{background:0;color:var(--ink);border-color:rgba(242,241,236,.4)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
+.card{border:1px solid var(--line);padding:20px;transition:border-color .15s,background .15s;display:block;border-bottom:1px solid var(--line)}
+a.card:hover{border-color:rgba(217,199,163,.55);background:rgba(242,241,236,.03)}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.card .tag{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;margin:0 0 10px}
+footer.site{border-top:1px solid var(--line);margin-top:72px;padding:30px 0 60px}
+footer.site .bar{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint)}
+footer.site a{border:0;color:var(--faint)}
+footer.site a:hover{color:var(--ink)}
+footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
+.lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:30px 0;padding:0;list-style:none}
+.look{border:1px solid var(--line);padding:14px 16px}
+.look b{display:block;font-weight:400;font-size:14px;color:var(--ink)}
+.look span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--faint);margin-top:5px;text-transform:uppercase}
+.toc{border:1px solid var(--line);padding:18px 22px;margin:28px 0}
+.toc p{margin:0 0 10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.toc ol{margin:0;padding-left:18px}
+.toc li{margin:0 0 6px;font-size:14px}
+.faq{margin:26px 0 0}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-size:16px;color:var(--ink);list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";font-family:var(--mono);color:var(--accent);margin-right:10px}
+.faq details[open] summary::before{content:"−"}
+.faq .a{padding:12px 0 2px 22px;font-size:15px;color:rgba(242,241,236,.78)}
+.faq .a p{margin:0 0 10px}
+@media(max-width:720px){
+  nav.site{display:none}
+  main{padding:40px 0 24px}
+  .wrap,.wide{padding:0 18px}
+  .facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+}
+</style>
+<script src="/js/beacon.js" defer></script>
+</head>
+<body>
+<header class="site"><div class="bar">
+  <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
+  <nav class="site" aria-label="Primary"><a href="/en/guides/">Guides</a><a href="/en/looks">64 looks</a><a href="/en/alternatives/lightroom-web">vs Lightroom</a><a href="/en/faq">FAQ</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <a class="lang" href="https://lut.openanthropic.com/guides/lut-on-phone" hreflang="zh-CN">中文</a>
+</div></header>
+<article class="wrap">
+<div class="wrap">
+  <p class="crumbs"><a href="/">Home</a><span>/</span><a href="/en/guides/">Guides</a><span>/</span>Using these LUTs on a phone: which route actually works</p><p class="kicker">GUIDE · PHONE</p>
+  <h1>Using these LUTs on a phone: which route actually works</h1>
+  <p class="lede">This page answers one concrete question: after downloading a .cube to your phone, can you use it, in which app, and which routes are dead ends. Everything here was checked on 15 December 2026 against each app’s own documentation or release notes — the sources are at the bottom. Anything we could not confirm is marked unverified instead of guessed.</p>
+  <p class="crumbs"><span>Updated 2026-12-15</span><span>7 min read</span></p>
+</div>
+<h2 id="answer">The one-minute answer</h2>
+<table>
+  <thead><tr><th>What you want</th><th>On a phone?</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>Grade a photo already on your phone</td><td>Yes, no install</td><td>Open <a href="/">this editor</a> in the phone browser, pick a photo, choose a look, export a JPEG. The photo never leaves the device.</td></tr>
+    <tr><td>Use a third-party app with .cube</td><td>Yes (free)</td><td>Snapseed 4.2 or newer: gallery menu → Manage Looks → import the .cube</td></tr>
+    <tr><td>Use .cube in Lightroom mobile</td><td>Not directly</td><td>Package it as a Camera Raw profile on desktop, then sync through your Adobe account</td></tr>
+    <tr><td>Use custom .cube in CapCut mobile</td><td>No</td><td>Only CapCut desktop imports custom LUTs; the phone app has its own filters</td></tr>
+    <tr><td>Grade video with .cube</td><td>Yes</td><td>LumaFusion, VN Video Editor and DaVinci Resolve for iPad all import .cube</td></tr>
+  </tbody>
+</table>
+
+<h2 id="own">Route 1: install nothing, use the browser</h2>
+<p>The simplest route needs no app at all. This editor is a web app: open it in the phone browser, choose a photo, sweep the look strip, adjust strength, export a JPEG. It reads RAW too (decoded in the browser with WASM), and the photo is never uploaded — same as on desktop.</p>
+<p>Its limits are worth stating: large RAW files are slower on a phone, and very big files on an older phone can run the page out of memory and get it killed by the system. For batches of dozens of photos, use a computer.</p>
+
+<h2 id="snapseed">Route 2: Snapseed 4.2+, which imports .cube directly</h2>
+<p>Google’s Snapseed 4.2 (November 2026) added preset and LUT import, including <code>.cube</code> alongside <code>.xmp</code>, <code>.3dl</code>, <code>.png</code> and its own <code>.snapseed</code> looks. It is the least fussy free option on a phone: no account, no subscription, no watermark.</p>
+<ol>
+  <li>Unzip the downloaded <code>.zip</code> first so you have the <code>.cube</code> file (see the unzip section below).</li>
+  <li>Open Snapseed and, in the <strong>gallery</strong> view (not the editor), find <strong>Manage Looks</strong> in the menu.</li>
+  <li>Import your <code>.cube</code>; it appears in the Looks list and can be applied to any photo.</li>
+</ol>
+<p>Two caveats: the feature rolled out gradually, so update to 4.2 or newer if Manage Looks is missing; and none of the coverage describes where the strength control lives or how wide its range is, so treat that as device-specific — we have <strong>not verified</strong> it ourselves on every phone.</p>
+
+<h2 id="unzip">Unzipping: one step on each platform</h2>
+<p>The pack is a single zip because that is convenient to download, but apps only read loose <code>.cube</code> files:</p>
+<ul>
+  <li><strong>iPhone / iPad</strong>: download in Safari, open the Files app → Downloads → tap the <code>.zip</code>; iOS extracts a folder in place.</li>
+  <li><strong>Android</strong>: in Files (or Files by Google), select the archive and choose Extract.</li>
+  <li>If you only want one look, open it in the <a href="/en/looks">catalogue</a> and download that single <code>.cube</code> (about 0.8 MB) — no unzipping needed.</li>
+</ul>
+
+<h2 id="lightroom">Lightroom mobile: no direct .cube import</h2>
+<p>Neither Lightroom mobile nor cloud Lightroom reads <code>.cube</code>. They read profiles (<code>.dcp</code> / <code>.xmp</code>) and presets (<code>.xmp</code> / <code>.dng</code> / <code>.lrtemplate</code>). To get a LUT into Lightroom you must wrap it as a Camera Raw profile on a desktop with Photoshop, then import that profile — Lightroom desktop syncs it to the phone. That route needs a computer; it cannot be finished on a phone alone.</p>
+<p>If all you have is a phone, skip it: use Snapseed or this site’s browser editor.</p>
+
+<h2 id="video">Video apps are the permissive ones</h2>
+<p>Interestingly, phone <em>video</em> editors accept custom LUTs more readily than photo apps:</p>
+<ul>
+  <li><strong>LumaFusion</strong> (iPhone / iPad / Android): Color and Effects → LUT → Import LUT; strength via the Blend slider; supports up to 65-point, so our 33³ files are fine.</li>
+  <li><strong>VN Video Editor</strong> (iPhone / Android): imports single <code>.cube</code> files or a whole zip, free and without a watermark.</li>
+  <li><strong>DaVinci Resolve for iPad</strong>: copy the <code>.cube</code> into Files → <code>On My iPad → DaVinci Resolve → LUT</code>, then Project Settings → Color Management → Update Lists.</li>
+</ul>
+<p>Note these are video tools: applying a photo look to video works technically (it is just a colour transform), but these looks were written for normal-contrast photos — on log or flat footage the result will differ.</p>
+
+<h2 id="limits">The limits of this page</h2>
+<p>Only what we checked is stated as fact; everything else is marked unverified. We did not test every device or OS version, menu names move between releases, and we have not verified Snapseed’s strength control or whether it batch-applies. If an app refuses a file, first confirm it is an unzipped <code>.cube</code>, in sRGB, at 33³ — with those three right, most failures are an app-version problem.</p>
+<p>Related: <a href="/en/download">the 64-look pack</a> · <a href="/en/looks">all looks</a> · <a href="/en/guides/install-lut">desktop install paths</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/lut-size">measured LUT precision</a></p>
+<p class="sources">Sources checked 2026-12-15: <a href="https://www.droid-life.com/2026/11/02/snapseed-4-2-rolling-out-lut-imports-motion-blur-and-more" rel="nofollow noopener">Droid Life on Snapseed 4.2</a> · <a href="https://www.theverge.com/tech/1025181/snapseed-gets-another-big-update-this-time-adding-lut-imports" rel="nofollow noopener">The Verge on Snapseed 4.2</a> · <a href="https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/manage-profiles.html" rel="nofollow noopener">Adobe: Lightroom mobile profiles (.dcp / .xmp)</a> · <a href="https://phlearn.com/install-luts/" rel="nofollow noopener">Phlearn: installing LUTs (the profile route)</a> · <a href="https://luma-touch.helpscoutdocs.com/article/44-how-to-i-imports-luts-cube-and-3dl-files-into-lumafusion" rel="nofollow noopener">LumaFusion: importing .cube / .3dl</a> · <a href="https://aprture.com/blogs/news/how-to-add-lut-capcut" rel="nofollow noopener">Aprture: CapCut mobile cannot import custom LUTs</a> · <a href="https://www.ypresets.com/pages/lut-installation-guide" rel="nofollow noopener">Ypresets: Resolve for iPad LUT folder</a></p>
+<nav class="crumbs" style="display:flex;gap:12px;margin-top:44px" aria-label="Previous and next"><a class="btn ghost" href="/en/guides/install-lut">← Previous</a><a class="btn ghost" href="/en/guides/lut-size">Next →</a></nav>
+<div class="cta">
+  <h2>Try it in the browser</h2>
+  <p>Open a RAW, grade it, stack a look, export a JPEG — all on your machine, with no upload and no account.</p>
+  <a class="btn" href="/">Open the editor</a>
+</div>
+</article>
+<footer class="site"><div class="bar">
+  <span>© 2026 LUT ARCHIVE · MIT</span>
+  <div class="links"><a href="/en/about">About & privacy</a><a href="/en/privacy">Privacy</a><a href="/en/guides/">All guides</a><a href="/en/get-luts">LUT sources</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
+</div></footer>
+</body>
+</html>

@@ -577,6 +577,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/guides/lut-on-phone</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/guides/lut-on-phone" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/guides/lut-on-phone" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/guides/lut-on-phone" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/guides/lut-on-phone</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/guides/lut-on-phone" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/guides/lut-on-phone" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/guides/lut-on-phone" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/guides/lut-size</loc>
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>

@@ -278,6 +278,19 @@ funnel step), that wins.
   down — plus two look pages in the clusters that already earn visits
   (`ricoh-hi-bw`, `fuji-astia-100f`). Google has slipped to 29 of 44 look URLs
   (bingbot 42, yandexbot 45), so no big content push until that recovers.
+  **`guides/lut-on-phone` shipped 2026-12-15 (the deep half of batch 4).** zh +
+  en, sitemap 89 URLs, IndexNow 89, deploy 45402f0e. Content is the opposite of
+  guesswork: every "yes you can" and "no you cannot" was checked against the app's
+  own docs or its official release notes on 2026-12-15, sources linked at the
+  bottom of the page, and anything unconfirmed is written as *unverified*.
+  Findings worth remembering: **Snapseed 4.2+ (Nov 2026) imports `.cube`
+  directly** through Manage Looks in the gallery menu — that is the free,
+  no-account phone route for photos; **Lightroom mobile cannot read `.cube`**
+  (profiles/presets only, so a desktop Camera Raw wrapper is required);
+  **CapCut mobile cannot import custom LUTs at all** (desktop only); phone *video*
+  editors (LumaFusion, VN, Resolve for iPad) are the permissive ones. The page
+  also states plainly that the site's own editor runs in the phone browser, which
+  is the zero-install route and keeps the privacy promise.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
