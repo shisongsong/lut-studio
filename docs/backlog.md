@@ -394,12 +394,24 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-01)
+## Watch (current as of 2026-12-16)
 
-- **Crawl spread started.** Googlebot 78 hits in the window, and it now fetches
-  more than one page: `/looks/fuji-acros-100`, `/raw/dng`, several guides —
-  the single-page crawl phase is over. Revisit the batch-2 decision at the next
-  Monday review (needs 5+ distinct look pages crawled).
+- **Services + support prompt went live 2026-12-15 (owner's work, committed
+  2026-12-16).** `/services` + `/en/services` carry a lead form
+  (`POST /api/lead` → D1 `leads`, honeypot, same-origin, 8 KB cap), every page's
+  footer opens a "支持作者 / Support" dialog with WeChat/Alipay QR images
+  (`public/support/`), and GitHub Sponsors / Ko-fi / PayPal are empty slots that
+  are skipped at build time until they have a link. New events:
+  `support_prompt_seen`, `support_click`, `support_dismiss`, `service_click`,
+  `lead_submit`; the daily report now prints a "service leads" section.
+  **Privacy note for whoever reads the report:** the leads section prints the
+  visitor's name, contact and message verbatim — when quoting the report into a
+  chat or the ledger, report the *count* only, never the contact details. The
+  privacy page was updated with the leads section (180-day retention) and the
+  support dialog's 7-day `lut.supportAt` throttle. The feature is verified
+  end-to-end (test lead inserted then deleted); discount any support numbers on
+  the first days: the prompt is new and visitors may be clicking it once out of
+  curiosity.
 - **First external visitors.** 2026-11-26 had 3 visitors (was 1): two new ones
   from the US and PL, both desktop, both direct/no referrer, both stopped after
   `ready` + `looks` and never opened a photo. One reported LCP 16.8 s (TTFB was
