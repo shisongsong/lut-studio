@@ -59,6 +59,11 @@ Comparisons
 - Is there a free browser alternative to Lightroom?: https://lut.openanthropic.com/en/alternatives/lightroom-web
 
 
+Services
+
+- Custom LUT and commercial colour grading: https://lut.openanthropic.com/en/services (Chinese: https://lut.openanthropic.com/services). The free 64-LUT pack stays free; custom work is scoped and quoted after a brief is submitted.
+
+
 ## Contact
 
 https://github.com/shisongsong/lut-studio

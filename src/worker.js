@@ -239,6 +239,83 @@ async function handleBeacon(request, env, ctx) {
   return noContent();
 }
 
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    },
+  });
+}
+
+async function handleLead(request, env) {
+  if (request.method !== 'POST') return noContent();
+
+  const origin = request.headers.get('origin');
+  if (origin) {
+    let originHost = '';
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      return jsonResponse({ ok: false }, 400);
+    }
+    if (originHost && originHost !== new URL(request.url).host) return jsonResponse({ ok: false }, 403);
+  }
+
+  let body;
+  try {
+    const text = await request.text();
+    if (text.length > 8192) return jsonResponse({ ok: false }, 413);
+    body = JSON.parse(text);
+  } catch {
+    return jsonResponse({ ok: false }, 400);
+  }
+  if (!body || typeof body !== 'object') return jsonResponse({ ok: false }, 400);
+
+  // Hidden honeypot field: real visitors never fill it. Pretend success so a
+  // scripted spammer gets no signal to retry.
+  if (typeof body.website === 'string' && body.website.trim()) return jsonResponse({ ok: true });
+
+  if (!env.DB) return jsonResponse({ ok: false }, 503);
+
+  const name = clip(body.name, 80).trim();
+  const contact = clip(body.contact, 160).trim();
+  const message = clip(body.message, 1800).trim();
+  if (!name || !contact || !message) return jsonResponse({ ok: false, error: 'missing' }, 400);
+
+  const kinds = new Set(['custom_lut', 'grading', 'other']);
+  const kind = kinds.has(body.kind) ? body.kind : 'other';
+  const app = clip(body.app, 120).trim();
+  const link = clip(body.link, 300).trim();
+  const lang = clip(body.lang, 12);
+  const now = Math.floor(Date.now() / 1000);
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO leads (day, ts, name, contact, kind, app, link, message, lang, country)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        dayOf(now),
+        now,
+        name,
+        contact,
+        kind,
+        app,
+        link,
+        message,
+        lang,
+        clip((request.cf && request.cf.country) || '', 4)
+      )
+      .run();
+  } catch {
+    return jsonResponse({ ok: false }, 500);
+  }
+
+  return jsonResponse({ ok: true });
+}
+
 // The stored label is a coarse browser family, not the raw UA string.
 function uaFamily(ua) {
   if (!ua) return '';
@@ -432,6 +509,7 @@ export default {
     const path = url.pathname;
 
     if (path === '/api/beacon') return handleBeacon(request, env, ctx);
+    if (path === '/api/lead') return handleLead(request, env);
 
     // Page-like requests need the manifest to stamp asset URLs; versioned asset
     // requests need it to decide whether their cache entry is immutable.

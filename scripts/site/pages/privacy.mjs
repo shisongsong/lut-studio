@@ -6,7 +6,7 @@ export default {
   hub: null,
   priority: 0.4,
   changefreq: 'yearly',
-  updated: '2026-11-25',
+  updated: '2026-12-15',
   jsonLd: (lang) => [
     articleLd({
       lang,
@@ -16,7 +16,7 @@ export default {
           ? 'LUT ARCHIVE 如何处理你的照片与数据：照片不上传，没有账号，没有追踪 Cookie，只有一个汇总访问量的自有统计。'
           : 'How LUT ARCHIVE handles your photos and data: no upload, no account, no tracking cookies, one aggregate first-party counter.',
       path: lang === 'zh' ? '/privacy' : '/en/privacy',
-      updated: '2026-11-25',
+      updated: '2026-12-15',
       hub: lang === 'zh' ? '隐私' : 'Privacy',
     }),
   ],
@@ -30,10 +30,11 @@ export default {
 <p>照片在浏览器的 Web Worker 和 GPU 里解码、显影、渲染、导出。应用没有上传照片的接口，也没有任何代码会把图像数据发到服务器。你关掉标签页，照片就没了（除非你自己另存了导出的 JPEG）。<strong>统计请求里不包含照片、文件名、元数据或你导入的 LUT。</strong></p>
 
 <h2 id="network">网络请求</h2>
-<p>页面只会请求自己的资源：HTML、脚本、字体、示例图、LUT 数据包，以及第一次打开 RAW 时才下载的约 3.4 MB 解码器。此外有两个本站自己的接口：</p>
+<p>页面只会请求自己的资源：HTML、脚本、字体、示例图、LUT 数据包，以及第一次打开 RAW 时才下载的约 3.4 MB 解码器。此外有几个本站自己的接口：</p>
 <ul>
   <li><code>/api/geo</code>：向 Cloudflare 查询你所在的国家代码，仅用于决定界面默认显示中文还是英文。</li>
   <li><code>/api/beacon</code>：匿名的访问统计，见下一节。如果你的浏览器开启了「请勿追踪」（DNT），这个请求根本不会发出。</li>
+  <li><code>/api/lead</code>：只在你主动提交<a href="/services">定制服务</a>表单时调用，用来保存你填写的联系方式和需求说明，见下文「定制服务咨询」。</li>
 </ul>
 
 <h2 id="measure">访问统计</h2>
@@ -48,10 +49,16 @@ export default {
 <p>不记录：IP 地址（Worker 从不读取）、完整 User-Agent、Cookie、照片内容、文件名、你导入或合并的 LUT 内容、任何可以还原成具体个人的信息。项目不建立用户画像，也不把这些数据用于广告或出售。</p>
 <p><strong>如何退出统计</strong>：在浏览器里开启「请勿追踪」（Do Not Track），或在开发者工具里执行一次 <code>localStorage.setItem('lut.noTrack','1')</code> 后刷新页面。退出后编辑器功能完全不受影响。</p>
 
+<h2 id="leads">定制服务咨询</h2>
+<p>在<a href="/services">定制服务</a>页面提交表单时，本站会把表单里的称呼、联系方式（邮箱或微信）、需求类型、使用软件、参考链接、需求说明、界面语言和 Cloudflare 提供的国家代码存入同一个 D1 数据库，仅用于回复你的咨询和跟进这次合作。表单<strong>不接受照片或原片上传</strong>；确认合作后，素材通过你们另行约定的方式交换。线索记录与访问日志一样保留 180 天，之后由维护脚本删除，不会用于广告或出售给第三方。</p>
+
+<h2 id="support">支持作者</h2>
+<p>下载页和页脚有一个自愿的「支持作者」弹窗：它会记录弹窗是否展示、是否点击了某个支持渠道以及是否关闭（属于上面的功能事件），并在浏览器的 localStorage 里保存一个时间戳（键名 <code>lut.supportAt</code>）用于限制每 7 天最多主动提示一次。支持渠道如果是外部支付网站，点击后离开本站，由对方按其隐私政策处理支付信息；本站不接触你的支付账号。页面没有第三方广告脚本。</p>
+
 <h2 id="local">本地存储</h2>
 <ul>
   <li>你导入的 <code>.cube</code> LUT 存在浏览器的 IndexedDB 里，只在本机。</li>
-  <li>界面语言、自动亮度开关这类偏好，以及上面那个随机访客编号，存在 localStorage。</li>
+  <li>界面语言、自动亮度开关这类偏好、上面那个随机访客编号，以及支持弹窗的 7 天频控时间戳，存在 localStorage。</li>
   <li>没有登录、没有 Cookie、没有第三方分析脚本、没有广告。</li>
 </ul>
 
@@ -62,7 +69,7 @@ export default {
 <p>站点托管在 Cloudflare Workers 上。和所有网站一样，托管方会为传输和安全目的处理请求元数据（IP、User-Agent、时间）。项目本身不建立用户档案，也不把这些数据用于分析或营销。</p>
 
 <h2 id="changes">变更</h2>
-<p>如果这份政策有实质变化，会随代码一起提交，可以在 <a href="https://github.com/shisongsong/lut-studio" rel="noopener">仓库</a> 的历史里查到。这份统计是 2026-11-25 加入的。</p>`,
+<p>如果这份政策有实质变化，会随代码一起提交，可以在 <a href="https://github.com/shisongsong/lut-studio" rel="noopener">仓库</a> 的历史里查到。访问统计与支持弹窗的变更日期：访问统计 2026-11-25，定制服务表单与支持弹窗 2026-12-15。</p>`,
   },
   en: {
     title: 'Privacy policy: no uploads, no account',
@@ -74,10 +81,11 @@ export default {
 <p>Photos are decoded, developed, rendered and exported inside the browser, in a Web Worker and on the GPU. There is no upload endpoint and no code path that sends image data to a server. Close the tab and the photo is gone, unless you saved the exported JPEG yourself. <strong>The visit statistics never include your photo, its file name, its metadata, or any LUT you imported.</strong></p>
 
 <h2 id="network">Network requests</h2>
-<p>The page only requests its own assets: HTML, scripts, fonts, the sample photo, the LUT pack, and the ~3.4 MB decoder that is fetched the first time a RAW is opened. There are two endpoints of our own:</p>
+<p>The page only requests its own assets: HTML, scripts, fonts, the sample photo, the LUT pack, and the ~3.4 MB decoder that is fetched the first time a RAW is opened. There are a few endpoints of our own:</p>
 <ul>
   <li><code>/api/geo</code> — returns a two-letter country code from Cloudflare, used solely to pick the initial interface language.</li>
   <li><code>/api/beacon</code> — the anonymous visit counter described below. If your browser sends Do Not Track, this request is never made at all.</li>
+  <li><code>/api/lead</code> — called only when you submit the <a href="/en/services">custom services</a> form; it stores the contact details and brief you typed, described under "Service enquiries" below.</li>
 </ul>
 
 <h2 id="measure">Visit statistics</h2>
@@ -92,10 +100,16 @@ export default {
 <p>Never recorded: IP address (the Worker never reads it), full User-Agent string, cookies, photo content, file names, imported or merged LUT contents, or anything that could be traced back to a person. No profiles are built, and the data is not sold or used for advertising.</p>
 <p><strong>Opting out</strong>: enable Do Not Track in the browser, or run <code>localStorage.setItem('lut.noTrack','1')</code> once in the developer console and reload. The editor is unaffected.</p>
 
+<h2 id="leads">Service enquiries</h2>
+<p>When you submit the form on the <a href="/en/services">custom services</a> page, this site stores the name, contact (email or WeChat), request type, software, reference link, brief, interface language and the country code supplied by Cloudflare in the same D1 database, solely to reply to your enquiry and follow up on that job. The form <strong>does not accept photo or footage uploads</strong>; files are exchanged through a channel you agree on after confirming the job. Enquiry rows are kept for 180 days like the visit logs and then deleted by the maintenance script; they are never used for advertising or sold to a third party.</p>
+
+<h2 id="support">Supporting the project</h2>
+<p>The download page and footer include an optional "support the project" dialog: it records whether the dialog was shown, whether a support channel was clicked and whether it was dismissed (as feature events above), and keeps a timestamp in localStorage (key <code>lut.supportAt</code>) so the automatic prompt is shown at most once every 7 days. If a support channel is an external payment site, clicking it leaves this site and the provider handles payment information under its own privacy policy; this site never sees your payment account. There are no third-party ad scripts on the page.</p>
+
 <h2 id="local">Local storage</h2>
 <ul>
   <li><code>.cube</code> LUTs you import are stored in the browser's IndexedDB, on this machine only.</li>
-  <li>Preferences such as interface language and the auto-brightness toggle, plus the random visitor id mentioned above, live in localStorage.</li>
+  <li>Preferences such as interface language and the auto-brightness toggle, the random visitor id mentioned above, and the support-dialog frequency timestamp live in localStorage.</li>
   <li>No sign-in, no cookies, no third-party analytics, no ads.</li>
 </ul>
 
@@ -106,6 +120,6 @@ export default {
 <p>The site runs on Cloudflare Workers. As with any website, the host processes request metadata (IP address, User-Agent, timestamp) for delivery and security. The project does not build user profiles or use that data for analytics or marketing.</p>
 
 <h2 id="changes">Changes</h2>
-<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. The visit counter was added on 2026-11-25.</p>`,
+<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15.</p>`,
   },
 };

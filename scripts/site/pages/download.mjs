@@ -67,7 +67,7 @@ export default {
   kind: 'guide',
   priority: 0.9,
   changefreq: 'monthly',
-  updated: '2026-11-25',
+  updated: '2026-12-15',
   image: '/photos/home-desktop.jpg',
   jsonLd: (lang) => [
     articleLd({
@@ -79,7 +79,7 @@ export default {
           : `Every built-in look as a standard 33³ .cube in one zip: cinema, film, black & white and camera-inspired grades. MIT licensed, no signup.`,
       path: lang === 'zh' ? '/download' : '/en/download',
       image: '/photos/home-desktop.jpg',
-      updated: '2026-11-25',
+      updated: '2026-12-15',
       hub: null,
     }),
   ],
@@ -91,6 +91,7 @@ export default {
     lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 33³ .cube，一个 zip，MIT 许可。不注册、不填邮箱、不加水印，拿去 Resolve、Premiere、Photoshop 或者任何支持 .cube 的软件直接用。`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-track="download_pack">下载 .zip${packMB ? `（${packMB} MB）` : ''}</a></p>
 <p class="note">包里是 <code>cubes/</code> 目录下 ${LOOKS.length} 个 <code>.cube</code> 文件，加一份 <code>README.txt</code>（导入步骤与许可）和 <code>looks.json</code>（每款 look 的 id、中英文名、类别）。解压后不需要任何安装程序。</p>
+<p class="note">如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。需要专属 look 或商业调色，可以看看<a href="/services">定制服务</a>。</p>
 
 <h2 id="what">里面是什么</h2>
 ${lookTable('zh')}
@@ -125,7 +126,7 @@ ${lookTable('zh')}
 
 <h2 id="try">先用再决定</h2>
 <p>不确定哪一支适合你的照片？<a href="/">打开编辑器</a>，把 RAW 或 JPEG 拖进去，在底部的 look 条上逐个套一遍再导出对比——全部在本机完成，照片不会上传。常用的几支也可以直接深链打开：<a href="/?look=cinema-teal">电影青橙</a>、<a href="/?look=kodak-portra-400">柯达 Portra 400</a>、<a href="/?look=mono-classic">中性黑白</a>。</p>
-<p>相关：<a href="/looks">完整 look 目录</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/raw-in-browser">在浏览器里打开 RAW</a> · <a href="/guides/lut-size">LUT 要做多精细</a> · <a href="/faq">常见问题</a></p>`,
+<p>相关：<a href="/services">定制 LUT 与商业调色服务</a> · <a href="/looks">完整 look 目录</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/raw-in-browser">在浏览器里打开 RAW</a> · <a href="/guides/lut-size">LUT 要做多精细</a> · <a href="/faq">常见问题</a></p>`,
     faq: [
       ['这些 LUT 是官方 LUT 吗？', '不是。它们是本站自己写的配方生成的原创 33³ LUT，风格上参考了胶片与相机的外观；不含胶片扫描数据，也不含任何厂商发布的 LUT 数据。'],
       ['可以商用吗？', '可以。MIT 许可，不要求署名，也不要求付费或注册。'],
@@ -141,6 +142,7 @@ ${lookTable('zh')}
     lede: `Every look this site can apply is in this zip: ${LOOKS.length} standard 33³ .cube files under the MIT licence. No signup, no email, no watermark — load them in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-track="download_pack">Download the .zip${packMB ? ` (${packMB} MB)` : ''}</a></p>
 <p class="note">The archive contains ${LOOKS.length} <code>.cube</code> files under <code>cubes/</code>, a <code>README.txt</code> (install steps and licence) and <code>looks.json</code> (each look's id, name, category). No installer, nothing to run after unzipping.</p>
+<p class="note">If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional and never required to download. For a bespoke look or commercial grading, see <a href="/services">custom services</a>.</p>
 
 <h2 id="what">What is inside</h2>
 ${lookTable('en')}
@@ -175,7 +177,7 @@ ${lookTable('en')}
 
 <h2 id="try">Try before you download</h2>
 <p>Not sure which one fits your photo? <a href="/">Open the editor</a>, drop in a RAW or JPEG, run through the look strip and export a comparison — all local, nothing uploaded. The popular ones also open directly through a deep link: <a href="/?look=cinema-teal">Cinema Teal</a>, <a href="/?look=kodak-portra-400">Kodak Portra 400</a>, <a href="/?look=mono-classic">Mono Classic</a>.</p>
-<p>Related: <a href="/en/looks">the full look catalogue</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/raw-in-browser">opening a RAW in the browser</a> · <a href="/en/guides/lut-size">how precise a LUT must be</a> · <a href="/en/faq">FAQ</a></p>`,
+<p>Related: <a href="/en/services">custom LUT and commercial grading</a> · <a href="/en/looks">the full look catalogue</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/raw-in-browser">opening a RAW in the browser</a> · <a href="/en/guides/lut-size">how precise a LUT must be</a> · <a href="/en/faq">FAQ</a></p>`,
     faq: [
       ['Are these official camera or film LUTs?', 'No. They are original 33³ LUTs generated from recipes written for this site, inspired by film and camera looks. They contain no film scan and no vendor-published LUT data.'],
       ['Can I use them commercially?', 'Yes. MIT licence: no attribution, no payment, no signup required.'],

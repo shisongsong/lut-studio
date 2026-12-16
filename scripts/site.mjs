@@ -10,6 +10,7 @@
  * Each page module supplies both languages; this module only knows how to
  * render them and how to point them at each other.
  */
+import { supportChannels, SUPPORT_FALLBACK } from './site/support.mjs';
 
 export const SITE = {
   origin: 'https://lut.openanthropic.com',
@@ -70,6 +71,7 @@ const FOOT = {
     ['/privacy', '隐私政策'],
     ['/guides/', '全部指南'],
     ['/get-luts', 'LUT 下载来源'],
+    ['/services', '定制服务'],
     ['/llms.txt', 'llms.txt'],
   ],
   en: [
@@ -77,6 +79,7 @@ const FOOT = {
     ['/en/privacy', 'Privacy'],
     ['/en/guides/', 'All guides'],
     ['/en/get-luts', 'LUT sources'],
+    ['/en/services', 'Custom services'],
     ['/llms.txt', 'llms.txt'],
   ],
 };
@@ -170,6 +173,38 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 .faq details[open] summary::before{content:"−"}
 .faq .a{padding:12px 0 2px 22px;font-size:15px;color:rgba(242,241,236,.78)}
 .faq .a p{margin:0 0 10px}
+.linkbtn{background:0;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.support-dialog{width:min(600px,calc(100vw - 32px));max-height:min(86vh,760px);overflow:auto;border:1px solid var(--line);background:#111112;color:var(--ink);padding:0;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.support-dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.support-box{position:relative;padding:28px}
+.support-box h2{margin:0 0 10px;font-size:22px}
+.support-box>p{font-size:14px;color:var(--muted);margin:0 0 16px}
+.support-close{position:absolute;top:10px;right:12px;background:0;border:0;color:var(--faint);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 6px}
+.support-close:hover{color:var(--ink)}
+.support-groups{display:grid;gap:18px;margin:18px 0}
+.support-group h3{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 8px;font-weight:400}
+.support-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.support-link{display:block;border:1px solid var(--line);padding:12px;color:var(--ink);border-bottom:1px solid var(--line)}
+a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba(242,241,236,.03)}
+.support-link b{display:block;font-weight:400;font-size:14px}
+.support-link span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--faint);margin-top:4px}
+.support-link img{display:block;max-width:100%;max-height:300px;width:auto;height:auto;margin:0 auto 8px;background:#fff;border:0}
+.support-link.with-image{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px}
+.support-note{font-size:13px;color:var(--faint);margin:0 0 14px}
+.support-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.lead-form{display:grid;gap:14px;margin:26px 0 0;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.field{display:grid;gap:6px}
+.field label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:rgba(242,241,236,.04);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px;border-radius:0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
+.field textarea{min-height:140px;resize:vertical}
+.field .hint{font-size:12px;color:var(--faint);margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-size:14px;color:var(--muted);min-height:1.4em}
+.form-status.ok{color:#b8d8a8}
+.form-status.err{color:#e2a0a0}
+.btn[disabled]{opacity:.55;cursor:wait}
 @media(max-width:720px){
   nav.site{display:none}
   main{padding:40px 0 24px}
@@ -194,7 +229,7 @@ function footerHtml(lang) {
     .join('');
   return `<footer class="site"><div class="bar">
   <span>© ${new Date().getFullYear()} ${SITE.name} · MIT</span>
-  <div class="links">${links}<a href="${SITE.repo}" rel="noopener">GitHub</a></div>
+  <div class="links">${links}<button type="button" class="linkbtn" data-support-open>${lang === 'zh' ? '支持作者' : 'Support'}</button><a href="${SITE.repo}" rel="noopener">GitHub</a></div>
 </div></footer>`;
 }
 
@@ -298,6 +333,57 @@ export const stripTags = (html) =>
  * per-language copy, JSON-LD extras and the relation to its hub. The shell
  * adds head metadata, breadcrumbs, the article header, the CTA and the footer.
  */
+function supportDialogHtml(lang) {
+  const channels = supportChannels();
+  const groups = ['cn', 'intl']
+    .map((region) => ({ region, items: channels.filter((channel) => channel.region === region) }))
+    .filter((group) => group.items.length);
+  const regionLabel = (region) =>
+    region === 'cn'
+      ? lang === 'zh' ? '国内' : 'China'
+      : lang === 'zh' ? '海外 / 国际' : 'International';
+  const channelsHtml = groups
+    .map((group) => {
+      const links = group.items
+        .map((channel) => {
+          const inner = `${
+            channel.image
+              ? `<img src="${esc(channel.image)}" alt="${esc(channel.label)}" loading="lazy">`
+              : ''
+          }<b>${esc(channel.label)}</b><span>${esc(channel.note?.[lang] || channel.note?.zh || '')}</span>`;
+          if (!channel.href) return `<div class="support-link${channel.image ? ' with-image' : ''}" data-support-channel="${esc(channel.id)}">${inner}</div>`;
+          const external = /^https?:/i.test(channel.href);
+          return `<a class="support-link" href="${esc(channel.href)}" data-support-channel="${esc(channel.id)}"${
+            external ? ' target="_blank" rel="noopener"' : ''
+          }>${inner}</a>`;
+        })
+        .join('');
+      return `<div class="support-group"><h3>${regionLabel(group.region)}</h3><div class="support-links">${links}</div></div>`;
+    })
+    .join('');
+  const note = channels.length
+    ? lang === 'zh'
+      ? '64 个 LUT 继续免费，不需要付费也能下载。支持全凭自愿，不影响任何功能。'
+      : 'The 64 LUTs stay free and need no payment. Supporting is optional and changes nothing about access.'
+    : lang === 'zh'
+      ? '在线收款渠道正在开通中。想先支持的话，可以到 GitHub 关注项目，或了解定制 LUT / 商业调色服务。'
+      : 'Online payment channels are being set up. For now you can follow the project on GitHub or look at custom LUT / grading services.';
+  const servicesHref = lang === 'zh' ? SUPPORT_FALLBACK.services.zh : SUPPORT_FALLBACK.services.en;
+  return `<dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
+  <div class="support-box">
+    <button type="button" class="support-close" data-support-close aria-label="${lang === 'zh' ? '关闭' : 'Close'}">×</button>
+    <p class="kicker">${lang === 'zh' ? '支持' : 'SUPPORT'}</p>
+    <h2 id="support-title">${lang === 'zh' ? '喜欢这个项目？' : 'Enjoying the project?'}</h2>
+    <p>${note}</p>
+    ${channelsHtml}
+    <div class="support-actions">
+      <a class="btn ghost" href="${SUPPORT_FALLBACK.github}" target="_blank" rel="noopener" data-support-channel="github-follow">${lang === 'zh' ? 'GitHub 关注项目' : 'Follow on GitHub'}</a>
+      <a class="btn ghost" href="${servicesHref}" data-track="service_click">${lang === 'zh' ? '定制 LUT / 调色服务' : 'Custom LUT / grading'}</a>
+    </div>
+  </div>
+</dialog>`;
+}
+
 export function renderPage(page, lang, { trail, children, prevNext } = {}) {
   const copy = page[lang];
   const path = pagePath(lang, page.slug);
@@ -401,11 +487,13 @@ ${page.robots ? `<meta name="robots" content="${page.robots}">` : ''}
 ${headJsonLd}
 <style>${CSS}</style>
 <script src="/js/beacon.js" defer></script>
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 ${navHtml(lang, altUrl)}
 ${mainContent}
 ${footerHtml(lang)}
+${supportDialogHtml(lang)}
 </body>
 </html>
 `;

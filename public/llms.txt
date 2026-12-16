@@ -81,6 +81,11 @@
 
 - [Is there a free browser alternative to Lightroom?](https://lut.openanthropic.com/en/alternatives/lightroom-web): A browser editor can develop one RAW and grade it with LUTs for free, but it cannot replace a catalogue, batch or cloud library. Compare five tools by job.
 
+## Services
+
+- [Custom LUT and commercial colour grading](https://lut.openanthropic.com/en/services): send a brief for a bespoke LUT or commercial grading; the free 64-LUT download stays free.
+- [定制 LUT 与商业调色](https://lut.openanthropic.com/services): 提交定制 LUT 或商业调色需求，免费 64 款 LUT 下载保持免费。
+
 ## About
 
 - [About and privacy](https://lut.openanthropic.com/en/about): architecture, supported formats, what is stored, and the limits.

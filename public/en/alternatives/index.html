@@ -137,6 +137,38 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 .faq details[open] summary::before{content:"−"}
 .faq .a{padding:12px 0 2px 22px;font-size:15px;color:rgba(242,241,236,.78)}
 .faq .a p{margin:0 0 10px}
+.linkbtn{background:0;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.support-dialog{width:min(600px,calc(100vw - 32px));max-height:min(86vh,760px);overflow:auto;border:1px solid var(--line);background:#111112;color:var(--ink);padding:0;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.support-dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.support-box{position:relative;padding:28px}
+.support-box h2{margin:0 0 10px;font-size:22px}
+.support-box>p{font-size:14px;color:var(--muted);margin:0 0 16px}
+.support-close{position:absolute;top:10px;right:12px;background:0;border:0;color:var(--faint);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 6px}
+.support-close:hover{color:var(--ink)}
+.support-groups{display:grid;gap:18px;margin:18px 0}
+.support-group h3{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 8px;font-weight:400}
+.support-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.support-link{display:block;border:1px solid var(--line);padding:12px;color:var(--ink);border-bottom:1px solid var(--line)}
+a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba(242,241,236,.03)}
+.support-link b{display:block;font-weight:400;font-size:14px}
+.support-link span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--faint);margin-top:4px}
+.support-link img{display:block;max-width:100%;max-height:300px;width:auto;height:auto;margin:0 auto 8px;background:#fff;border:0}
+.support-link.with-image{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px}
+.support-note{font-size:13px;color:var(--faint);margin:0 0 14px}
+.support-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.lead-form{display:grid;gap:14px;margin:26px 0 0;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.field{display:grid;gap:6px}
+.field label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:rgba(242,241,236,.04);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px;border-radius:0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
+.field textarea{min-height:140px;resize:vertical}
+.field .hint{font-size:12px;color:var(--faint);margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-size:14px;color:var(--muted);min-height:1.4em}
+.form-status.ok{color:#b8d8a8}
+.form-status.err{color:#e2a0a0}
+.btn[disabled]{opacity:.55;cursor:wait}
 @media(max-width:720px){
   nav.site{display:none}
   main{padding:40px 0 24px}
@@ -145,6 +177,7 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 }
 </style>
 <script src="/js/beacon.js" defer></script>
+<script src="/js/site.js" defer></script>
 </head>
 <body>
 <header class="site"><div class="bar">
@@ -164,7 +197,20 @@ footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
 </a></li></ul></div>
 <footer class="site"><div class="bar">
   <span>© 2026 LUT ARCHIVE · MIT</span>
-  <div class="links"><a href="/en/about">About & privacy</a><a href="/en/privacy">Privacy</a><a href="/en/guides/">All guides</a><a href="/en/get-luts">LUT sources</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
+  <div class="links"><a href="/en/about">About & privacy</a><a href="/en/privacy">Privacy</a><a href="/en/guides/">All guides</a><a href="/en/get-luts">LUT sources</a><a href="/en/services">Custom services</a><a href="/llms.txt">llms.txt</a><button type="button" class="linkbtn" data-support-open>Support</button><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
 </div></footer>
+<dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
+  <div class="support-box">
+    <button type="button" class="support-close" data-support-close aria-label="Close">×</button>
+    <p class="kicker">SUPPORT</p>
+    <h2 id="support-title">Enjoying the project?</h2>
+    <p>The 64 LUTs stay free and need no payment. Supporting is optional and changes nothing about access.</p>
+    <div class="support-group"><h3>China</h3><div class="support-links"><div class="support-link with-image" data-support-channel="wechat"><img src="/support/wechat-reward.png" alt="微信赞赏" loading="lazy"><b>微信赞赏</b><span>WeChat QR</span></div><div class="support-link with-image" data-support-channel="alipay"><img src="/support/alipay.jpg" alt="支付宝" loading="lazy"><b>支付宝</b><span>Alipay QR · ¥9.90</span></div></div></div>
+    <div class="support-actions">
+      <a class="btn ghost" href="https://github.com/shisongsong/lut-studio" target="_blank" rel="noopener" data-support-channel="github-follow">Follow on GitHub</a>
+      <a class="btn ghost" href="/en/services" data-track="service_click">Custom LUT / grading</a>
+    </div>
+  </div>
+</dialog>
 </body>
 </html>

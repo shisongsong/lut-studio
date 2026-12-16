@@ -72,3 +72,20 @@ CREATE TABLE IF NOT EXISTS bot_hits (
   status INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_bot_day ON bot_hits(day, bot);
+
+-- Custom-service enquiries submitted through /services. Text only: the visitor's
+-- photos are never uploaded to this endpoint. Contact details are voluntary and
+-- used only to reply.
+CREATE TABLE IF NOT EXISTS leads (
+  day      TEXT    NOT NULL,         -- YYYY-MM-DD, UTC+8
+  ts       INTEGER NOT NULL,         -- unix seconds
+  name     TEXT    NOT NULL,
+  contact  TEXT    NOT NULL,         -- email or WeChat the visitor chose to leave
+  kind     TEXT    NOT NULL DEFAULT 'other', -- custom_lut | grading | other
+  app      TEXT    NOT NULL DEFAULT '',
+  link     TEXT    NOT NULL DEFAULT '',      -- reference / portfolio URL
+  message  TEXT    NOT NULL,
+  lang     TEXT    NOT NULL DEFAULT '',
+  country  TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_leads_day ON leads(day);

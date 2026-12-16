@@ -214,6 +214,11 @@ function llmsTxt(pages) {
     lines.push(`- [${page.en.h1 || page.en.title}](${SITE.origin}${pagePath('en', page.slug)}): ${page.en.description}`);
   }
   lines.push('');
+  lines.push('## Services');
+  lines.push('');
+  lines.push(`- [Custom LUT and commercial colour grading](${SITE.origin}/en/services): send a brief for a bespoke LUT or commercial grading; the free 64-LUT download stays free.`);
+  lines.push(`- [定制 LUT 与商业调色](${SITE.origin}/services): 提交定制 LUT 或商业调色需求，免费 64 款 LUT 下载保持免费。`);
+  lines.push('');
   lines.push('## About');
   lines.push('');
   lines.push(`- [About and privacy](${SITE.origin}/en/about): architecture, supported formats, what is stored, and the limits.`);
@@ -268,6 +273,7 @@ function llmsFull(pages) {
   parts.push(section('Guides', guides.map((g) => `- ${g.en.h1 || g.en.title}: ${SITE.origin}${pagePath('en', g.slug)}`).join('\n')));
   parts.push(section('RAW formats', formats.map((f) => `- ${f.en.h1 || f.en.title}: ${SITE.origin}${pagePath('en', f.slug)}`).join('\n')));
   parts.push(section('Comparisons', alternatives.map((g) => `- ${g.en.h1 || g.en.title}: ${SITE.origin}${pagePath('en', g.slug)}`).join('\n')));
+  parts.push(section('Services', `- Custom LUT and commercial colour grading: ${SITE.origin}/en/services (Chinese: ${SITE.origin}/services). The free 64-LUT pack stays free; custom work is scoped and quoted after a brief is submitted.`));
   parts.push(`## Contact\n\n${SITE.repo}`);
   return parts.join('\n\n');
 }
