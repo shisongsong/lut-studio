@@ -199,6 +199,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/fuji-acros-100" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/looks/fuji-astia-100f</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/fuji-astia-100f" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/fuji-astia-100f" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/fuji-astia-100f" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/fuji-astia-100f</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/fuji-astia-100f" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/fuji-astia-100f" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/fuji-astia-100f" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/fuji-classic-chrome</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -485,6 +503,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-modern" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-modern" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-modern" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/ricoh-hi-bw</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-hi-bw" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-hi-bw" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-hi-bw" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/ricoh-hi-bw</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-hi-bw" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-hi-bw" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-hi-bw" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/ricoh-negative</loc>

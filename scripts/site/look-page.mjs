@@ -43,6 +43,10 @@ export const LAUNCHED_LOOK_IDS = [
   'ricoh-teal',
   'leica-ccd',
   'hasselblad-landscape',
+  // Batch 4 (2026-12-15 → 17): one deep phone guide plus two more pages in the
+  // clusters that earn visits, so the rhythm continues without a big push.
+  'ricoh-hi-bw',
+  'fuji-astia-100f',
 ];
 
 const CAT_EN = {

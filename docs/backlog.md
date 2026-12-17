@@ -291,6 +291,18 @@ funnel step), that wins.
   editors (LumaFusion, VN, Resolve for iPad) are the permissive ones. The page
   also states plainly that the site's own editor runs in the phone browser, which
   is the zero-install route and keeps the privacy promise.
+  **Batch 4 complete 2026-12-17 (2 look pages):** `ricoh-hi-bw` and
+  `fuji-astia-100f` are live — sitemap **95 URLs**, IndexNow 95, seo:validate
+  95/95, 24 look pages in two languages. Both were written from measurements:
+  Ricoh Hi-BW is a pure luminance map with a 0.34 S-curve and a −0.018 lift —
+  64 grey → 45, 191 → 194, slope **1.20**, white 223, no colour at all; Astia
+  measures contrast **1.00** (its "low contrast" tag is intent, not fact), with a
+  faint magenta (128 grey a* +0.9), slope flat, chroma ×1.4, white 224. The page
+  copy says so explicitly, including the tag mismatch.
+  **New dev tool:** `scripts/profile-cube.mjs` now lives in the repo (it kept
+  being lost with `/tmp`): `node scripts/profile-cube.mjs <file.cube>` prints the
+  grey ramp, contrast slope and per-hue chroma/hue shift used by every look page.
+  It is the measuring stick — run it before writing any look copy.
 - **C3 — `/en/get-luts`: shipped 2026-11-25.** The hand-written zh-only
   `public/get-luts.html` was ported to `scripts/site/pages/get-luts.mjs`, so both
   languages are generated with hreflang pairs, JSON-LD, sitemap entries and the
