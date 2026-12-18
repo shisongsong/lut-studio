@@ -406,8 +406,27 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-16)
+## Watch (current as of 2026-12-18)
 
+- **Big drop from the parallel session, committed 2026-12-18 (was live before
+  that).** All **64 look pages** exist now (sitemap 133 URLs); new `/lightroom`
+  page: Lightroom cannot read `.cube`, so it offers a free sample of
+  *leica-classic* as a DNG (mobile: import the DNG, open it, Create Preset with
+  Profile ticked) and as an XMP profile (desktop), with the full 64-pack promised
+  only after testing — **only leica-classic has profiles today**, so a 404 on
+  `/download/lightroom/<other>.xmp` is expected, not a broken link. Also new:
+  `POST /api/subscribe` (email or WeChat → `subscribers`, unique index; verified
+  `{"ok":true}`, idempotent), `GET /api/stats` (aggregate download counts shown on
+  the download/catalogue pages), and **download rate limiting** — one download per
+  link per IP per 10 minutes, stored as `SHA-256(salt|IP|path)` in
+  `download_limits` (fail-open, `429` with `no-store` + `retry-after`, so it is
+  never edge-cached; expired rows pruned by `--prune`). **Do not read a 429 on a
+  `.cube` as an outage**: from one IP, fetching the same path twice in ten minutes
+  is supposed to return 429. New events `look_download`, `lightroom_sample`,
+  `lightroom_dng_sample`; the daily report has a `subscribers` section — same rule
+  as leads: report counts, never the contacts. Privacy page updated for all of it.
+  Note there are now **133 sitemap URLs** and 88 page modules; a full
+  `seo:validate` run takes ~15 minutes on this machine.
 - **Services + support prompt went live 2026-12-15 (owner's work, committed
   2026-12-16).** `/services` + `/en/services` carry a lead form
   (`POST /api/lead` → D1 `leads`, honeypot, same-origin, 8 KB cap), every page's
