@@ -65,6 +65,46 @@
 - [Hasselblad Landscape LUT](https://lut.openanthropic.com/en/looks/hasselblad-landscape): an original 33³ recipe inspired by Hasselblad Landscape; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-landscape
 - [Ricoh GR Hi-Contrast B&W LUT](https://lut.openanthropic.com/en/looks/ricoh-hi-bw): an original 33³ recipe inspired by Ricoh GR Hi-Contrast B&W; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/ricoh-hi-bw
 - [Fujifilm Astia 100F LUT](https://lut.openanthropic.com/en/looks/fuji-astia-100f): an original 33³ recipe inspired by Fujifilm Astia 100F; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/fuji-astia-100f
+- [Cinema 709 LUT](https://lut.openanthropic.com/en/looks/cinema-709): an original 33³ recipe inspired by Cinema 709; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/cinema-709
+- [Cinema Blue LUT](https://lut.openanthropic.com/en/looks/cinema-blue): an original 33³ recipe inspired by Cinema Blue; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/cinema-blue
+- [Cinema Noir LUT](https://lut.openanthropic.com/en/looks/cinema-noir): an original 33³ recipe inspired by Cinema Noir; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/cinema-noir
+- [Film Classic LUT](https://lut.openanthropic.com/en/looks/film-classic): an original 33³ recipe inspired by Film Classic; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-classic
+- [Soft Veil LUT](https://lut.openanthropic.com/en/looks/soft-veil): an original 33³ recipe inspired by Soft Veil; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/soft-veil
+- [Cinema Green LUT](https://lut.openanthropic.com/en/looks/film-eter): an original 33³ recipe inspired by Cinema Green; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-eter
+- [Documentary LUT](https://lut.openanthropic.com/en/looks/film-doc): an original 33³ recipe inspired by Documentary; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-doc
+- [Pro Negative LUT](https://lut.openanthropic.com/en/looks/film-neg-hi): an original 33³ recipe inspired by Pro Negative; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-neg-hi
+- [Green Negative LUT](https://lut.openanthropic.com/en/looks/film-green-neg): an original 33³ recipe inspired by Green Negative; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-green-neg
+- [Tungsten Night LUT](https://lut.openanthropic.com/en/looks/film-tungsten): an original 33³ recipe inspired by Tungsten Night; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-tungsten
+- [Cream Negative LUT](https://lut.openanthropic.com/en/looks/film-cream): an original 33³ recipe inspired by Cream Negative; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/film-cream
+- [Mono Classic LUT](https://lut.openanthropic.com/en/looks/mono-classic): an original 33³ recipe inspired by Mono Classic; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/mono-classic
+- [Mono Contrast LUT](https://lut.openanthropic.com/en/looks/mono-contrast): an original 33³ recipe inspired by Mono Contrast; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/mono-contrast
+- [Bleach B&W LUT](https://lut.openanthropic.com/en/looks/bw-bleach): an original 33³ recipe inspired by Bleach B&W; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/bw-bleach
+- [Silver Gelatin LUT](https://lut.openanthropic.com/en/looks/bw-silver): an original 33³ recipe inspired by Silver Gelatin; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/bw-silver
+- [Red Filter LUT](https://lut.openanthropic.com/en/looks/bw-red): an original 33³ recipe inspired by Red Filter; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/bw-red
+- [Warm Sun LUT](https://lut.openanthropic.com/en/looks/warm-sun): an original 33³ recipe inspired by Warm Sun; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/warm-sun
+- [Cool Shade LUT](https://lut.openanthropic.com/en/looks/cool-shade): an original 33³ recipe inspired by Cool Shade; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/cool-shade
+- [Punch LUT](https://lut.openanthropic.com/en/looks/punch): an original 33³ recipe inspired by Punch; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/punch
+- [Blue Dusk LUT](https://lut.openanthropic.com/en/looks/style-dusk): an original 33³ recipe inspired by Blue Dusk; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/style-dusk
+- [Warm Interior LUT](https://lut.openanthropic.com/en/looks/style-warmth): an original 33³ recipe inspired by Warm Interior; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/style-warmth
+- [Faded Matte LUT](https://lut.openanthropic.com/en/looks/faded-matte): an original 33³ recipe inspired by Faded Matte; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/faded-matte
+- [Vintage 70 LUT](https://lut.openanthropic.com/en/looks/vintage-70): an original 33³ recipe inspired by Vintage 70; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/vintage-70
+- [Instant Film LUT](https://lut.openanthropic.com/en/looks/vintage-instant): an original 33³ recipe inspired by Instant Film; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/vintage-instant
+- [Golden Film LUT](https://lut.openanthropic.com/en/looks/vintage-gold): an original 33³ recipe inspired by Golden Film; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/vintage-gold
+- [Magazine Fade LUT](https://lut.openanthropic.com/en/looks/vintage-mag): an original 33³ recipe inspired by Magazine Fade; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/vintage-mag
+- [Airy Day LUT](https://lut.openanthropic.com/en/looks/airy-day): an original 33³ recipe inspired by Airy Day; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/airy-day
+- [Haze Dream LUT](https://lut.openanthropic.com/en/looks/haze-dream): an original 33³ recipe inspired by Haze Dream; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/haze-dream
+- [Mist LUT](https://lut.openanthropic.com/en/looks/airy-mist): an original 33³ recipe inspired by Mist; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/airy-mist
+- [Cream Highlight LUT](https://lut.openanthropic.com/en/looks/airy-cream): an original 33³ recipe inspired by Cream Highlight; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/airy-cream
+- [Leica Vivid LUT](https://lut.openanthropic.com/en/looks/leica-vivid): an original 33³ recipe inspired by Leica Vivid; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/leica-vivid
+- [Leica Mono LUT](https://lut.openanthropic.com/en/looks/leica-mono): an original 33³ recipe inspired by Leica Mono; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/leica-mono
+- [Leica Mono HC LUT](https://lut.openanthropic.com/en/looks/leica-mono-contrast): an original 33³ recipe inspired by Leica Mono HC; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/leica-mono-contrast
+- [Hasselblad Cream LUT](https://lut.openanthropic.com/en/looks/hasselblad-cream): an original 33³ recipe inspired by Hasselblad Cream; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-cream
+- [Hasselblad Cool LUT](https://lut.openanthropic.com/en/looks/hasselblad-cool): an original 33³ recipe inspired by Hasselblad Cool; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-cool
+- [Hasselblad Mono LUT](https://lut.openanthropic.com/en/looks/hasselblad-mono): an original 33³ recipe inspired by Hasselblad Mono; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/hasselblad-mono
+- [Lumix L. Monochrome LUT](https://lut.openanthropic.com/en/looks/pana-l-monochrome): an original 33³ recipe inspired by Lumix L. Monochrome; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/pana-l-monochrome
+- [Lumix L. Monochrome D LUT](https://lut.openanthropic.com/en/looks/pana-l-monochrome-d): an original 33³ recipe inspired by Lumix L. Monochrome D; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/pana-l-monochrome-d
+- [Lumix Cinelike D LUT](https://lut.openanthropic.com/en/looks/pana-cine-d): an original 33³ recipe inspired by Lumix Cinelike D; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/pana-cine-d
+- [Lumix Cinelike V LUT](https://lut.openanthropic.com/en/looks/pana-cine-v): an original 33³ recipe inspired by Lumix Cinelike V; before/after preview and a single .cube download. Chinese: https://lut.openanthropic.com/looks/pana-cine-v
 
 ## Formats
 
@@ -87,6 +127,11 @@
 
 - [Custom LUT and commercial colour grading](https://lut.openanthropic.com/en/services): send a brief for a bespoke LUT or commercial grading; the free 64-LUT download stays free.
 - [定制 LUT 与商业调色](https://lut.openanthropic.com/services): 提交定制 LUT 或商业调色需求，免费 64 款 LUT 下载保持免费。
+
+## Lightroom package
+
+- [Lightroom .xmp pack waitlist](https://lut.openanthropic.com/en/lightroom): Lightroom Classic and mobile cannot import .cube; join the waitlist for a packaged .xmp profile set for the 64 looks.
+- [Lightroom 专用 .xmp 安装包预约](https://lut.openanthropic.com/lightroom): Lightroom 不能直接导入 .cube；留下邮箱或微信，安装包做好后通知。
 
 ## About
 

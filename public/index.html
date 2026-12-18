@@ -106,11 +106,9 @@ button{background:none;border:0;cursor:pointer}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.16em}
 .brand .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);transition:background .3s}
 .top-actions{display:flex;align-items:center;gap:18px}
-.tbtn{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.72);padding-bottom:2px;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
-.tbtn:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+.tbtn{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(255,255,255,.78);padding:0;border:0;background:none;transition:color .15s;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.tbtn:hover{color:var(--accent)}
 a.tbtn{text-decoration:none}
-.tbtn.solid{border:1px solid rgba(255,255,255,.3);padding:8px 12px;color:#fff;transition:background .15s,border-color .15s}
-.tbtn.solid:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
 
 .bottom{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 24px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 /* The look name is a small caption above the strength slider: a headline over
@@ -221,6 +219,7 @@ a.tbtn{text-decoration:none}
   .topbar{padding:14px 14px;flex-wrap:nowrap;gap:10px}
   .top-actions{flex-wrap:nowrap;gap:10px;flex:none}
   .top-actions .tbtn:not(.solid){display:inline-flex;align-items:center;font-size:8px;min-height:34px;padding:0 2px}
+  .top-actions .tbtn.solid{font-size:8px;min-height:30px;padding:0 8px;display:inline-flex;align-items:center}
   .bottom{padding:0 14px max(14px,env(safe-area-inset-bottom));gap:10px}
   .look-name h1{font-size:13px}
   .hint{display:none}
@@ -290,7 +289,7 @@ a.tbtn{text-decoration:none}
 .app.nolook .strengths{display:none}
 /* Clean view: the photo and nothing else. Tap the photo again to leave. */
 .app.clean .topbar,.app.clean .bottom,.app.clean .strengths,.app.clean .devpanel{display:none!important}
-@media(max-width:560px){.top-actions a.tbtn.sub{display:none}}
+@media(max-width:560px){.top-actions a.tbtn.sub{display:none}.topbar{padding:12px 12px}.top-actions{gap:8px}}
 .app.develop .look-line{display:none}
 
 /* long-press compare */
@@ -470,7 +469,7 @@ html.unsupported-browser .browser-fallback{display:block!important}
   <p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;color:#d9c7a3">LUT ARCHIVE</p>
   <p style="font-weight:300;font-size:28px;line-height:1.15;max-width:20ch;margin:0 0 1em">浏览器里的 RAW 暗房 / A RAW darkroom in your browser</p>
   <p style="max-width:52ch;line-height:1.8;color:rgba(242,241,236,.72)">这个编辑器需要 JavaScript 和 WebGL2。它在本机解码 RAW、显影、套用 64 款 LUT 并导出全分辨率 JPEG，照片不会上传。你可以在下面的指南里读到它是怎么工作的。</p>
-  <p style="line-height:2.2"><a href="/guides/raw-in-browser" style="color:#f2f1ec">在浏览器里打开 RAW</a> · <a href="/guides/lut-size" style="color:#f2f1ec">LUT 精度实测</a> · <a href="/looks" style="color:#f2f1ec">64 款 look</a> · <a href="/download" style="color:#f2f1ec">下载 LUT 包</a> · <a href="/faq" style="color:#f2f1ec">常见问题</a></p>
+  <p style="line-height:2.2"><a href="/guides/raw-in-browser" style="color:#d9c7a3;text-decoration:underline">在浏览器里打开 RAW</a> · <a href="/guides/lut-size" style="color:#d9c7a3;text-decoration:underline">LUT 精度实测</a> · <a href="/looks" style="color:#d9c7a3;text-decoration:underline">64 款 look</a> · <a href="/download" style="color:#d9c7a3;text-decoration:underline">下载 LUT 包</a> · <a href="/faq" style="color:#d9c7a3;text-decoration:underline">常见问题</a></p>
 </div>
 </noscript>
 <div class="app" id="app">
@@ -487,9 +486,11 @@ html.unsupported-browser .browser-fallback{display:block!important}
   <header class="topbar">
     <div class="brand"><span class="dot" id="accentDot"></span>LUT ARCHIVE</div>
     <div class="top-actions">
+      <a class="tbtn" href="/looks" id="navLooks">LUT 目录</a>
       <a class="tbtn" href="/guides/" id="navGuides">指南</a>
-      <a class="tbtn sub" href="/looks" id="navLooks">LUT 目录</a>
-      <a class="tbtn" href="https://github.com/shisongsong/lut-studio" id="githubLink" target="_blank" rel="noopener">GitHub</a>
+      <a class="tbtn" href="/download" id="navDownload">下载 LUT</a>
+      <a class="tbtn" href="/services" id="navServices">定制服务</a>
+      <a class="tbtn sub" href="https://github.com/shisongsong/lut-studio" id="githubLink" target="_blank" rel="noopener">GitHub</a>
       <button class="tbtn" id="langBtn">EN</button>
     </div>
   </header>
@@ -3294,6 +3295,10 @@ function applyLang(lang, { persist = true } = {}){
   if (navGuides) navGuides.textContent = t(lang, 'navGuides');
   const navLooks = document.getElementById('navLooks');
   if (navLooks) navLooks.textContent = t(lang, 'navLooks');
+  const navDownload = document.getElementById('navDownload');
+  if (navDownload) navDownload.textContent = t(lang, 'navDownload');
+  const navServices = document.getElementById('navServices');
+  if (navServices) navServices.textContent = t(lang, 'navServices');
   if (el.introWait) el.introWait.textContent = t(lang, 'introWait');
   if (el.mergeBtn) el.mergeBtn.title = t(lang, 'mergeTitle');
   const importTitle = document.getElementById('importTitle');

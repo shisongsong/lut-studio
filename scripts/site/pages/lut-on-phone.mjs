@@ -74,7 +74,7 @@ export default {
 
 <h2 id="lightroom">Lightroom 移动端：不能直接导入 .cube</h2>
 <p>Lightroom 的手机版和桌面云端版都<strong>不读 <code>.cube</code></strong>。它读的是配置文件（<code>.dcp</code> / <code>.xmp</code>）和预设（<code>.xmp</code> / <code>.dng</code> / <code>.lrtemplate</code>）。要把 LUT 放进 Lightroom，得先在桌面用 Photoshop 的 Camera Raw 把它包成一个配置文件，再把那个配置文件导入 Lightroom（桌面版导入后会自动同步到手机）。这条路要一台装了 Photoshop 的电脑，手机上单独完不成。</p>
-<p>如果你只有手机，那就别绕这条路——直接用 Snapseed，或者用本站的浏览器编辑器。</p>
+<p>如果你只有手机，那就别绕这条路——直接用 Snapseed，或者用本站的浏览器编辑器。我们正在准备 <a href="/lightroom">Lightroom 专用 .xmp 安装包预约</a>，想省掉桌面步骤可以先留下联系方式。</p>
 
 <h2 id="video">视频类 App：反而都支持 .cube</h2>
 <p>有意思的是，手机端的<strong>视频</strong>编辑器普遍支持自定义 LUT，比照片 App 更开放：</p>

@@ -35,7 +35,7 @@ export const I18N = {
     lookLoading: '这支 look 还在下载，稍等一下',
     autoToneTitle: '自动色调：按直方图摆好曝光、对比度、高光、阴影、白色、黑色',
     // Static chrome that the language switch used to leave in Chinese.
-    navGuides: '指南', navLooks: 'LUT 目录', introWait: 'LOADING · 加载中',
+    navGuides: '指南', navLooks: 'LUT 目录', navDownload: '下载 LUT', navServices: '定制服务', introWait: 'LOADING · 加载中',
     openPhoto: '打开照片', trustLine: '照片不上传 · 只在本机处理',
     closeLabel: '关闭', mergeTitle: '合并当前单/双 LUT 并保存下载',
     importTitle: '导入 LUT',
@@ -100,7 +100,7 @@ export const I18N = {
     lookLoading: 'That look is still downloading — one moment', lutInflating: 'Unpacking LUTs…', lutLoadFailed: 'LUTs failed to load · tap to retry',
     autoToneTitle: 'Auto tone: exposure, contrast, highlights, shadows, whites and blacks from the histogram',
     // Static chrome that the language switch used to leave in Chinese.
-    navGuides: 'Guides', navLooks: 'Look catalogue', introWait: 'LOADING · one moment',
+    navGuides: 'Guides', navLooks: 'Look catalogue', navDownload: 'Download', navServices: 'Services', introWait: 'LOADING · one moment',
     openPhoto: 'Open photo', trustLine: 'Photos never leave your device',
     closeLabel: 'Close', mergeTitle: 'Merge the current single or dual LUT stack and download it',
     importTitle: 'Import LUT',

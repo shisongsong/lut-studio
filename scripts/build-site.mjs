@@ -219,6 +219,11 @@ function llmsTxt(pages) {
   lines.push(`- [Custom LUT and commercial colour grading](${SITE.origin}/en/services): send a brief for a bespoke LUT or commercial grading; the free 64-LUT download stays free.`);
   lines.push(`- [定制 LUT 与商业调色](${SITE.origin}/services): 提交定制 LUT 或商业调色需求，免费 64 款 LUT 下载保持免费。`);
   lines.push('');
+  lines.push('## Lightroom package');
+  lines.push('');
+  lines.push(`- [Lightroom .xmp pack waitlist](${SITE.origin}/en/lightroom): Lightroom Classic and mobile cannot import .cube; join the waitlist for a packaged .xmp profile set for the 64 looks.`);
+  lines.push(`- [Lightroom 专用 .xmp 安装包预约](${SITE.origin}/lightroom): Lightroom 不能直接导入 .cube；留下邮箱或微信，安装包做好后通知。`);
+  lines.push('');
   lines.push('## About');
   lines.push('');
   lines.push(`- [About and privacy](${SITE.origin}/en/about): architecture, supported formats, what is stored, and the limits.`);

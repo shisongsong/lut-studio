@@ -90,8 +90,25 @@ export default {
     h1: `全部 ${LOOKS.length} 款 look，打包成 .cube`,
     lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 33³ .cube，一个 zip，MIT 许可。不注册、不填邮箱、不加水印，拿去 Resolve、Premiere、Photoshop 或者任何支持 .cube 的软件直接用。`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-track="download_pack">下载 .zip${packMB ? `（${packMB} MB）` : ''}</a></p>
+<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>免费 · MIT · 无需注册</span><span data-pack-stat hidden>已有 <b data-stat-pack-count></b> 次下载</span></p>
+<div class="service-strip">
+  <div class="service-strip-copy">
+    <span class="dl-box-kicker">定制服务</span>
+    <b>需要专属 look 或商业调色？</b>
+    <p>按参考图和项目需求对接合作的摄影师与调色师；免费的 64 款 LUT 保持不变。</p>
+  </div>
+  <a class="btn ghost" href="/services" data-track="service_click">看看定制服务</a>
+</div>
 <p class="note">包里是 <code>cubes/</code> 目录下 ${LOOKS.length} 个 <code>.cube</code> 文件，加一份 <code>README.txt</code>（导入步骤与许可）和 <code>looks.json</code>（每款 look 的 id、中英文名、类别）。解压后不需要任何安装程序。</p>
-<p class="note">如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。需要专属 look 或商业调色，可以看看<a href="/services">定制服务</a>。</p>
+<p class="note">如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。需要专属 look 或商业调色，可以看看<a href="/services" data-track="service_click">定制服务</a>。</p>
+
+<form class="subscribe-form subscribe-inline" data-subscribe-form data-source="download">
+  <label for="download-subscribe">想收到新 look 或定制服务通知？留个邮箱或微信（可选）</label>
+  <div class="subscribe-row"><input id="download-subscribe" name="contact" type="text" maxlength="160" placeholder="name@example.com / 微信号" autocomplete="email"><button class="btn ghost" type="submit">关注更新</button></div>
+  <div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+</form>
+<p class="note">用 Lightroom Classic 或 Lightroom 移动端？<a href="/lightroom">Lightroom 专用 .xmp 安装包：免费样本已可下载 →</a></p>
 
 <h2 id="what">里面是什么</h2>
 ${lookTable('zh')}
@@ -141,8 +158,25 @@ ${lookTable('zh')}
     h1: `Every look, as standard .cube files`,
     lede: `Every look this site can apply is in this zip: ${LOOKS.length} standard 33³ .cube files under the MIT licence. No signup, no email, no watermark — load them in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-track="download_pack">Download the .zip${packMB ? ` (${packMB} MB)` : ''}</a></p>
+<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>Free · MIT · no signup</span><span data-pack-stat hidden>Downloaded <b data-stat-pack-count></b> times</span></p>
+<div class="service-strip">
+  <div class="service-strip-copy">
+    <span class="dl-box-kicker">CUSTOM SERVICES</span>
+    <b>Need a bespoke look or commercial grading?</b>
+    <p>Matched with partner photographers and colourists around your references and brief; the free 64 LUTs stay free.</p>
+  </div>
+  <a class="btn ghost" href="/services" data-track="service_click">See custom services</a>
+</div>
 <p class="note">The archive contains ${LOOKS.length} <code>.cube</code> files under <code>cubes/</code>, a <code>README.txt</code> (install steps and licence) and <code>looks.json</code> (each look's id, name, category). No installer, nothing to run after unzipping.</p>
-<p class="note">If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional and never required to download. For a bespoke look or commercial grading, see <a href="/services">custom services</a>.</p>
+<p class="note">If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional and never required to download. For a bespoke look or commercial grading, see <a href="/services" data-track="service_click">custom services</a>.</p>
+
+<form class="subscribe-form subscribe-inline" data-subscribe-form data-source="download">
+  <label for="download-subscribe">Want updates on new looks or custom services? Leave an email or WeChat (optional)</label>
+  <div class="subscribe-row"><input id="download-subscribe" name="contact" type="text" maxlength="160" placeholder="name@example.com / WeChat ID" autocomplete="email"><button class="btn ghost" type="submit">Notify me</button></div>
+  <div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+</form>
+<p class="note">Using Lightroom Classic or Lightroom mobile? <a href="/lightroom">Lightroom .xmp pack: free sample available →</a></p>
 
 <h2 id="what">What is inside</h2>
 ${lookTable('en')}

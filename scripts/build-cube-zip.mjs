@@ -139,6 +139,9 @@ Where to put them:
    Photoshop            Layer > New Adjustment Layer > Color Lookup > Load 3D LUT
    Final Cut Pro        Effects > Color > Custom LUT > Choose LUT
 
+Lightroom Classic / Camera Raw need an .xmp profile, not .cube:
+   https://lut.openanthropic.com/lightroom (free sample available)
+
 The editor: https://lut.openanthropic.com
 Look catalogue: https://lut.openanthropic.com/looks
 What a LUT is:  https://lut.openanthropic.com/guides/what-is-lut

@@ -89,3 +89,22 @@ CREATE TABLE IF NOT EXISTS leads (
   country  TEXT    NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_leads_day ON leads(day);
+
+-- Short-lived download rate-limit keys: SHA-256(salt|IP|path), never a raw IP.
+CREATE TABLE IF NOT EXISTS download_limits (
+  key        TEXT PRIMARY KEY,
+  expires_at INTEGER NOT NULL   -- unix seconds
+);
+CREATE INDEX IF NOT EXISTS idx_download_limits_expires ON download_limits(expires_at);
+
+-- Optional update/service notification contacts left by visitors (email or WeChat).
+CREATE TABLE IF NOT EXISTS subscribers (
+  day      TEXT    NOT NULL,         -- YYYY-MM-DD, UTC+8
+  ts       INTEGER NOT NULL,
+  contact  TEXT    NOT NULL,         -- email or WeChat the visitor chose to leave
+  lang     TEXT    NOT NULL DEFAULT '',
+  country  TEXT    NOT NULL DEFAULT '',
+  source   TEXT    NOT NULL DEFAULT '' -- download | support
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_subscribers_contact ON subscribers(contact);
+CREATE INDEX IF NOT EXISTS idx_subscribers_day ON subscribers(day);

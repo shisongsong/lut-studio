@@ -183,7 +183,7 @@ async function main() {
   const since = `date('${today}', '-${DAYS} day')`;
   const yesterday = addDays(today, -1);
 
-  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors, leads] =
+  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors, leads, subscribers] =
     await Promise.all([
       query(`SELECT day, COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv,
                     SUM(new_visitor) AS fresh
@@ -216,6 +216,8 @@ async function main() {
              WHERE day >= ${since} AND name IN ('js-error') GROUP BY meta ORDER BY n DESC LIMIT 8`),
       query(`SELECT day, ts, name, contact, kind, app, link, message FROM leads
              WHERE day >= ${since} ORDER BY ts DESC LIMIT 50`),
+      query(`SELECT day, ts, contact, source FROM subscribers
+             WHERE day >= ${since} ORDER BY ts DESC LIMIT 100`),
     ]);
 
   const dayRows = new Map(daily.map((row) => [row.day, row]));
@@ -262,6 +264,7 @@ async function main() {
     bots: crawlerBots.map((r) => ({ bot: r.bot, hits: num(r.hits) })),
     selfMonitorHits,
     jsErrors: errors.map((r) => ({ meta: r.meta, n: num(r.n) })),
+    subscribers: subscribers.map((r) => ({ day: r.day, contact: r.contact, source: r.source })),
     leads: leads.map((r) => ({
       day: r.day,
       name: r.name,
@@ -335,7 +338,7 @@ async function main() {
   // from "tried and did not finish". `photo-fail` closes the last gap: it names
   // WHY the ask did not become a photo (type / heic / tiff / decode / timeout /
   // read / no-preview / empty), so the next change is aimed at a real cause.
-  const order = ['ready', 'looks-first', 'looks', 'photo-pick', 'photo', 'photo-fail', 'look', 'autotone', 'export', 'cube', 'download_pack', 'deeplink', 'lang', 'support_prompt_seen', 'support_click', 'support_dismiss', 'service_click', 'lead_submit', 'js-error'];
+  const order = ['ready', 'looks-first', 'looks', 'photo-pick', 'photo', 'photo-fail', 'look', 'autotone', 'export', 'cube', 'look_download', 'download_pack', 'lightroom_sample', 'lightroom_dng_sample', 'deeplink', 'lang', 'support_prompt_seen', 'support_click', 'support_dismiss', 'service_click', 'lead_submit', 'js-error'];
   const names = [...order.filter((n) => totals.has(n)), ...[...totals.keys()].filter((n) => !order.includes(n))];
   if (!names.length) console.log('  (no events yet)');
   const readyPeople = totals.get('ready') || 0;
@@ -396,6 +399,10 @@ async function main() {
     line(`  ${row.day} ${row.kind}`, `${row.name} · ${row.contact}${row.app ? ` · ${row.app}` : ''} — ${snippet}`);
   }
 
+  console.log(`\n● subscribers (${DAYS}d)`);
+  if (!subscribers.length) console.log('  (none)');
+  for (const row of subscribers.slice(0, 25)) line(`  ${row.day} ${row.source || ''}`, row.contact);
+
   console.log(`\n● javascript errors`);
   if (!errors.length) console.log('  (none)');
   for (const row of errors) line('  ', `${row.n} × ${row.meta}`);
@@ -436,7 +443,7 @@ function summarizeVitals(rows) {
 
 async function prune() {
   const cutoff = new Date(Date.now() - 180 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-  for (const table of ['visits', 'events', 'vitals', 'bot_hits', 'leads']) {
+  for (const table of ['visits', 'events', 'vitals', 'bot_hits', 'leads', 'subscribers']) {
     try {
       await run(
         'npx',
@@ -447,6 +454,17 @@ async function prune() {
     } catch (error) {
       console.error(`prune ${table} failed: ${String(error.message).split('\n')[0]}`);
     }
+  }
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    await run(
+      'npx',
+      ['wrangler', 'd1', 'execute', DB, '--remote', '--command', `DELETE FROM download_limits WHERE expires_at <= ${now}`],
+      { maxBuffer: 8 * 1024 * 1024 }
+    );
+    console.log('pruned expired download_limits rows');
+  } catch (error) {
+    console.error(`prune download_limits failed: ${String(error.message).split('\n')[0]}`);
   }
 }
 

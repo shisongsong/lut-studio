@@ -145,6 +145,186 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/guides/install-lut" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/lightroom</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/lightroom" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/lightroom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/lightroom" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/lightroom</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/lightroom" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/lightroom" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/lightroom" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/airy-cream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/airy-cream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/airy-cream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/airy-cream" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/airy-cream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/airy-cream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/airy-cream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/airy-cream" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/airy-day</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/airy-day" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/airy-day" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/airy-day" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/airy-day</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/airy-day" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/airy-day" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/airy-day" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/airy-mist</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/airy-mist" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/airy-mist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/airy-mist" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/airy-mist</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/airy-mist" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/airy-mist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/airy-mist" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/bw-bleach</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/bw-bleach" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/bw-bleach" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/bw-bleach" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/bw-bleach</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/bw-bleach" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/bw-bleach" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/bw-bleach" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/bw-red</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/bw-red" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/bw-red" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/bw-red" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/bw-red</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/bw-red" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/bw-red" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/bw-red" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/bw-silver</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/bw-silver" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/bw-silver" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/bw-silver" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/bw-silver</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/bw-silver" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/bw-silver" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/bw-silver" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/cinema-709</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cinema-709" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cinema-709" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-709" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/cinema-709</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cinema-709" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cinema-709" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-709" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/cinema-blue</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cinema-blue" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cinema-blue" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-blue" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/cinema-blue</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cinema-blue" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cinema-blue" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-blue" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/cinema-noir</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cinema-noir" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cinema-noir" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-noir" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/cinema-noir</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cinema-noir" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cinema-noir" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-noir" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/cinema-teal</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -163,6 +343,42 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cinema-teal" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/looks/cool-shade</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cool-shade" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cool-shade" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cool-shade" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/cool-shade</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cool-shade" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cool-shade" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cool-shade" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/faded-matte</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/faded-matte" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/faded-matte" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/faded-matte" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/faded-matte</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/faded-matte" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/faded-matte" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/faded-matte" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/film-bleach</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -179,6 +395,132 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-bleach" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-bleach" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-bleach" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-classic</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-classic" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-classic" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-classic" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-classic</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-classic" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-classic" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-classic" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-cream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-cream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-cream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-cream" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-cream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-cream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-cream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-cream" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-doc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-doc" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-doc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-doc" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-doc</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-doc" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-doc" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-doc" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-eter</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-eter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-eter" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-eter" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-eter</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-eter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-eter" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-eter" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-green-neg</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-green-neg" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-green-neg" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-green-neg" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-green-neg</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-green-neg" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-green-neg" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-green-neg" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-neg-hi</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-neg-hi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-neg-hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-neg-hi" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-neg-hi</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-neg-hi" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-neg-hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-neg-hi" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/film-tungsten</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-tungsten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-tungsten" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-tungsten" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/film-tungsten</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/film-tungsten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/film-tungsten" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/film-tungsten" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/fuji-acros-100</loc>
@@ -289,6 +631,42 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/fuji-velvia-50" />
   </url>
   <url>
+    <loc>https://lut.openanthropic.com/looks/hasselblad-cool</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-cool" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-cool" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-cool" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/hasselblad-cool</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-cool" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-cool" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-cool" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/hasselblad-cream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-cream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-cream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-cream" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/hasselblad-cream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-cream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-cream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-cream" />
+  </url>
+  <url>
     <loc>https://lut.openanthropic.com/looks/hasselblad-landscape</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
@@ -305,6 +683,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-landscape" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-landscape" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-landscape" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/hasselblad-mono</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-mono" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-mono" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-mono" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/hasselblad-mono</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-mono" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-mono" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-mono" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/hasselblad-natural</loc>
@@ -341,6 +737,24 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/hasselblad-portrait" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/hasselblad-portrait" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/hasselblad-portrait" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/haze-dream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/haze-dream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/haze-dream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/haze-dream" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/haze-dream</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/haze-dream" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/haze-dream" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/haze-dream" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/kodachrome-64</loc>
@@ -470,7 +884,7 @@
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/leica-classic</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-classic" />
@@ -479,7 +893,7 @@
   </url>
   <url>
     <loc>https://lut.openanthropic.com/en/looks/leica-classic</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-classic" />
@@ -503,6 +917,186 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-modern" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-modern" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-modern" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/leica-mono-contrast</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-mono-contrast" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/leica-mono-contrast</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-mono-contrast" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/leica-mono</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-mono" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-mono" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-mono" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/leica-mono</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-mono" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-mono" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-mono" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/leica-vivid</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-vivid" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-vivid" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-vivid" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/leica-vivid</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/leica-vivid" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/leica-vivid" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/leica-vivid" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/mono-classic</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/mono-classic" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/mono-classic" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/mono-classic" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/mono-classic</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/mono-classic" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/mono-classic" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/mono-classic" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/mono-contrast</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/mono-contrast" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/mono-contrast</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/mono-contrast" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/mono-contrast" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/pana-cine-d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-cine-d" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-cine-d" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-cine-d" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/pana-cine-d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-cine-d" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-cine-d" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-cine-d" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/pana-cine-v</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-cine-v" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-cine-v" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-cine-v" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/pana-cine-v</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-cine-v" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-cine-v" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-cine-v" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/pana-l-monochrome-d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-l-monochrome-d" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome-d" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome-d" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/pana-l-monochrome-d</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-l-monochrome-d" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome-d" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome-d" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/pana-l-monochrome</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-l-monochrome" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/pana-l-monochrome</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/pana-l-monochrome" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/pana-l-monochrome" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/punch</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/punch" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/punch" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/punch" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/punch</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/punch" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/punch" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/punch" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/ricoh-hi-bw</loc>
@@ -575,6 +1169,150 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/ricoh-teal" />
     <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/ricoh-teal" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/ricoh-teal" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/soft-veil</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/soft-veil" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/soft-veil" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/soft-veil" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/soft-veil</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/soft-veil" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/soft-veil" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/soft-veil" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/style-dusk</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/style-dusk" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/style-dusk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/style-dusk" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/style-dusk</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/style-dusk" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/style-dusk" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/style-dusk" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/style-warmth</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/style-warmth" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/style-warmth" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/style-warmth" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/style-warmth</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/style-warmth" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/style-warmth" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/style-warmth" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/vintage-70</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-70" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-70" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-70" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/vintage-70</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-70" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-70" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-70" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/vintage-gold</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-gold" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-gold" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-gold" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/vintage-gold</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-gold" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-gold" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-gold" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/vintage-instant</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-instant" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-instant" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-instant" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/vintage-instant</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-instant" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-instant" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-instant" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/vintage-mag</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-mag" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-mag" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-mag" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/vintage-mag</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/vintage-mag" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/vintage-mag" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/vintage-mag" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/looks/warm-sun</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/warm-sun" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/warm-sun" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/warm-sun" />
+  </url>
+  <url>
+    <loc>https://lut.openanthropic.com/en/looks/warm-sun</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/warm-sun" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/warm-sun" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/warm-sun" />
   </url>
   <url>
     <loc>https://lut.openanthropic.com/looks/compared</loc>

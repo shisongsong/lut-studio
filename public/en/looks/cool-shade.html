@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<title>Cool Shade LUT: free .cube and preview</title>
+<meta name="description" content="An original 33³ LUT inspired by Cool Shade: preview it on your own RAW or JPEG in the browser, then download the .cube for Resolve or Photoshop.">
+<link rel="canonical" href="https://lut.openanthropic.com/en/looks/cool-shade">
+<link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/looks/cool-shade">
+<link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/looks/cool-shade">
+<link rel="alternate" hreflang="x-default" href="https://lut.openanthropic.com/en/looks/cool-shade">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<meta property="og:site_name" content="LUT ARCHIVE">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cool Shade LUT: free .cube and preview">
+<meta property="og:description" content="An original 33³ LUT inspired by Cool Shade: preview it on your own RAW or JPEG in the browser, then download the .cube for Resolve or Photoshop.">
+<meta property="og:url" content="https://lut.openanthropic.com/en/looks/cool-shade">
+<meta property="og:image" content="https://lut.openanthropic.com/photos/looks/cool-shade.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cool Shade LUT: free .cube and preview">
+<meta name="twitter:description" content="An original 33³ LUT inspired by Cool Shade: preview it on your own RAW or JPEG in the browser, then download the .cube for Resolve or Photoshop.">
+<meta name="twitter:image" content="https://lut.openanthropic.com/photos/looks/cool-shade.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://lut.openanthropic.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cool Shade: preview it in the browser, download the .cube",
+      "item": "https://lut.openanthropic.com/en/looks/cool-shade"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cool Shade LUT: free .cube and preview",
+  "description": "An original 33³ LUT inspired by Cool Shade: preview it on your own RAW or JPEG in the browser, then download the .cube for Resolve or Photoshop.",
+  "inLanguage": "en",
+  "mainEntityOfPage": "https://lut.openanthropic.com/en/looks/cool-shade",
+  "url": "https://lut.openanthropic.com/en/looks/cool-shade",
+  "image": "https://lut.openanthropic.com/photos/looks/cool-shade.jpg",
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "author": {
+    "@type": "Organization",
+    "name": "LUT ARCHIVE",
+    "url": "https://lut.openanthropic.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "LUT ARCHIVE",
+    "url": "https://lut.openanthropic.com"
+  },
+  "articleSection": "Look catalogue"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is this an official vendor LUT?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is an original 33³ recipe written for this site, inspired by that film or camera look; it contains no film-scan data and no vendor-published LUT data."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does it compare with its neighbours?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Hasselblad Cool is slightly darker in the shadows and lower in saturation; Blue Dusk is a much heavier blue with more contrast."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work in Premiere or Resolve?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The downloaded .cube is a standard 33³ LUT; import it using the paths on this page. Lightroom Classic cannot open a .cube directly — package it as a profile in Adobe Camera Raw first."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0a0a0b; --ink:#f2f1ec; --muted:rgba(242,241,236,.58); --faint:rgba(242,241,236,.34);
+  --line:rgba(242,241,236,.14); --accent:#d9c7a3;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.7}
+img{max-width:100%;height:auto;display:block;border:1px solid var(--line)}
+a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(242,241,236,.28)}
+a:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.wide{max-width:1180px}
+header.site{position:sticky;top:0;z-index:10;background:rgba(10,10,11,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.site .bar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;border:0;color:var(--ink)}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.brand:hover{color:var(--ink)}
+nav.site{display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+nav.site a{border:0;color:rgba(242,241,236,.78);text-decoration:none}
+nav.site a:hover{color:var(--accent)}
+.lang{font-family:var(--mono);font-size:9px;letter-spacing:.1em;border:1px solid var(--line);padding:5px 9px;color:var(--ink)}
+.lang:hover{border-color:var(--accent);color:var(--accent)}
+main{display:block;padding:64px 0 40px}
+.crumbs{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;margin:0 0 34px}
+.crumbs a{border:0;color:var(--faint)}
+.crumbs a:hover{color:var(--ink)}
+.crumbs span{margin:0 7px}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:300;letter-spacing:-.02em;line-height:1.07;margin:0 0 20px;max-width:22ch}
+h2{font-size:clamp(20px,2.4vw,26px);font-weight:400;letter-spacing:-.01em;line-height:1.25;margin:52px 0 14px}
+h3{font-size:16px;font-weight:500;margin:28px 0 8px}
+p{margin:0 0 16px;color:rgba(242,241,236,.82);font-size:16px}
+.lede{font-size:18px;line-height:1.65;color:var(--muted);max-width:64ch;margin:0 0 26px}
+ul,ol{margin:0 0 18px;padding-left:22px}
+li{margin:0 0 8px;color:rgba(242,241,236,.82)}
+li strong,p strong{color:var(--ink);font-weight:500}
+code{font-family:var(--mono);font-size:.86em;background:rgba(242,241,236,.07);border:1px solid var(--line);padding:1px 5px}
+pre{background:rgba(242,241,236,.05);border:1px solid var(--line);padding:16px;overflow-x:auto}
+pre code{background:0;border:0;padding:0;font-size:12px;line-height:1.6}
+blockquote{margin:26px 0;padding:2px 0 2px 20px;border-left:2px solid var(--accent);color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400}
+td{color:rgba(242,241,236,.82)}
+.figure{margin:30px 0}
+.figure figcaption{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);padding-top:9px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0}
+.facts div{background:var(--bg);padding:16px}
+.facts dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin:0 0 6px}
+.facts dd{margin:0;font-size:15px;color:var(--ink)}
+.cta{margin:56px 0 0;padding:30px;border:1px solid var(--line);background:
+  radial-gradient(120% 160% at 0% 0%,rgba(217,199,163,.10),transparent 60%)}
+.cta h2{margin:0 0 8px;font-size:20px}
+.cta p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.btn{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:#141414;border:1px solid var(--accent);padding:11px 18px;transition:.15s}
+.btn:hover{background:#e7d7b6;border-color:#e7d7b6;color:#141414}
+.btn.ghost{background:0;color:var(--ink);border-color:rgba(242,241,236,.4)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
+.card{border:1px solid var(--line);padding:20px;transition:border-color .15s,background .15s;display:block;border-bottom:1px solid var(--line)}
+a.card:hover{border-color:rgba(217,199,163,.55);background:rgba(242,241,236,.03)}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.card .tag{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;margin:0 0 10px}
+footer.site{border-top:1px solid var(--line);margin-top:72px;padding:30px 0 60px}
+footer.site .bar{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint)}
+footer.site a{border:0;color:var(--faint)}
+footer.site a:hover{color:var(--ink)}
+footer.site .links{display:flex;flex-wrap:wrap;gap:16px}
+.lookgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:30px 0;padding:0;list-style:none}
+.look{border:1px solid var(--line);padding:14px 16px}
+.look b{display:block;font-weight:400;font-size:14px;color:var(--ink)}
+.look span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--faint);margin-top:5px;text-transform:uppercase}
+.toc{border:1px solid var(--line);padding:18px 22px;margin:28px 0}
+.toc p{margin:0 0 10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.toc ol{margin:0;padding-left:18px}
+.toc li{margin:0 0 6px;font-size:14px}
+.faq{margin:26px 0 0}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;font-size:16px;color:var(--ink);list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";font-family:var(--mono);color:var(--accent);margin-right:10px}
+.faq details[open] summary::before{content:"−"}
+.faq .a{padding:12px 0 2px 22px;font-size:15px;color:rgba(242,241,236,.78)}
+.faq .a p{margin:0 0 10px}
+.linkbtn{background:0;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.support-dialog{width:min(600px,calc(100vw - 32px));max-height:min(86vh,760px);overflow:auto;border:1px solid var(--line);background:#111112;color:var(--ink);padding:0;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.support-dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.support-box{position:relative;padding:28px}
+.support-box h2{margin:0 0 10px;font-size:22px}
+.support-box>p{font-size:14px;color:var(--muted);margin:0 0 16px}
+.support-close{position:absolute;top:10px;right:12px;background:0;border:0;color:var(--faint);font:inherit;font-size:20px;line-height:1;cursor:pointer;padding:4px 6px}
+.support-close:hover{color:var(--ink)}
+.support-groups{display:grid;gap:18px;margin:18px 0}
+.support-group h3{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 8px;font-weight:400}
+.support-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.support-link{display:block;border:1px solid var(--line);padding:12px;color:var(--ink);border-bottom:1px solid var(--line)}
+a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba(242,241,236,.03)}
+.support-link b{display:block;font-weight:400;font-size:14px}
+.support-link span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--faint);margin-top:4px}
+.support-link img{display:block;max-width:100%;max-height:300px;width:auto;height:auto;margin:0 auto 8px;background:#fff;border:0}
+.support-link.with-image{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px}
+.support-note{font-size:13px;color:var(--faint);margin:0 0 14px}
+.support-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.lead-form{display:grid;gap:14px;margin:26px 0 0;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.field{display:grid;gap:6px}
+.field label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;background:rgba(242,241,236,.04);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font:inherit;font-size:15px;border-radius:0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
+.field textarea{min-height:140px;resize:vertical}
+.field .hint{font-size:12px;color:var(--faint);margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-size:14px;color:var(--muted);min-height:1.4em}
+.form-status.ok{color:#b8d8a8}
+.form-status.err{color:#e2a0a0}
+.btn[disabled]{opacity:.55;cursor:wait}
+.cta-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.subscribe-form{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.subscribe-form label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.subscribe-row{display:flex;flex-wrap:wrap;gap:8px}
+.subscribe-row input{flex:1;min-width:180px;background:rgba(242,241,236,.04);color:var(--ink);border:1px solid var(--line);padding:9px 11px;font:inherit;font-size:14px;border-radius:0}
+.subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
+.subscribe-form .form-status{margin:8px 0 0}
+.subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+
+/* Inline links in article prose must read as links at a glance, not as body text. */
+article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
+article li a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
+article td a:not(.btn),article th a:not(.btn),
+.lede a:not(.btn) {
+  color:var(--accent);
+  text-decoration:underline;
+  text-decoration-color:rgba(217,199,163,.58);
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  border-bottom:0;
+  font-weight:500;
+}
+article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link):hover,
+article li a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link):hover,
+article td a:not(.btn):hover,article th a:not(.btn):hover,
+.lede a:not(.btn):hover {
+  color:#f4e8d0;
+  text-decoration-color:currentColor;
+}
+
+
+.service-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin:18px 0;padding:16px 18px;border:1px solid rgba(217,199,163,.34);background:linear-gradient(120% 160% at 0% 0%,rgba(217,199,163,.11),rgba(217,199,163,.03) 60%)}
+.service-strip-copy b{display:block;font-size:15px;font-weight:500;color:var(--ink);margin:0 0 3px}
+.service-strip-copy p{font-size:12.5px;color:var(--muted);margin:0}
+.dl-service-line{margin:-4px 0 24px;font-size:13px;color:var(--muted)}
+.dl-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 22px;margin:28px 0 8px;padding:18px 20px;border:1px solid rgba(217,199,163,.32);background:linear-gradient(120% 160% at 0% 0%,rgba(217,199,163,.1),rgba(217,199,163,.03) 60%)}
+.dl-box-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dl-box-kicker{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dl-box-copy b{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.dl-box-meta{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--faint);text-transform:none}
+.dl-box-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.dl-box .dl-count{margin-left:8px}
+.dl-proof{display:inline-flex;align-items:center;gap:9px;margin:4px 0 18px;padding:8px 12px;border:1px solid rgba(217,199,163,.34);background:rgba(217,199,163,.08);font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink);text-transform:none}
+.dl-proof b{color:var(--accent);font-weight:500;font-size:12px}
+.dl-proof-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(217,199,163,.14)}
+.dl-count{display:inline-block;margin:0 0 0 8px;padding:3px 8px;border:1px solid rgba(217,199,163,.4);background:rgba(217,199,163,.08);font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--accent);text-transform:none;vertical-align:1px}
+.look .look-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);text-transform:none;letter-spacing:.04em}
+.look .look-dl{display:inline-flex;align-items:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(217,199,163,.42);padding:5px 9px;text-decoration:none;background:rgba(217,199,163,.06);transition:.15s}
+.look .look-dl:hover{background:rgba(217,199,163,.16);border-color:var(--accent);color:#f4e8d0}
+.look .look-count{display:inline-block;margin:0;padding:0;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--accent);text-transform:none}
+.rank-panel{margin:34px 0 8px;border:1px solid var(--line);padding:22px 24px 12px;background:radial-gradient(120% 160% at 100% 0%,rgba(217,199,163,.07),transparent 55%)}
+.rank-panel h2{margin:0 0 6px;font-size:20px}
+.rank-panel .rank-note{font-size:12px;color:var(--faint);margin:0 0 14px}
+.rank-empty{margin:0;padding:18px 0 8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.rank-list{list-style:none;margin:0;padding:0}
+.rank-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);margin:0}
+.rank-no{font-family:var(--mono);font-size:9px;color:var(--accent);width:22px;flex:none}
+.rank-main{flex:1;min-width:0}
+.rank-name{display:block;font-size:14px;color:var(--ink);border:0}
+a.rank-name:hover{color:var(--accent)}
+.rank-tag{display:block;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-count{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+@media(max-width:720px){
+  header.site .bar{flex-wrap:wrap;gap:10px;padding:12px 18px}
+  nav.site{display:flex;order:3;width:100%;overflow-x:auto;gap:16px;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;font-size:9.5px}
+  nav.site::-webkit-scrollbar{display:none}
+  nav.site a{white-space:nowrap;padding:4px 0}
+  main{padding:40px 0 24px}
+  .wrap,.wide{padding:0 18px}
+  .facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+}
+</style>
+<script src="/js/beacon.js" defer></script>
+<script src="/js/site.js" defer></script>
+</head>
+<body>
+<header class="site"><div class="bar">
+  <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
+  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <a class="lang" href="https://lut.openanthropic.com/looks/cool-shade" hreflang="zh-CN">中文</a>
+</div></header>
+<article class="wrap">
+<div class="wrap">
+  <p class="crumbs"><a href="/">Home</a><span>/</span>Cool Shade: preview it in the browser, download the .cube</p><p class="kicker">WARM & COOL · LOOK</p>
+  <h1>Cool Shade: preview it in the browser, download the .cube</h1>
+  <p class="lede">清冷蓝调，阴天空气感. This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor or download this single .cube.</p>
+  <p class="crumbs"><span>Updated 2026-12-17</span><span>3 min read</span></p>
+</div>
+<figure class="figure"><img src="/photos/looks/before.jpg" width="1200" height="801" alt="The sample photo, developed neutrally with no LUT applied" loading="lazy"><figcaption>Before: the same sample photo developed neutrally, no LUT.</figcaption></figure>
+<figure class="figure"><img src="/photos/looks/cool-shade.jpg" width="1200" height="801" alt="Cool Shade applied to the sample photo" loading="lazy"><figcaption>Cool Shade at 100 % strength.</figcaption></figure>
+<div class="dl-box">
+  <div class="dl-box-copy">
+    <span class="dl-box-kicker">SINGLE LOOK</span>
+    <b>cool-shade.cube</b>
+    <span class="dl-box-meta">Standard 33³ · about 0.8 MB · MIT<span class="dl-count" data-look-count="cool-shade" hidden></span></span>
+  </div>
+  <div class="dl-box-actions">
+    <a class="btn" href="/download/cubes/cool-shade.cube" download data-track="look_download" data-track-meta="cool-shade">Download .cube</a>
+    <a class="btn ghost" href="/en/download">All 64 as one pack</a>
+  </div>
+</div>
+<p class="dl-service-line">Need a bespoke look or commercial grading?<a href="/services" data-track="service_click">Send a brief →</a></p>
+<h2 id="what">What Cool Shade is</h2>
+<p>Cool Shade turns the frame toward a clear cool blue: red gain 0.925, blue 1.075, 128 grey to about (103, 116, 132), with blue in both shadows and mid-tones (b* around -10); blue chroma rises to about 1.7× and contrast is only about 1.04×, so it reads as overcast air rather than a hard blue filter.</p>
+<h2 id="use">What it suits</h2>
+<ul><li>Overcast days, snow and the coast</li><li>Portraits that want a cool, clean atmosphere</li><li>Blue-grey architecture and still life</li></ul>
+<h2 id="near">How it differs from its two nearest looks</h2>
+<p>Hasselblad Cool is slightly darker in the shadows and lower in saturation; Blue Dusk is a much heavier blue with more contrast.</p>
+<h2 id="get">How to use it</h2>
+<p><a class="btn" href="/?look=cool-shade">Open it in the editor</a></p>
+<ol>
+<li>The button opens the editor with this look already applied (the photo is processed on your device, never uploaded).</li>
+<li>Want the file: use the download box above for this single <code>cool-shade.cube</code> (standard 33³, about 0.8 MB), or take all 64 as one pack.</li>
+<li>Elsewhere: <a href="/en/guides/install-lut">the exact path and steps for each app</a> — Resolve → Project Settings → Color Management → Lookup Tables; Premiere → Lumetri → Creative → Look; Photoshop → Color Lookup adjustment layer; Lightroom Classic needs the LUT packaged as a Camera Raw profile.</li>
+</ol>
+<h2 id="limits">The limits</h2>
+<p>An original recipe written for this site. It is inspired by the look of <b>Cool Shade</b>; it is <b>not</b> film-scan data and <b>not</b> a vendor-published LUT. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>
+<p>Related: <a href="/en/looks">all 64 looks</a> · <a href="/en/looks/compared">64 looks compared on one photo</a> · <a href="/en/download">the 64-look pack</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/lut-size">measured LUT precision</a> · <a href="/en/faq">FAQ</a></p>
+<nav aria-label="Other looks" style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px"><a href="/en/looks/kodak-portra-400">Kodak Portra 400</a><a href="/en/looks/kodak-ektar-100">Kodak Ektar 100</a><a href="/en/looks/kodachrome-64">Kodachrome 64</a><a href="/en/looks/kodak-trix-400">Kodak Tri-X 400</a><a href="/en/looks/fuji-classic-chrome">Fujifilm Classic Chrome</a><a href="/en/looks/fuji-velvia-50">Fujifilm Velvia 50</a><a href="/en/looks/fuji-acros-100">Fujifilm Acros 100</a><a href="/en/looks/leica-classic">Leica Classic</a><a href="/en/looks/hasselblad-natural">Hasselblad Natural</a><a href="/en/looks/ricoh-positive">Ricoh GR Positive</a><a href="/en/looks/cinema-teal">Cinema Teal</a><a href="/en/looks/film-bleach">Bleach Bypass</a><a href="/en/looks/leica-modern">Leica Modern</a><a href="/en/looks/kodak-gold-200">Kodak Gold 200</a><a href="/en/looks/kodak-portra-160">Kodak Portra 160</a><a href="/en/looks/fuji-pro400h">Fujifilm Pro 400H</a><a href="/en/looks/fuji-provia-100f">Fujifilm Provia 100F</a><a href="/en/looks/hasselblad-portrait">Hasselblad Portrait</a><a href="/en/looks/ricoh-negative">Ricoh GR Negative</a><a href="/en/looks/ricoh-teal">Ricoh GR Teal</a><a href="/en/looks/leica-ccd">Leica CCD</a><a href="/en/looks/hasselblad-landscape">Hasselblad Landscape</a><a href="/en/looks/ricoh-hi-bw">Ricoh GR Hi-Contrast B&amp;W</a><a href="/en/looks/fuji-astia-100f">Fujifilm Astia 100F</a><a href="/en/looks/cinema-709">Cinema 709</a><a href="/en/looks/cinema-blue">Cinema Blue</a><a href="/en/looks/cinema-noir">Cinema Noir</a><a href="/en/looks/film-classic">Film Classic</a><a href="/en/looks/soft-veil">Soft Veil</a><a href="/en/looks/film-eter">Cinema Green</a><a href="/en/looks/film-doc">Documentary</a><a href="/en/looks/film-neg-hi">Pro Negative</a><a href="/en/looks/film-green-neg">Green Negative</a><a href="/en/looks/film-tungsten">Tungsten Night</a><a href="/en/looks/film-cream">Cream Negative</a><a href="/en/looks/mono-classic">Mono Classic</a><a href="/en/looks/mono-contrast">Mono Contrast</a><a href="/en/looks/bw-bleach">Bleach B&amp;W</a><a href="/en/looks/bw-silver">Silver Gelatin</a><a href="/en/looks/bw-red">Red Filter</a><a href="/en/looks/warm-sun">Warm Sun</a><a href="/en/looks/punch">Punch</a><a href="/en/looks/style-dusk">Blue Dusk</a><a href="/en/looks/style-warmth">Warm Interior</a><a href="/en/looks/faded-matte">Faded Matte</a><a href="/en/looks/vintage-70">Vintage 70</a><a href="/en/looks/vintage-instant">Instant Film</a><a href="/en/looks/vintage-gold">Golden Film</a><a href="/en/looks/vintage-mag">Magazine Fade</a><a href="/en/looks/airy-day">Airy Day</a><a href="/en/looks/haze-dream">Haze Dream</a><a href="/en/looks/airy-mist">Mist</a><a href="/en/looks/airy-cream">Cream Highlight</a><a href="/en/looks/leica-vivid">Leica Vivid</a><a href="/en/looks/leica-mono">Leica Mono</a><a href="/en/looks/leica-mono-contrast">Leica Mono HC</a><a href="/en/looks/hasselblad-cream">Hasselblad Cream</a><a href="/en/looks/hasselblad-cool">Hasselblad Cool</a><a href="/en/looks/hasselblad-mono">Hasselblad Mono</a><a href="/en/looks/pana-l-monochrome">Lumix L. Monochrome</a><a href="/en/looks/pana-l-monochrome-d">Lumix L. Monochrome D</a><a href="/en/looks/pana-cine-d">Lumix Cinelike D</a><a href="/en/looks/pana-cine-v">Lumix Cinelike V</a></nav>
+
+<div class="cta">
+  <h2>Try it in the browser</h2>
+  <p>Open a RAW, grade it, stack a look, export a JPEG — all on your machine, with no upload and no account.</p>
+  <div class="cta-actions">
+    <a class="btn" href="/">Open the editor</a>
+    <a class="btn ghost" href="/services" data-track="service_click">Custom LUT / grading</a>
+  </div>
+</div>
+</article>
+<footer class="site"><div class="bar">
+  <span>© 2026 LUT ARCHIVE · MIT</span>
+  <div class="links"><a href="/en/alternatives/lightroom-web">vs Lightroom</a><a href="/en/about">About & privacy</a><a href="/en/privacy">Privacy</a><a href="/en/get-luts">LUT sources</a><a href="/llms.txt">llms.txt</a><button type="button" class="linkbtn" data-support-open>Support</button><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
+</div></footer>
+<dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
+  <div class="support-box">
+    <button type="button" class="support-close" data-support-close aria-label="Close">×</button>
+    <p class="kicker">SUPPORT</p>
+    <h2 id="support-title">Enjoying the project?</h2>
+    <p>The 64 LUTs stay free and need no payment. Supporting is optional and changes nothing about access.</p>
+    <div class="support-group"><h3>China</h3><div class="support-links"><div class="support-link with-image" data-support-channel="wechat"><img src="/support/wechat-reward.png" alt="微信赞赏" loading="lazy"><b>微信赞赏</b><span>WeChat QR</span></div><div class="support-link with-image" data-support-channel="alipay"><img src="/support/alipay.jpg" alt="支付宝" loading="lazy"><b>支付宝</b><span>Alipay QR · ¥9.90</span></div></div></div>
+    <form class="subscribe-form" data-subscribe-form data-source="support">
+      <label for="support-subscribe">Want updates on new looks or custom services? Leave an email or WeChat (optional)</label>
+      <div class="subscribe-row"><input id="support-subscribe" name="contact" type="text" maxlength="160" placeholder="name@example.com / WeChat ID" autocomplete="email"><button class="btn ghost" type="submit">Notify me</button></div>
+      <div class="hp" aria-hidden="true"><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+    </form>
+    <div class="support-actions">
+      <a class="btn ghost" href="https://github.com/shisongsong/lut-studio" target="_blank" rel="noopener" data-support-channel="github-follow">Follow on GitHub</a>
+      <a class="btn ghost" href="/en/services" data-track="service_click">Custom LUT / grading</a>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

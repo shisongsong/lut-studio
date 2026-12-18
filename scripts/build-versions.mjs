@@ -23,11 +23,14 @@ for (const file of readdirSync(join(PUBLIC, 'js'))) {
   if (file.endsWith('.js')) targets.push(join(PUBLIC, 'js', file));
 }
 targets.push(join(PUBLIC, 'luts.bin.gz'), join(PUBLIC, 'luts.bin'));
-for (const dir of ['photos']) {
-  for (const file of readdirSync(join(PUBLIC, dir))) {
-    if (/\.(webp|jpg|jpeg|png)$/i.test(file)) targets.push(join(PUBLIC, dir, file));
+function collectPhotos(rel) {
+  for (const entry of readdirSync(join(PUBLIC, rel), { withFileTypes: true })) {
+    const child = `${rel}/${entry.name}`;
+    if (entry.isDirectory()) collectPhotos(child);
+    else if (/\.(webp|jpg|jpeg|png)$/i.test(entry.name)) targets.push(join(PUBLIC, child));
   }
 }
+collectPhotos('photos');
 
 const versions = {};
 for (const file of targets) {

@@ -34,7 +34,9 @@ export default {
 <ul>
   <li><code>/api/geo</code>：向 Cloudflare 查询你所在的国家代码，仅用于决定界面默认显示中文还是英文。</li>
   <li><code>/api/beacon</code>：匿名的访问统计，见下一节。如果你的浏览器开启了「请勿追踪」（DNT），这个请求根本不会发出。</li>
+  <li><code>/api/stats</code>：下载页和 look 目录用来读取聚合的下载次数，请求不携带访客编号或个人信息。</li>
   <li><code>/api/lead</code>：只在你主动提交<a href="/services">定制服务</a>表单时调用，用来保存你填写的联系方式和需求说明，见下文「定制服务咨询」。</li>
+  <li><code>/api/subscribe</code>：只在你主动留下邮箱或微信号订阅更新时调用，见下文「更新通知」。</li>
 </ul>
 
 <h2 id="measure">访问统计</h2>
@@ -46,7 +48,8 @@ export default {
   <li>性能指标（加载耗时、最大内容绘制、布局偏移）与几个功能事件的名称（例如「打开了照片」「套用了某个 LUT」「导出了 JPEG」）；</li>
   <li>Cloudflare 边缘提供的两位国家代码。</li>
 </ul>
-<p>不记录：IP 地址（Worker 从不读取）、完整 User-Agent、Cookie、照片内容、文件名、你导入或合并的 LUT 内容、任何可以还原成具体个人的信息。项目不建立用户画像，也不把这些数据用于广告或出售。</p>
+<p>不记录：IP 地址（访问统计接口不读取）、完整 User-Agent、Cookie、照片内容、文件名、你导入或合并的 LUT 内容、任何可以还原成具体个人的信息。项目不建立用户画像，也不把这些数据用于广告或出售。</p>
+<p><strong>下载限流</strong>：为避免同一个下载链接被反复刷流量，Worker 在处理 <code>/download/</code> 下的文件请求时会读取 Cloudflare 提供的 <code>CF-Connecting-IP</code>，在内存里计算 <code>IP + 下载路径</code> 的 SHA-256 哈希，并把哈希与过期时间写入 D1 的 <code>download_limits</code> 表（每个链接每个 IP 每 10 分钟最多一次）。不保存原始 IP；哈希只用于拦截短时间内的重复下载，过期后由维护脚本删除，不用于识别个人或分析。</p>
 <p><strong>如何退出统计</strong>：在浏览器里开启「请勿追踪」（Do Not Track），或在开发者工具里执行一次 <code>localStorage.setItem('lut.noTrack','1')</code> 后刷新页面。退出后编辑器功能完全不受影响。</p>
 
 <h2 id="leads">定制服务咨询</h2>
@@ -54,6 +57,9 @@ export default {
 
 <h2 id="support">支持作者</h2>
 <p>下载页和页脚有一个自愿的「支持作者」弹窗：它会记录弹窗是否展示、是否点击了某个支持渠道以及是否关闭（属于上面的功能事件），并在浏览器的 localStorage 里保存一个时间戳（键名 <code>lut.supportAt</code>）用于限制每 7 天最多主动提示一次。支持渠道如果是外部支付网站，点击后离开本站，由对方按其隐私政策处理支付信息；本站不接触你的支付账号。页面没有第三方广告脚本。</p>
+
+<h2 id="subscribe">更新通知</h2>
+<p>下载页和支持弹窗里有一个可选的「关注更新」表单：如果你留下邮箱或微信号，本站会把该联系方式、界面语言、来源位置和 Cloudflare 提供的国家代码存入 D1 的 <code>subscribers</code> 表，仅用于在有新 look 或定制服务信息时通知你，不用于广告或出售给第三方。你可以随时通过 GitHub issue 要求删除；记录与访问日志一样保留 180 天，之后由维护脚本删除。</p>
 
 <h2 id="local">本地存储</h2>
 <ul>
@@ -85,7 +91,9 @@ export default {
 <ul>
   <li><code>/api/geo</code> — returns a two-letter country code from Cloudflare, used solely to pick the initial interface language.</li>
   <li><code>/api/beacon</code> — the anonymous visit counter described below. If your browser sends Do Not Track, this request is never made at all.</li>
+  <li><code>/api/stats</code> — read by the download page and look catalogue to show aggregate download counts; the request carries no visitor id or personal details.</li>
   <li><code>/api/lead</code> — called only when you submit the <a href="/en/services">custom services</a> form; it stores the contact details and brief you typed, described under "Service enquiries" below.</li>
+  <li><code>/api/subscribe</code> — called only when you voluntarily leave an email or WeChat ID for updates, described under "Updates" below.</li>
 </ul>
 
 <h2 id="measure">Visit statistics</h2>
@@ -97,7 +105,8 @@ export default {
   <li>performance numbers (load timing, largest contentful paint, layout shift) and the names of a few feature events (e.g. "opened a photo", "applied a LUT", "exported a JPEG");</li>
   <li>the two-letter country code supplied by Cloudflare's edge.</li>
 </ul>
-<p>Never recorded: IP address (the Worker never reads it), full User-Agent string, cookies, photo content, file names, imported or merged LUT contents, or anything that could be traced back to a person. No profiles are built, and the data is not sold or used for advertising.</p>
+<p>Never recorded: IP address (the visit counter never reads it), full User-Agent string, cookies, photo content, file names, imported or merged LUT contents, or anything that could be traced back to a person. No profiles are built, and the data is not sold or used for advertising.</p>
+<p><strong>Download limiting</strong>: to stop the same download link being hammered, when the Worker handles a request under <code>/download/</code> it reads Cloudflare's <code>CF-Connecting-IP</code>, computes a SHA-256 hash of <code>IP + download path</code> in memory, and stores the hash and an expiry in the D1 <code>download_limits</code> table (one download per link per IP every 10 minutes). The raw IP is never stored; the hash is used only to block rapid repeat downloads and is deleted by the maintenance script after expiry, not for identification or analytics.</p>
 <p><strong>Opting out</strong>: enable Do Not Track in the browser, or run <code>localStorage.setItem('lut.noTrack','1')</code> once in the developer console and reload. The editor is unaffected.</p>
 
 <h2 id="leads">Service enquiries</h2>
@@ -105,6 +114,9 @@ export default {
 
 <h2 id="support">Supporting the project</h2>
 <p>The download page and footer include an optional "support the project" dialog: it records whether the dialog was shown, whether a support channel was clicked and whether it was dismissed (as feature events above), and keeps a timestamp in localStorage (key <code>lut.supportAt</code>) so the automatic prompt is shown at most once every 7 days. If a support channel is an external payment site, clicking it leaves this site and the provider handles payment information under its own privacy policy; this site never sees your payment account. There are no third-party ad scripts on the page.</p>
+
+<h2 id="subscribe">Updates</h2>
+<p>The download page and support dialog include an optional "notify me" form: if you leave an email or WeChat ID, the site stores that contact, interface language, source location and the country code supplied by Cloudflare in the D1 <code>subscribers</code> table, solely to tell you about new looks or custom-service information — never for advertising or sale to third parties. You can ask for deletion at any time through a GitHub issue; rows are kept for 180 days like the visit logs and then deleted by the maintenance script.</p>
 
 <h2 id="local">Local storage</h2>
 <ul>

@@ -181,4 +181,169 @@
         if (button) button.disabled = false;
       });
   });
+
+
+  // ---- optional update-notification signup --------------------------------
+  document.addEventListener('submit', function (e) {
+    var form = e.target && e.target.closest ? e.target.closest('[data-subscribe-form]') : null;
+    if (!form) return;
+    e.preventDefault();
+
+    var hp = form.querySelector('[name="website"]');
+    if (hp && hp.value) {
+      setStatus(form, isZh() ? '已记下。' : 'Saved.', 'ok');
+      return;
+    }
+    if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    var input = form.querySelector('[name="contact"]');
+    var contact = input ? input.value.trim() : '';
+    if (!contact) {
+      if (input) input.focus();
+      return;
+    }
+    var source = form.getAttribute('data-source') || 'unknown';
+    var button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    setStatus(form, isZh() ? '正在保存…' : 'Saving…', '');
+    fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ contact: contact, source: source, lang: isZh() ? 'zh-CN' : 'en' }),
+      credentials: 'omit',
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return { ok: false }; }).then(function (data) {
+          if (!res.ok || !data || !data.ok) throw new Error('subscribe failed');
+          form.reset();
+          setStatus(
+            form,
+            isZh()
+              ? '已记下，有相关更新时会通过这个联系方式通知你。'
+              : 'Saved. I will use this contact only for relevant updates.',
+            'ok'
+          );
+          track('subscribe_submit', { s: String(source).slice(0, 24) });
+        });
+      })
+      .catch(function () {
+        setStatus(
+          form,
+          isZh() ? '保存失败，请稍后再试。' : 'Could not save it. Try again later.',
+          'err'
+        );
+      })
+      .then(function () {
+        if (button) button.disabled = false;
+      });
+  });
+
+  // ---- download counters and the look ranking -----------------------------
+  function formatCount(n) {
+    try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); }
+  }
+
+  function applyStats(data) {
+    if (!data || !data.ok) return;
+    var counts = data.looks && typeof data.looks === 'object' ? data.looks : {};
+    var packClicks = data.pack && Number(data.pack.clicks) || 0;
+    var packEls = document.querySelectorAll('[data-stat-pack-count]');
+    if (packClicks > 0) {
+      var rounded = packClicks >= 100 ? Math.floor(packClicks / 100) * 100 : packClicks;
+      var packLabel = formatCount(rounded) + (packClicks >= 100 ? '+' : '');
+      for (var p = 0; p < packEls.length; p++) {
+        packEls[p].textContent = packLabel;
+        var box = packEls[p].closest ? packEls[p].closest('[data-pack-stat]') : null;
+        if (box) {
+          box.hidden = false;
+          var proof = box.closest ? box.closest('.dl-proof') : null;
+          var fallback = proof ? proof.querySelector('[data-pack-stat-fallback]') : null;
+          if (fallback) fallback.hidden = true;
+        }
+      }
+    }
+
+    var lookEls = document.querySelectorAll('[data-look-count]');
+    for (var i = 0; i < lookEls.length; i++) {
+      var id = lookEls[i].getAttribute('data-look-count');
+      var n = Number(counts[id] || 0) || 0;
+      if (n > 0) {
+        lookEls[i].textContent = isZh() ? '已下载 ' + formatCount(n) + ' 次' : formatCount(n) + (n === 1 ? ' download' : ' downloads');
+        lookEls[i].hidden = false;
+      }
+    }
+
+    var panel = document.querySelector('[data-look-rank]');
+    var list = document.querySelector('[data-look-rank-list]');
+    if (!panel || !list) return;
+    var cards = document.querySelectorAll('.look[data-look-id]');
+    var rows = [];
+    for (var c = 0; c < cards.length; c++) {
+      var cardId = cards[c].getAttribute('data-look-id');
+      var count = Number(counts[cardId] || 0) || 0;
+      if (count > 0) {
+        rows.push({
+          id: cardId,
+          n: count,
+          name: cards[c].getAttribute('data-look-name') || cardId,
+          tag: cards[c].getAttribute('data-look-tag') || '',
+          href: cards[c].getAttribute('data-look-href') || '',
+        });
+      }
+    }
+    rows.sort(function (a, b) {
+      return b.n - a.n || a.name.localeCompare(b.name);
+    });
+    var empty = panel.querySelector('[data-look-rank-empty]');
+    if (!rows.length) {
+      if (empty) empty.hidden = false;
+      list.hidden = true;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    list.hidden = false;
+    list.textContent = '';
+    rows.slice(0, 10).forEach(function (row, index) {
+      var li = document.createElement('li');
+      var no = document.createElement('span');
+      no.className = 'rank-no';
+      no.textContent = (index + 1 < 10 ? '0' : '') + (index + 1);
+      var main = document.createElement('div');
+      main.className = 'rank-main';
+      var name;
+      if (row.href) {
+        name = document.createElement('a');
+        name.className = 'rank-name';
+        name.href = row.href;
+      } else {
+        name = document.createElement('span');
+        name.className = 'rank-name';
+      }
+      name.textContent = row.name;
+      main.appendChild(name);
+      var tag = document.createElement('span');
+      tag.className = 'rank-tag';
+      tag.textContent = row.tag;
+      main.appendChild(tag);
+      var cnt = document.createElement('span');
+      cnt.className = 'rank-count';
+      cnt.textContent = isZh() ? '已下载 ' + formatCount(row.n) + ' 次' : formatCount(row.n) + (row.n === 1 ? ' download' : ' downloads');
+      li.appendChild(no);
+      li.appendChild(main);
+      li.appendChild(cnt);
+      list.appendChild(li);
+    });
+  }
+
+  function loadStats() {
+    if (!document.querySelector('[data-stat-pack-count], [data-look-count], [data-look-rank]')) return;
+    fetch('/api/stats', { credentials: 'omit' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) { if (data) applyStats(data); })
+      .catch(function () { /* counters are optional */ });
+  }
+
+  loadStats();
 })();

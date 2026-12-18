@@ -239,14 +239,94 @@ async function handleBeacon(request, env, ctx) {
   return noContent();
 }
 
-function jsonResponse(data, status = 200) {
+function jsonResponse(data, status = 200, cacheControl = 'no-store') {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
+      'cache-control': cacheControl,
     },
   });
+}
+
+let statsCache = { at: 0, data: null };
+
+async function handleStats(request, env) {
+  if (request.method !== 'GET') return noContent();
+  if (!env.DB) return jsonResponse({ ok: false }, 503);
+
+  const nowMs = Date.now();
+  if (statsCache.data && nowMs - statsCache.at < 5 * 60 * 1000) {
+    return jsonResponse(statsCache.data, 200, 'public, max-age=300');
+  }
+
+  try {
+    const [packResult, lookResult] = await Promise.all([
+      env.DB.prepare(
+        "SELECT COUNT(*) AS clicks, COUNT(DISTINCT vid) AS people FROM events WHERE name = 'download_pack'"
+      ).all(),
+      env.DB.prepare(
+        "SELECT json_extract(meta, '$.d') AS look, COUNT(*) AS n FROM events WHERE name = 'look_download' AND meta != '' GROUP BY look"
+      ).all(),
+    ]);
+    const pack = (packResult.results && packResult.results[0]) || {};
+    const looks = {};
+    for (const row of lookResult.results || []) {
+      if (row.look && /^[a-z0-9-]+$/.test(row.look)) looks[row.look] = Number(row.n) || 0;
+    }
+    const data = {
+      ok: true,
+      pack: { clicks: Number(pack.clicks) || 0, people: Number(pack.people) || 0 },
+      looks,
+      updatedAt: new Date().toISOString(),
+    };
+    statsCache = { at: nowMs, data };
+    return jsonResponse(data, 200, 'public, max-age=300');
+  } catch {
+    return jsonResponse({ ok: false }, 500);
+  }
+}
+
+async function handleSubscribe(request, env) {
+  if (request.method !== 'POST') return noContent();
+  const origin = request.headers.get('origin');
+  if (origin) {
+    let originHost = '';
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      return jsonResponse({ ok: false }, 400);
+    }
+    if (originHost && originHost !== new URL(request.url).host) return jsonResponse({ ok: false }, 403);
+  }
+  let body;
+  try {
+    const text = await request.text();
+    if (text.length > 4096) return jsonResponse({ ok: false }, 413);
+    body = JSON.parse(text);
+  } catch {
+    return jsonResponse({ ok: false }, 400);
+  }
+  if (!body || typeof body !== 'object') return jsonResponse({ ok: false }, 400);
+  if (typeof body.website === 'string' && body.website.trim()) return jsonResponse({ ok: true });
+  if (!env.DB) return jsonResponse({ ok: false }, 503);
+
+  const contact = clip(body.contact, 160).trim();
+  if (!contact) return jsonResponse({ ok: false, error: 'missing' }, 400);
+  const source = clip(body.source, 60).trim();
+  const lang = clip(body.lang, 12);
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO subscribers (day, ts, contact, lang, country, source)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+      .bind(dayOf(now), now, contact, lang, clip((request.cf && request.cf.country) || '', 4), source)
+      .run();
+  } catch {
+    return jsonResponse({ ok: false }, 500);
+  }
+  return jsonResponse({ ok: true });
 }
 
 async function handleLead(request, env) {
@@ -340,6 +420,77 @@ async function logBotHit(env, request, path, status) {
   } catch {
     /* dropped, see above */
   }
+}
+
+// ---- download rate limiting ------------------------------------------------
+// One download per IP per exact file inside the window. The IP itself is never
+// stored: only SHA-256(ip + path) goes into D1 together with an expiry. This is
+// deliberately applied only to GETs under /download/ (the zip and single .cube
+// files), not to app assets such as luts.bin.gz or photos.
+const DOWNLOAD_LIMIT_WINDOW_SECONDS = 10 * 60;
+const DOWNLOAD_LIMIT_SALT = 'lut-studio-download-limit-v1';
+
+async function hashDownloadKey(ip, path) {
+  const input = new TextEncoder().encode(`${DOWNLOAD_LIMIT_SALT}|${ip}|${path}`);
+  const digest = await crypto.subtle.digest('SHA-256', input);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function limitedResponse(retryAfter) {
+  const seconds = Math.max(1, Math.ceil(retryAfter || DOWNLOAD_LIMIT_WINDOW_SECONDS));
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  const html = `<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下载太频繁</title>
+<style>body{margin:0;background:#0a0a0b;color:#f2f1ec;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:520px;border:1px solid rgba(242,241,236,.16);padding:28px}a{color:#d9c7a3;text-decoration:underline;text-underline-offset:3px}p{color:rgba(242,241,236,.75)}</style></head>
+<body><main><p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;color:#d9c7a3">LUT ARCHIVE</p>
+<h1 style="font-weight:400;font-size:26px;margin:0 0 12px">下载太频繁</h1>
+<p>同一个下载链接，每个 IP 每 ${Math.round(DOWNLOAD_LIMIT_WINDOW_SECONDS / 60)} 分钟只能下载一次。请大约 ${minutes} 分钟后再试。</p>
+<p style="font-size:13px;color:rgba(242,241,236,.5)">Too many downloads from this address. The same file can be downloaded once per IP every ${Math.round(DOWNLOAD_LIMIT_WINDOW_SECONDS / 60)} minutes; try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.</p>
+<p><a href="/download">返回下载页</a></p></main></body></html>`;
+  return new Response(html, {
+    status: 429,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'retry-after': String(seconds),
+    },
+  });
+}
+
+async function enforceDownloadLimit(request, env) {
+  if (request.method !== 'GET') return null;
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith('/download/')) return null;
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (!ip || !env.DB) return null;
+  const key = await hashDownloadKey(ip, url.pathname);
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = now + DOWNLOAD_LIMIT_WINDOW_SECONDS;
+  try {
+    const result = await env.DB.prepare(
+      `INSERT INTO download_limits (key, expires_at) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET expires_at = excluded.expires_at
+       WHERE download_limits.expires_at <= ?`
+    )
+      .bind(key, expiresAt, now)
+      .run();
+    const changes = result && result.meta ? result.meta.changes : undefined;
+    if (changes === undefined) return null; // fail open if the runtime changes shape
+    if (changes > 0) return null;
+  } catch {
+    return null; // analytics/limiting failure must not take downloads down
+  }
+  let retryAfter = DOWNLOAD_LIMIT_WINDOW_SECONDS;
+  try {
+    const row = await env.DB.prepare('SELECT expires_at FROM download_limits WHERE key = ?')
+      .bind(key)
+      .first();
+    if (row && row.expires_at) retryAfter = Math.max(1, Number(row.expires_at) - now);
+  } catch { /* keep the window default */ }
+  return limitedResponse(retryAfter);
 }
 
 // ---- asset versioning ------------------------------------------------------
@@ -510,6 +661,11 @@ export default {
 
     if (path === '/api/beacon') return handleBeacon(request, env, ctx);
     if (path === '/api/lead') return handleLead(request, env);
+    if (path === '/api/subscribe') return handleSubscribe(request, env);
+    if (path === '/api/stats') return handleStats(request, env);
+
+    const limited = await enforceDownloadLimit(request, env);
+    if (limited) return limited;
 
     // Page-like requests need the manifest to stamp asset URLs; versioned asset
     // requests need it to decide whether their cache entry is immutable.

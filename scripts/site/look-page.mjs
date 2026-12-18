@@ -29,24 +29,58 @@ export const LAUNCHED_LOOK_IDS = [
   'ricoh-positive',
   'cinema-teal',
   'film-bleach',
-  // Batch 2 (2026-12-01): picked for search demand — film-stock and camera
-  // names people actually type, not the ones already ranking.
   'leica-modern',
   'kodak-gold-200',
   'kodak-portra-160',
   'fuji-pro400h',
   'fuji-provia-100f',
   'hasselblad-portrait',
-  // Batch 3 (2026-12-08): cluster depth — deepen the brands that already earn
-  // visits (Kodak / Ricoh / Leica / Hasselblad) instead of opening a fifth brand.
   'ricoh-negative',
   'ricoh-teal',
   'leica-ccd',
   'hasselblad-landscape',
-  // Batch 4 (2026-12-15 → 17): one deep phone guide plus two more pages in the
-  // clusters that earn visits, so the rhythm continues without a big push.
   'ricoh-hi-bw',
   'fuji-astia-100f',
+  'cinema-709',
+  'cinema-blue',
+  'cinema-noir',
+  'film-classic',
+  'soft-veil',
+  'film-eter',
+  'film-doc',
+  'film-neg-hi',
+  'film-green-neg',
+  'film-tungsten',
+  'film-cream',
+  'mono-classic',
+  'mono-contrast',
+  'bw-bleach',
+  'bw-silver',
+  'bw-red',
+  'warm-sun',
+  'cool-shade',
+  'punch',
+  'style-dusk',
+  'style-warmth',
+  'faded-matte',
+  'vintage-70',
+  'vintage-instant',
+  'vintage-gold',
+  'vintage-mag',
+  'airy-day',
+  'haze-dream',
+  'airy-mist',
+  'airy-cream',
+  'leica-vivid',
+  'leica-mono',
+  'leica-mono-contrast',
+  'hasselblad-cream',
+  'hasselblad-cool',
+  'hasselblad-mono',
+  'pana-l-monochrome',
+  'pana-l-monochrome-d',
+  'pana-cine-d',
+  'pana-cine-v',
 ];
 
 const CAT_EN = {
@@ -87,6 +121,22 @@ function figure(lang, src, alt, caption) {
   return `<figure class="figure"><img src="/photos/looks/${src}" width="1200" height="801" alt="${esc(alt)}" loading="lazy"><figcaption>${esc(caption)}</figcaption></figure>`;
 }
 
+function downloadBox(lang, look) {
+  const zh = lang === 'zh';
+  return `<div class="dl-box">
+  <div class="dl-box-copy">
+    <span class="dl-box-kicker">${zh ? '单支下载' : 'SINGLE LOOK'}</span>
+    <b>${look.id}.cube</b>
+    <span class="dl-box-meta">${zh ? '标准 33³ · 约 0.8 MB · MIT 许可' : 'Standard 33³ · about 0.8 MB · MIT'}<span class="dl-count" data-look-count="${look.id}" hidden></span></span>
+  </div>
+  <div class="dl-box-actions">
+    <a class="btn" href="/download/cubes/${look.id}.cube" download data-track="look_download" data-track-meta="${look.id}">${zh ? '下载 .cube' : 'Download .cube'}</a>
+    <a class="btn ghost" href="${zh ? '/download' : '/en/download'}">${zh ? '全部 64 款打包' : 'All 64 as one pack'}</a>
+  </div>
+</div>
+<p class="dl-service-line">${zh ? '需要专属 look 或商业调色？' : 'Need a bespoke look or commercial grading?'}<a href="/services" data-track="service_click">${zh ? '提交定制需求 →' : 'Send a brief →'}</a></p>`;
+}
+
 function bodyZh(look, copy) {
   const goodFor = (copy.goodFor || []).map((item) => `<li>${item}</li>`).join('');
   const limits = copy.measured
@@ -94,6 +144,7 @@ function bodyZh(look, copy) {
     : `<p>这是为本站写的原创配方，风格上参考 <b>${esc(look.name)}</b> 的外观，<b>不是</b>胶片扫描数据，也不是厂商发布的 LUT。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>`;
   return `${figure('zh', 'before.jpg', '示例照片的原始显影：没有套 LUT 的中性渲染', '原片：没有套 LUT 的中性显影（同一张示例照片）。')}
 ${figure('zh', `${look.id}.jpg`, `${look.name} 套用在示例照片上的效果`, `${look.name}：强度 100% 时的显影结果。`)}
+${downloadBox('zh', look)}
 <h2 id="what">${esc(look.name)} 是什么</h2>
 <p>${copy.what}</p>
 <h2 id="use">适合什么照片</h2>
@@ -104,7 +155,7 @@ ${figure('zh', `${look.id}.jpg`, `${look.name} 套用在示例照片上的效果
 <p><a class="btn" href="/?look=${look.id}">${BTN.zh}</a></p>
 <ol>
 <li>上面的按钮会打开编辑器、直接套上这一支（照片在本机处理，不会上传）。</li>
-<li>想要文件：下载单独一支 <a href="/download/cubes/${look.id}.cube" download><code>${look.id}.cube</code></a>（标准 33³、约 0.8 MB），或者<a href="/download">全部 64 款打包</a>。</li>
+<li>想要文件：用上面的下载框下载单独的 <code>${look.id}.cube</code>（标准 33³、约 0.8 MB），或者一次拿全部 64 款。</li>
 <li>放进别的软件：<a href="/guides/install-lut">各软件的确切路径与步骤</a>——Resolve 在 Project Settings → Color Management → Lookup Tables；Premiere 在 Lumetri → Creative → Look；Photoshop 用「颜色查找」调整图层；Lightroom Classic 需要在 Camera Raw 里把 LUT 包成配置文件。</li>
 </ol>
 <h2 id="limits">边界</h2>
@@ -120,6 +171,7 @@ function bodyEn(look, copy) {
     : `<p>An original recipe written for this site. It is inspired by the look of <b>${esc(look.en)}</b>; it is <b>not</b> film-scan data and <b>not</b> a vendor-published LUT. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>`;
   return `${figure('en', 'before.jpg', 'The sample photo, developed neutrally with no LUT applied', 'Before: the same sample photo developed neutrally, no LUT.')}
 ${figure('en', `${look.id}.jpg`, `${look.en} applied to the sample photo`, `${look.en} at 100 % strength.`)}
+${downloadBox('en', look)}
 <h2 id="what">What ${esc(look.en)} is</h2>
 <p>${copy.what}</p>
 <h2 id="use">What it suits</h2>
@@ -130,7 +182,7 @@ ${figure('en', `${look.id}.jpg`, `${look.en} applied to the sample photo`, `${lo
 <p><a class="btn" href="/?look=${look.id}">${BTN.en}</a></p>
 <ol>
 <li>The button opens the editor with this look already applied (the photo is processed on your device, never uploaded).</li>
-<li>Want the file: download <a href="/download/cubes/${look.id}.cube"><code>${look.id}.cube</code></a> (standard 33³, about 0.8 MB), or <a href="/en/download">take all 64 as one pack</a>.</li>
+<li>Want the file: use the download box above for this single <code>${look.id}.cube</code> (standard 33³, about 0.8 MB), or take all 64 as one pack.</li>
 <li>Elsewhere: <a href="/en/guides/install-lut">the exact path and steps for each app</a> — Resolve → Project Settings → Color Management → Lookup Tables; Premiere → Lumetri → Creative → Look; Photoshop → Color Lookup adjustment layer; Lightroom Classic needs the LUT packaged as a Camera Raw profile.</li>
 </ol>
 <h2 id="limits">The limits</h2>

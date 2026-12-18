@@ -17,7 +17,7 @@
     "export:cubes": "node scripts/export-cubes.mjs",
     "test:tone": "node scripts/test-tone-curve.mjs && node scripts/test-tone-model.mjs && node scripts/test-local-laplacian.mjs && node scripts/test-camera-look.mjs && node scripts/test-auto-tone.mjs && node scripts/test-renderer-sampling.mjs",
     "test:tone:reference": "node scripts/test-darktable-sigmoid.mjs",
-    "predeploy": "npm run build:luts && npm run build:gz && npm run build:zip && npm run build:cubes && npm run build:site && npm run build:versions",
+    "predeploy": "npm run build:luts && npm run build:gz && npm run build:zip && npm run build:cubes && npm run build:site && npm run build:lightroom:sample && npm run build:lightroom:dng:sample && npm run build:versions",
     "build:gz": "node scripts/compress-assets.mjs",
     "build:site": "node scripts/build-site.mjs",
     "seo:audit": "node scripts/seo-audit.mjs",
@@ -31,7 +31,11 @@
     "build:cubes": "node scripts/build-cube-files.mjs",
     "build:previews": "node scripts/build-look-previews.mjs",
     "test:looks": "node scripts/test-look-pack.mjs",
-    "test": "npm run test:tone && npm run test:looks"
+    "test": "npm run test:tone && npm run test:looks",
+    "build:lightroom": "node scripts/build-lightroom-xmp.mjs",
+    "build:lightroom:sample": "node scripts/build-lightroom-xmp.mjs --sample-only",
+    "build:lightroom:dng": "node scripts/build-lightroom-dng.mjs",
+    "build:lightroom:dng:sample": "node scripts/build-lightroom-dng.mjs --sample-only"
   },
   "devDependencies": {
     "playwright-core": "^1.66.0",
