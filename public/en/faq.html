@@ -104,10 +104,10 @@
     },
     {
       "@type": "Question",
-      "name": "Is it really free, and under what license?",
+      "name": "Is it free right now?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, and there is no sign-up. The code is MIT-licensed and published on GitHub , so you can read it or deploy your own copy. There is no subscription and no paid tier."
+        "text": "Browser previewing, the editor and the complete 64-look .cube pack are free for a limited time, with no signup; if that changes to paid later, the page will say so first."
       }
     },
     {
@@ -400,7 +400,7 @@ a.rank-name:hover{color:var(--accent)}
 <div class="faq"><details open><summary>Does it upload my photos?</summary><div class="a"><p>No. RAW decoding runs in a Web Worker on this machine, development and rendering happen on the GPU, and files are only read locally — there is no upload endpoint. The only network requests are the app's own assets and an <code>/api/geo</code> country lookup used to choose the initial interface language. There is no account system and no analytics or tracking cookies; the <a href="/en/privacy">privacy note</a> has the details.</p></div></details>
 <details><summary>Which RAW formats can it open?</summary><div class="a"><p>NEF / NRW (including HE and HE* compression), CR2, CR3, ARW, SRF, SR2, DNG, RAF, ORF, RW2, PEF, SRW, 3FR, ERF, KDC, MOS, IIQ and X3F. It also opens JPEG, PNG, WebP, AVIF, HEIC/HEIF and TIFF. If a RAW cannot be unpacked at all, the camera JPEG embedded in the file is used instead of showing half a black frame.</p></div></details>
 <details><summary>How do I convert NEF, CR3, ARW, DNG or RAF to JPG?</summary><div class="a"><p>Each of the five common formats has its own page: <a href="/en/raw/nef">NEF</a>, <a href="/en/raw/cr3">CR3 / CR2</a>, <a href="/en/raw/arw">ARW</a>, <a href="/en/raw/dng">DNG</a> and <a href="/en/raw/raf">RAF</a>. Each covers what the container holds, how the browser decodes it, how a frame that cannot be unpacked falls back to the embedded JPEG, and what export produces; <a href="/en/raw/">the format guides</a> list them.</p></div></details>
-<details><summary>Is it really free, and under what license?</summary><div class="a"><p>Yes, and there is no sign-up. The code is MIT-licensed and published <a href="https://github.com/shisongsong/lut-studio" rel="noopener">on GitHub</a>, so you can read it or deploy your own copy. There is no subscription and no paid tier.</p></div></details>
+<details><summary>Is it free right now?</summary><div class="a"><p>Browser previewing, the editor and the complete 64-look <code>.cube</code> pack are free for a limited time, with no signup; if that changes to paid later, the page will say so first.</p></div></details>
 <details><summary>What is a LUT, and what size are the built-in ones?</summary><div class="a"><p>A LUT is a look-up table mapping input colour to output colour: a grade frozen into data, so applying it is faster and more portable than recreating a series of slider moves. The 64 built-in looks ship as a 33×33×33 pack — 33 steps per channel, 35,937 entries — which is exact against the authored recipes. Smaller sizes were measured too: 17³ has a mean error of 0.226 levels out of 255 (maximum 20.8), 21³ a mean of 0.182 (max 11.6), 25³ a mean of 0.128 (max 11.3); going up to 65³ would multiply the storage for no visible gain. The full list is in the <a href="/en/looks">look catalogue</a>.</p></div></details>
 <details><summary>Can I import my own .cube files?</summary><div class="a"><p>Yes. 3D LUTs (<code>LUT_3D_SIZE</code> 2–128) and 1D LUTs are supported; 1D tables are baked onto a 3D grid, and a UTF-8 BOM is tolerated. Files are parsed locally and never uploaded, and they appear under “My LUTs”, where they survive a reload.</p></div></details>
 <details><summary>What are the dual-LUT and merge features for?</summary><div class="a"><p>The two slots each hold a look with its own strength — a cool film base under a light warm highlight tint, for example. When the stack looks right, merge bakes both layers into one 33³ LUT using the same rule the renderer uses, <code>mix(v, lut(v), strength)</code> per slot, saves it under My LUTs and downloads it as a .cube (35,937 rows) that works in Premiere, Resolve or any other .cube-capable app.</p></div></details>
@@ -421,7 +421,7 @@ a.rank-name:hover{color:var(--accent)}
 </div>
 </article>
 <footer class="site"><div class="bar">
-  <span>© 2026 LUT ARCHIVE · MIT</span>
+  <span>© 2026 LUT ARCHIVE</span>
   <div class="links"><a href="/en/alternatives/lightroom-web">vs Lightroom</a><a href="/en/about">About & privacy</a><a href="/en/privacy">Privacy</a><a href="/en/get-luts">LUT sources</a><a href="/llms.txt">llms.txt</a><button type="button" class="linkbtn" data-support-open>Support</button><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
 </div></footer>
 <dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
@@ -429,7 +429,7 @@ a.rank-name:hover{color:var(--accent)}
     <button type="button" class="support-close" data-support-close aria-label="Close">×</button>
     <p class="kicker">SUPPORT</p>
     <h2 id="support-title">Enjoying the project?</h2>
-    <p>The 64 LUTs stay free and need no payment. Supporting is optional and changes nothing about access.</p>
+    <p>The complete 64-look .cube pack is free for a limited time. Supporting is optional and changes nothing about access.</p>
     <div class="support-group"><h3>China</h3><div class="support-links"><div class="support-link with-image" data-support-channel="wechat"><img src="/support/wechat-reward.png" alt="微信赞赏" loading="lazy"><b>微信赞赏</b><span>WeChat QR</span></div><div class="support-link with-image" data-support-channel="alipay"><img src="/support/alipay.jpg" alt="支付宝" loading="lazy"><b>支付宝</b><span>Alipay QR · ¥9.90</span></div></div></div>
     <form class="subscribe-form" data-subscribe-form data-source="support">
       <label for="support-subscribe">Want updates on new looks or custom services? Leave an email or WeChat (optional)</label>

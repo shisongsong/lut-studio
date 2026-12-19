@@ -12,3 +12,5 @@ testdata/
 
 # Generated LUT zip pack (scripts/build-cube-zip.mjs, rebuilt on deploy)
 public/download/
+luts-src/
+luts-measured/

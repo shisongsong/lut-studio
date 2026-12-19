@@ -14,8 +14,6 @@
  *   - the grey axis stays monotone (no tone inversion);
  *   - blacks and whites are not crushed to 0/255 on the neutral ramp.
  *
- * It also checks that `luts-src/<measured>.cube` is exactly the cube committed
- * in `luts-measured/` (title line aside), so a stale bake cannot ship.
  */
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -157,18 +155,6 @@ for (const { look, index } of measured) {
   const white = luma(sample(table, 250, 250, 250));
   check(`${look.id}: neutral ramp keeps black and white`, black > 0 && black < 12 && white > 225 && white < 254,
     `black=${black.toFixed(0)} white=${white.toFixed(0)}`);
-}
-
-// ---- luts-src is the committed measured cube ------------------------------
-for (const { look } of measured) {
-  const read9 = (file) => {
-    const text = readFileSync(file, 'utf8');
-    return text.split(/\r?\n/).filter((line) => /^[-+]?[\d.]/.test(line.trim()));
-  };
-  const src = read9(join(ROOT, 'luts-src', `${look.id}.cube`));
-  const measuredCube = read9(join(ROOT, 'luts-measured', `${look.id}.cube`));
-  check(`${look.id}: luts-src matches luts-measured`, src.length === measuredCube.length && src.every((v, i) => v === measuredCube[i]),
-    `${src.length} vs ${measuredCube.length} values`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

@@ -22,11 +22,11 @@ export default {
   ],
   zh: {
     title: '定制 LUT 与商业调色服务',
-    description: '定制 LUT 与商业调色对接：提交项目需求后沟通方案和报价，由合作的摄影师与调色师执行，免费 64 款 LUT 保持免费。',
+    description: '定制 LUT 与商业调色对接：提交项目需求后沟通方案和报价，由合作的摄影师与调色师执行；完整 64 款 LUT 包目前限时免费下载。',
     kicker: '服务',
     h1: '定制 LUT 与商业调色',
-    lede: '如果你需要的不只是免费的 64 款 look，而是贴合某个项目、品牌或参考图的专属色彩方案，可以在这里提交需求。本站负责梳理需求与项目对接，具体制作由合作的摄影师和调色师完成。',
-    body: `<p>免费下载的 64 款 LUT 会继续免费，这里的服务是可选项，用来覆盖需要定制或商业交付的场景。我们不会声称能“精确复制某款胶片官方效果”，也不提供厂商 LUT 数据；交付的是为标准 <code>.cube</code> 流程写的原始调色配方和可复现的文件。</p>
+    lede: '如果你需要的不只是现成的 64 款 look，而是贴合某个项目、品牌或参考图的专属色彩方案，可以在这里提交需求。本站负责梳理需求与项目对接，具体制作由合作的摄影师和调色师完成。',
+    body: `<p>完整的 64 款 LUT 包目前是限时免费下载，这里的定制服务是另一个可选项，用来覆盖需要定制或商业交付的场景。我们不会声称能“精确复制某款胶片官方效果”，也不提供厂商 LUT 数据；交付的是为标准 <code>.cube</code> 流程写的原始调色配方和可复现的文件。</p>
 
 <h2 id="what">可以做什么</h2>
 <ul>
@@ -97,13 +97,13 @@ export default {
   <p class="hint">提交即表示你同意按<a href="/privacy">隐私政策</a>保存你填写的联系方式与需求说明。</p>
 </form>
 
-<p>相关：<a href="/download">免费 64 款 LUT 下载</a> · <a href="/looks">look 目录</a> · <a href="/guides/install-lut">LUT 安装指南</a> · <a href="/faq">常见问题</a></p>`,
+<p>相关：<a href="/download">64 款 LUT 完整包</a> · <a href="/looks">look 目录</a> · <a href="/guides/install-lut">LUT 安装指南</a> · <a href="/faq">常见问题</a></p>`,
     faq: [
       ['为什么没有公开价格？', '定制 LUT 和商业调色的范围差异很大：素材量、修改次数、交付时间、授权范围都会影响成本。先提交需求，沟通清楚后再给出方案和报价。'],
       ['LUT 是你们自己做的吗？', '是。本站的 64 款内置 look 和定制 LUT 都来自自己的原始配方；定制项目由合作的调色师按需求制作，不包含厂商发布的 LUT 数据。'],
       ['可以精确复制某款胶片或相机吗？', '不能承诺精确复制。我们做的是针对你的参考图和用途写一套可复现的色彩映射；胶片扫描和厂商内部管线无法被一个 3D LUT 完整还原。'],
       ['照片或原片会被上传吗？', '这个页面只收集文字需求和联系方式，不上传照片。确认合作后，素材通过你们约定的渠道交换；详见隐私政策。'],
-      ['免费下载会受影响吗？', '不会。64 款 LUT 的免费下载保持原样，不需要先咨询或付费。'],
+      ['定制服务和 LUT 完整包是什么关系？', '两者独立：完整 64 款 LUT 包目前限时免费下载；定制 LUT 与商业调色按项目另行沟通方案和报价。'],
     ],
   },
   en: {
@@ -111,8 +111,8 @@ export default {
     description: 'Custom LUT work and commercial colour grading: send a brief, agree on scope and a quote, and a partner photographer or colourist delivers the work.',
     kicker: 'SERVICES',
     h1: 'Custom LUTs and commercial colour grading',
-    lede: 'If the free 64 looks are not enough and you need a colour response tailored to a project, brand or reference image, send a brief here. This site handles scoping and coordination; the work itself is done by partner photographers and colourists.',
-    body: `<p>The free 64 LUTs stay free. The services here are optional and cover custom or commercial delivery. We do not claim to reproduce an official film or camera pipeline exactly, and we do not provide vendor LUT data: what you get is an original grading recipe written for the standard <code>.cube</code> workflow and reproducible files.</p>
+    lede: 'If the standard 64 looks are not enough and you need a colour response tailored to a project, brand or reference image, send a brief here. This site handles scoping and coordination; the work itself is done by partner photographers and colourists.',
+    body: `<p>The complete 64-look pack is free for a limited time; the services here are a separate option for custom or commercial delivery. We do not claim to reproduce an official film or camera pipeline exactly, and we do not provide vendor LUT data: what you get is an original grading recipe written for the standard <code>.cube</code> workflow and reproducible files.</p>
 
 <h2 id="what">What we can do</h2>
 <ul>
@@ -183,7 +183,7 @@ export default {
   <p class="hint">By submitting you agree that your contact details and brief are stored under the <a href="/en/privacy">privacy policy</a>.</p>
 </form>
 
-<p>Related: <a href="/en/download">free 64-LUT download</a> · <a href="/en/looks">look catalogue</a> · <a href="/en/guides/install-lut">LUT install guide</a> · <a href="/en/faq">FAQ</a></p>`,
+<p>Related: <a href="/en/download">complete 64-look pack</a> · <a href="/en/looks">look catalogue</a> · <a href="/en/guides/install-lut">LUT install guide</a> · <a href="/en/faq">FAQ</a></p>`,
     faq: [
       ['Why is there no public price?', 'Custom LUTs and commercial grading vary widely: volume, revisions, deadline and licensing all affect the cost. Send a brief first and we will agree on scope and a quote.'],
       ['Are the LUTs made by you?', 'Yes. The 64 built-in looks and custom LUTs come from original recipes; custom projects are produced by partner colourists and never include vendor-published LUT data.'],

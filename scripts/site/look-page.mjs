@@ -125,9 +125,9 @@ function downloadBox(lang, look) {
   const zh = lang === 'zh';
   return `<div class="dl-box">
   <div class="dl-box-copy">
-    <span class="dl-box-kicker">${zh ? '单支下载' : 'SINGLE LOOK'}</span>
+    <span class="dl-box-kicker">${zh ? '限时免费' : 'LIMITED-TIME FREE'}</span>
     <b>${look.id}.cube</b>
-    <span class="dl-box-meta">${zh ? '标准 33³ · 约 0.8 MB · MIT 许可' : 'Standard 33³ · about 0.8 MB · MIT'}<span class="dl-count" data-look-count="${look.id}" hidden></span></span>
+    <span class="dl-box-meta">${zh ? '标准 33³ · 约 0.8 MB · 限时免费下载' : 'Standard 33³ · about 0.8 MB · free for a limited time'}<span class="dl-count" data-look-count="${look.id}" hidden></span></span>
   </div>
   <div class="dl-box-actions">
     <a class="btn" href="/download/cubes/${look.id}.cube" download data-track="look_download" data-track-meta="${look.id}">${zh ? '下载 .cube' : 'Download .cube'}</a>
@@ -140,7 +140,7 @@ function downloadBox(lang, look) {
 function bodyZh(look, copy) {
   const goodFor = (copy.goodFor || []).map((item) => `<li>${item}</li>`).join('');
   const limits = copy.measured
-    ? `<p>这一支是<b>实测</b>出来的：用真实的 ${esc(look.en)} 相机 JPEG 与同机位 RAW 导出做参考对，按像素拟合出 33³ LUT（参考来源与误差见 <a href="https://github.com/shisongsong/lut-studio/blob/main/luts-measured/README.md"><code>luts-measured/README.md</code></a>）。它仍然<b>不是</b>厂商发布的 LUT 文件，也不含厂商数据；参考照片本身没有随仓库分发。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>`
+    ? `<p>这一支是<b>实测</b>出来的：用真实的 ${esc(look.en)} 相机 JPEG 与同机位 RAW 导出做参考对，按像素拟合出 33³ LUT。它仍然<b>不是</b>厂商发布的 LUT 文件，也不含厂商数据；参考照片本身没有随仓库分发。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>`
     : `<p>这是为本站写的原创配方，风格上参考 <b>${esc(look.name)}</b> 的外观，<b>不是</b>胶片扫描数据，也不是厂商发布的 LUT。每张照片单独处理，没有批量。强度从 100% 开始判断，想更淡就往下调；<a href="/guides/merge-lut">两支也能合并成一支新的 .cube</a>。</p>`;
   return `${figure('zh', 'before.jpg', '示例照片的原始显影：没有套 LUT 的中性渲染', '原片：没有套 LUT 的中性显影（同一张示例照片）。')}
 ${figure('zh', `${look.id}.jpg`, `${look.name} 套用在示例照片上的效果`, `${look.name}：强度 100% 时的显影结果。`)}
@@ -155,7 +155,7 @@ ${downloadBox('zh', look)}
 <p><a class="btn" href="/?look=${look.id}">${BTN.zh}</a></p>
 <ol>
 <li>上面的按钮会打开编辑器、直接套上这一支（照片在本机处理，不会上传）。</li>
-<li>想要文件：用上面的下载框下载单独的 <code>${look.id}.cube</code>（标准 33³、约 0.8 MB），或者一次拿全部 64 款。</li>
+<li>想要文件：用上面的下载框下载单独的 <code>${look.id}.cube</code>（标准 33³、约 0.8 MB，限时免费），或者一次拿全部 64 款。</li>
 <li>放进别的软件：<a href="/guides/install-lut">各软件的确切路径与步骤</a>——Resolve 在 Project Settings → Color Management → Lookup Tables；Premiere 在 Lumetri → Creative → Look；Photoshop 用「颜色查找」调整图层；Lightroom Classic 需要在 Camera Raw 里把 LUT 包成配置文件。</li>
 </ol>
 <h2 id="limits">边界</h2>
@@ -167,7 +167,7 @@ ${siblingsHtml('zh', look.id)}`;
 function bodyEn(look, copy) {
   const goodFor = (copy.goodFor || []).map((item) => `<li>${item}</li>`).join('');
   const limits = copy.measured
-    ? `<p>This one is <b>measured</b>: real ${esc(look.en)} camera JPEGs were compared with untouched RAW exports of the same shots (same framing), and the 33³ LUT was fitted to those pixels — sources and error numbers are in <a href="https://github.com/shisongsong/lut-studio/blob/main/luts-measured/README.md"><code>luts-measured/README.md</code></a>. It is still <b>not</b> a vendor-published LUT and contains no vendor data; the reference photographs themselves are not redistributed. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>`
+    ? `<p>This one is <b>measured</b>: real ${esc(look.en)} camera JPEGs were compared with untouched RAW exports of the same shots (same framing), and the 33³ LUT was fitted to those pixels. It is still <b>not</b> a vendor-published LUT and contains no vendor data; the reference photographs themselves are not redistributed. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>`
     : `<p>An original recipe written for this site. It is inspired by the look of <b>${esc(look.en)}</b>; it is <b>not</b> film-scan data and <b>not</b> a vendor-published LUT. One photo at a time, no batch. Judge it at 100 % strength and lower it to taste; <a href="/en/guides/merge-lut">two looks can also be merged into a new .cube</a>.</p>`;
   return `${figure('en', 'before.jpg', 'The sample photo, developed neutrally with no LUT applied', 'Before: the same sample photo developed neutrally, no LUT.')}
 ${figure('en', `${look.id}.jpg`, `${look.en} applied to the sample photo`, `${look.en} at 100 % strength.`)}
@@ -182,7 +182,7 @@ ${downloadBox('en', look)}
 <p><a class="btn" href="/?look=${look.id}">${BTN.en}</a></p>
 <ol>
 <li>The button opens the editor with this look already applied (the photo is processed on your device, never uploaded).</li>
-<li>Want the file: use the download box above for this single <code>${look.id}.cube</code> (standard 33³, about 0.8 MB), or take all 64 as one pack.</li>
+<li>Want the file: use the download box above for this single <code>${look.id}.cube</code> (standard 33³, about 0.8 MB, free for a limited time), or take all 64 as one pack.</li>
 <li>Elsewhere: <a href="/en/guides/install-lut">the exact path and steps for each app</a> — Resolve → Project Settings → Color Management → Lookup Tables; Premiere → Lumetri → Creative → Look; Photoshop → Color Lookup adjustment layer; Lightroom Classic needs the LUT packaged as a Camera Raw profile.</li>
 </ol>
 <h2 id="limits">The limits</h2>
@@ -205,12 +205,12 @@ export function lookPage(id, copy) {
   const name = (lang) => (lang === 'zh' ? look.name : look.en);
   const kicker = (lang) => (lang === 'zh' ? `${look.catLabel} · LOOK` : `${catEn.toUpperCase()} · LOOK`);
   const title = (lang) =>
-    copy[lang].title || (lang === 'zh' ? `${look.name} LUT：免费下载与在线预览` : `${look.en} LUT: free .cube and preview`);
+    copy[lang].title || (lang === 'zh' ? `${look.name} LUT：限时免费下载` : `${look.en} LUT: free download (limited time)`);
   const description = (lang) =>
     copy[lang].description ||
     (lang === 'zh'
-      ? `按${look.name}风格自制的原创 33³ LUT：可直接套在 RAW 或 JPEG 上预览，也能下载 .cube 给 Resolve 与 PS 用。`
-      : `An original 33³ LUT inspired by ${look.en}: preview it on your own RAW or JPEG in the browser, then download the .cube for Resolve or Photoshop.`);
+      ? `原创 33³ LUT，参考${look.name}风格：可在线预览，限时免费下载 .cube 给 Resolve、PS 用。`
+      : `An original 33³ LUT inspired by ${look.en}: preview it on RAW or JPEG in the browser; download the .cube free for a limited time.`);
   const image = `/photos/looks/${id}.jpg`;
   // New batches get their own date; older pages keep the date they were written
   // so the sitemap lastmod and the Article JSON-LD stay honest.
@@ -240,8 +240,8 @@ export function lookPage(id, copy) {
       title: title('zh'),
       description: description('zh'),
       kicker: kicker('zh'),
-      h1: `${look.name}：在浏览器里预览，下载 .cube`,
-      lede: `${look.tag}。这一页给出它在同一张示例照片上的实际效果、适合的拍摄题材，以及和相邻两款的差别；可以直接在编辑器里套用，也可以下载这一支 .cube。`,
+      h1: `${look.name}：在浏览器里预览，限时免费下载 .cube`,
+      lede: `${look.tag}。这一页给出它在同一张示例照片上的实际效果、适合的拍摄题材，以及和相邻两款的差别；可以直接在编辑器里套用，也可以限时免费下载这一支 .cube。`,
       body: bodyZh(look, copy.zh),
       faq: copy.zh.faq || [
         ['这是柯达/富士/厂商的官方数据吗？', '不是。这是为本站写的原创配方，风格上参考该型号的外观；不含胶片扫描数据，也不含厂商 LUT 数据。'],
@@ -252,8 +252,8 @@ export function lookPage(id, copy) {
       title: title('en'),
       description: description('en'),
       kicker: kicker('en'),
-      h1: `${look.en}: preview it in the browser, download the .cube`,
-      lede: `${look.tag}. This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor or download this single .cube.`,
+      h1: `${look.en}: preview in the browser, download the .cube for free (limited time)`,
+      lede: `${look.tag}. This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor or download this single .cube (free for a limited time).`,
       body: bodyEn(look, copy.en),
       faq: copy.en.faq || [
         ['Is this official Kodak/Fujifilm/vendor data?', 'No. It is an original recipe written for this site, inspired by that model’s look; it contains no film-scan and no vendor-published LUT data.'],

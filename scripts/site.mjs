@@ -293,7 +293,7 @@ function footerHtml(lang) {
     .map(([href, label]) => `<a href="${href}">${label}</a>`)
     .join('');
   return `<footer class="site"><div class="bar">
-  <span>© ${new Date().getFullYear()} ${SITE.name} · MIT</span>
+  <span>© ${new Date().getFullYear()} ${SITE.name}</span>
   <div class="links">${links}<button type="button" class="linkbtn" data-support-open>${lang === 'zh' ? '支持作者' : 'Support'}</button><a href="${SITE.repo}" rel="noopener">GitHub</a></div>
 </div></footer>`;
 }
@@ -428,8 +428,8 @@ function supportDialogHtml(lang) {
     .join('');
   const note = channels.length
     ? lang === 'zh'
-      ? '64 个 LUT 继续免费，不需要付费也能下载。支持全凭自愿，不影响任何功能。'
-      : 'The 64 LUTs stay free and need no payment. Supporting is optional and changes nothing about access.'
+      ? '完整 64 款 .cube 包目前限时免费下载。支持作者完全自愿，不影响任何功能。'
+      : 'The complete 64-look .cube pack is free for a limited time. Supporting is optional and changes nothing about access.'
     : lang === 'zh'
       ? '在线收款渠道正在开通中。想先支持的话，可以到 GitHub 关注项目，或了解定制 LUT / 商业调色服务。'
       : 'Online payment channels are being set up. For now you can follow the project on GitHub or look at custom LUT / grading services.';

@@ -16,7 +16,7 @@
 - The decoded frame is 16-bit with four stops of scene headroom kept above sensor white, re-encoded as scene-linear half floats for the GPU. Tone mapping is darktable's sigmoid (jandren PR #12642) with per-channel hue handling, checked by an isolated darktable 5.6.2 CLI render of a synthetic 128×512 linear EV ramp; the observed maximum linear-light error is 0.0014772 (test limit 0.0016).
 - RAW opens with a camera look by default: the app reads the camera JPEG embedded in the file, matches its luminance percentiles against the neutral render, and applies one monotone display curve, so the default view is close to the camera/phone-gallery rendition. A toggle in the Develop header returns to the neutral scene-referred development.
 - On linear RAW, Highlights and Shadows take their visible response from a blurred luminance guide, with a worker-side fast Local Laplacian remap of a downscaled scene-EV map added as a weighted (45 %) local refinement before sigmoid. The LLF term alone under-shifts small bright regions, so it is a refinement rather than the whole response. The slider mapping is an engineering design, not an Adobe/Lightroom parameter claim.
-- 64 LUT looks ship in a single delta-coded 33×33×33 pack (1.34 MB gzipped, decoded lazily per look). The same looks are exported as standard .cube files in the repository.
+- 64 LUT looks ship in a single delta-coded 33×33×33 pack (1.34 MB gzipped, decoded lazily per look). The complete 64-look standard .cube pack is free for a limited time.
 - Two looks can be stacked with independent strength, then baked into a single 33³ LUT and downloaded as .cube.
 - Any .cube can be imported: 3D LUTs (LUT_3D_SIZE 2–128) and 1D LUTs. Files are parsed locally and kept in IndexedDB under "My LUTs".
 - Input profiles sRGB / F-Log / F-Log2 / V-Log re-encode the image before a log LUT runs, so vendor LUTs land close to what they were built for.
@@ -125,17 +125,11 @@
 
 ## Services
 
-- [Custom LUT and commercial colour grading](https://lut.openanthropic.com/en/services): send a brief for a bespoke LUT or commercial grading; the free 64-LUT download stays free.
-- [定制 LUT 与商业调色](https://lut.openanthropic.com/services): 提交定制 LUT 或商业调色需求，免费 64 款 LUT 下载保持免费。
-
-## Lightroom package
-
-- [Lightroom .xmp pack waitlist](https://lut.openanthropic.com/en/lightroom): Lightroom Classic and mobile cannot import .cube; join the waitlist for a packaged .xmp profile set for the 64 looks.
-- [Lightroom 专用 .xmp 安装包预约](https://lut.openanthropic.com/lightroom): Lightroom 不能直接导入 .cube；留下邮箱或微信，安装包做好后通知。
+- [Custom LUT and commercial colour grading](https://lut.openanthropic.com/en/services): send a brief for a bespoke LUT or commercial grading; the complete 64-look LUT pack is free for a limited time.
+- [定制 LUT 与商业调色](https://lut.openanthropic.com/services): 提交定制 LUT 或商业调色需求；完整 64 款 LUT 包目前限时免费下载。
 
 ## About
 
 - [About and privacy](https://lut.openanthropic.com/en/about): architecture, supported formats, what is stored, and the limits.
 - [FAQ](https://lut.openanthropic.com/en/faq): formats, LUT sizes, log input, export, privacy.
-- Source (MIT): https://github.com/shisongsong/lut-studio
 - Full text: https://lut.openanthropic.com/llms-full.txt

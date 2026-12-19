@@ -74,7 +74,7 @@ export default {
 
 <h2 id="lightroom">Lightroom 移动端：不能直接导入 .cube</h2>
 <p>Lightroom 的手机版和桌面云端版都<strong>不读 <code>.cube</code></strong>。它读的是配置文件（<code>.dcp</code> / <code>.xmp</code>）和预设（<code>.xmp</code> / <code>.dng</code> / <code>.lrtemplate</code>）。要把 LUT 放进 Lightroom，得先在桌面用 Photoshop 的 Camera Raw 把它包成一个配置文件，再把那个配置文件导入 Lightroom（桌面版导入后会自动同步到手机）。这条路要一台装了 Photoshop 的电脑，手机上单独完不成。</p>
-<p>如果你只有手机，那就别绕这条路——直接用 Snapseed，或者用本站的浏览器编辑器。我们正在准备 <a href="/lightroom">Lightroom 专用 .xmp 安装包预约</a>，想省掉桌面步骤可以先留下联系方式。</p>
+<p>如果你只有手机，那就别绕这条路——直接用 Snapseed，或者用本站的浏览器编辑器。我们实测过把 LUT 包成 Lightroom 配置文件 / 预设 / DNG 样本，安卓手机版 Lightroom 都无法稳定渲染自定义 LUT，所以目前不提供 Lightroom 安装包。</p>
 
 <h2 id="video">视频类 App：反而都支持 .cube</h2>
 <p>有意思的是，手机端的<strong>视频</strong>编辑器普遍支持自定义 LUT，比照片 App 更开放：</p>
@@ -138,7 +138,7 @@ export default {
 
 <h2 id="lightroom">Lightroom mobile: no direct .cube import</h2>
 <p>Neither Lightroom mobile nor cloud Lightroom reads <code>.cube</code>. They read profiles (<code>.dcp</code> / <code>.xmp</code>) and presets (<code>.xmp</code> / <code>.dng</code> / <code>.lrtemplate</code>). To get a LUT into Lightroom you must wrap it as a Camera Raw profile on a desktop with Photoshop, then import that profile — Lightroom desktop syncs it to the phone. That route needs a computer; it cannot be finished on a phone alone.</p>
-<p>If all you have is a phone, skip it: use Snapseed or this site’s browser editor.</p>
+<p>If all you have is a phone, skip it: use Snapseed or this site’s browser editor. We tested packaging LUTs as Lightroom profiles, presets and DNG carriers, and Lightroom on Android did not reliably render the custom LUT, so no Lightroom pack is offered for now.</p>
 
 <h2 id="video">Video apps are the permissive ones</h2>
 <p>Interestingly, phone <em>video</em> editors accept custom LUTs more readily than photo apps:</p>

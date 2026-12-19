@@ -216,19 +216,13 @@ function llmsTxt(pages) {
   lines.push('');
   lines.push('## Services');
   lines.push('');
-  lines.push(`- [Custom LUT and commercial colour grading](${SITE.origin}/en/services): send a brief for a bespoke LUT or commercial grading; the free 64-LUT download stays free.`);
-  lines.push(`- [定制 LUT 与商业调色](${SITE.origin}/services): 提交定制 LUT 或商业调色需求，免费 64 款 LUT 下载保持免费。`);
-  lines.push('');
-  lines.push('## Lightroom package');
-  lines.push('');
-  lines.push(`- [Lightroom .xmp pack waitlist](${SITE.origin}/en/lightroom): Lightroom Classic and mobile cannot import .cube; join the waitlist for a packaged .xmp profile set for the 64 looks.`);
-  lines.push(`- [Lightroom 专用 .xmp 安装包预约](${SITE.origin}/lightroom): Lightroom 不能直接导入 .cube；留下邮箱或微信，安装包做好后通知。`);
+  lines.push(`- [Custom LUT and commercial colour grading](${SITE.origin}/en/services): send a brief for a bespoke LUT or commercial grading; the complete 64-look LUT pack is free for a limited time.`);
+  lines.push(`- [定制 LUT 与商业调色](${SITE.origin}/services): 提交定制 LUT 或商业调色需求；完整 64 款 LUT 包目前限时免费下载。`);
   lines.push('');
   lines.push('## About');
   lines.push('');
   lines.push(`- [About and privacy](${SITE.origin}/en/about): architecture, supported formats, what is stored, and the limits.`);
   lines.push(`- [FAQ](${SITE.origin}/en/faq): formats, LUT sizes, log input, export, privacy.`);
-  lines.push(`- Source (MIT): ${SITE.repo}`);
   lines.push(`- Full text: ${SITE.origin}/llms-full.txt`);
   lines.push('');
   return lines.join('\n');
@@ -239,7 +233,7 @@ const FACTS = [
   'The decoded frame is 16-bit with four stops of scene headroom kept above sensor white, re-encoded as scene-linear half floats for the GPU. Tone mapping is darktable\'s sigmoid (jandren PR #12642) with per-channel hue handling, checked by an isolated darktable 5.6.2 CLI render of a synthetic 128×512 linear EV ramp; the observed maximum linear-light error is 0.0014772 (test limit 0.0016).',
   'RAW opens with a camera look by default: the app reads the camera JPEG embedded in the file, matches its luminance percentiles against the neutral render, and applies one monotone display curve, so the default view is close to the camera/phone-gallery rendition. A toggle in the Develop header returns to the neutral scene-referred development.',
   'On linear RAW, Highlights and Shadows take their visible response from a blurred luminance guide, with a worker-side fast Local Laplacian remap of a downscaled scene-EV map added as a weighted (45 %) local refinement before sigmoid. The LLF term alone under-shifts small bright regions, so it is a refinement rather than the whole response. The slider mapping is an engineering design, not an Adobe/Lightroom parameter claim.',
-  '64 LUT looks ship in a single delta-coded 33×33×33 pack (1.34 MB gzipped, decoded lazily per look). The same looks are exported as standard .cube files in the repository.',
+  '64 LUT looks ship in a single delta-coded 33×33×33 pack (1.34 MB gzipped, decoded lazily per look). The complete 64-look standard .cube pack is free for a limited time.',
   'Two looks can be stacked with independent strength, then baked into a single 33³ LUT and downloaded as .cube.',
   'Any .cube can be imported: 3D LUTs (LUT_3D_SIZE 2–128) and 1D LUTs. Files are parsed locally and kept in IndexedDB under "My LUTs".',
   'Input profiles sRGB / F-Log / F-Log2 / V-Log re-encode the image before a log LUT runs, so vendor LUTs land close to what they were built for.',
@@ -256,7 +250,7 @@ function llmsFull(pages) {
   const parts = [];
   parts.push(`# ${SITE.name} — full text`);
   parts.push(
-    `${SITE.name} (${SITE.origin}) is a photo editor that runs entirely in the browser. It reads RAW files and JPEG/PNG/WebP/TIFF on the user's device, develops them with a Lightroom-style panel, applies generated LUT looks, and exports full-resolution JPEGs. There is no account system, no upload step and no server-side rendering. It is MIT-licensed and the source is at ${SITE.repo}.`
+    `${SITE.name} (${SITE.origin}) is a photo editor that runs entirely in the browser. It reads RAW files and JPEG/PNG/WebP/TIFF on the user's device, develops them with a Lightroom-style panel, applies generated LUT looks, and exports full-resolution JPEGs. There is no account system, no upload step and no server-side rendering. Browser previewing is available without an account; the complete 64-look .cube pack is free for a limited time.`
   );
   parts.push(section('What it does', FACTS.map((f) => `- ${f}`).join('\n')));
   parts.push(
@@ -268,7 +262,7 @@ function llmsFull(pages) {
   parts.push(
     section(
       'LUTs and looks',
-      `64 looks are generated from original recipes in scripts/looks.mjs (cinema, film, black and white, warm/cool, vintage, airy, plus Leica, Hasselblad, Kodak, Fujifilm, Ricoh and Panasonic-inspired grades). They ship as one delta-coded 33³ binary and as standard .cube files. Two looks can be stacked and merged into one 33³ LUT, exported as .cube. Imported .cube files (1D or 3D, size 2–128) are parsed locally and stored in IndexedDB. The look catalogue with names and categories is listed at ${SITE.origin}/looks and as JSON at ${SITE.origin}/looks.json.`
+      `64 looks are generated from original recipes (cinema, film, black and white, warm/cool, vintage, airy, plus Leica, Hasselblad, Kodak, Fujifilm, Ricoh and Panasonic-inspired grades). They ship as one delta-coded 33³ binary for browser preview; the complete 64-look .cube pack is free for a limited time. Two looks can be stacked and merged into one 33³ LUT, exported as .cube. Imported .cube files (1D or 3D, size 2–128) are parsed locally and stored in IndexedDB. The look catalogue with names and categories is listed at ${SITE.origin}/looks and as JSON at ${SITE.origin}/looks.json.`
     )
   );
   parts.push(section('Limits', `- Preview is capped at 4096 px on the long edge; export uses the full-resolution frame in tiles.
@@ -278,7 +272,7 @@ function llmsFull(pages) {
   parts.push(section('Guides', guides.map((g) => `- ${g.en.h1 || g.en.title}: ${SITE.origin}${pagePath('en', g.slug)}`).join('\n')));
   parts.push(section('RAW formats', formats.map((f) => `- ${f.en.h1 || f.en.title}: ${SITE.origin}${pagePath('en', f.slug)}`).join('\n')));
   parts.push(section('Comparisons', alternatives.map((g) => `- ${g.en.h1 || g.en.title}: ${SITE.origin}${pagePath('en', g.slug)}`).join('\n')));
-  parts.push(section('Services', `- Custom LUT and commercial colour grading: ${SITE.origin}/en/services (Chinese: ${SITE.origin}/services). The free 64-LUT pack stays free; custom work is scoped and quoted after a brief is submitted.`));
+  parts.push(section('Services', `- Custom LUT and commercial colour grading: ${SITE.origin}/en/services (Chinese: ${SITE.origin}/services). The complete 64-look LUT pack is free for a limited time; custom work is scoped and quoted after a brief is submitted.`));
   parts.push(`## Contact\n\n${SITE.repo}`);
   return parts.join('\n\n');
 }
@@ -302,7 +296,6 @@ function looksJson() {
         categoryZh: look.catLabel,
         tag: look.tag,
         featured: !!look.featured,
-        cube: `${SITE.repo}/blob/main/luts-src/${look.file}`,
       })),
     },
     null,

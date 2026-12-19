@@ -2,10 +2,9 @@
 /**
  * Build the web LUT bundle.
  *
- * Source of truth: ./luts-src — one 33³ .cube per look, generated from the
- * recipes in scripts/looks.mjs by `npm run export:cubes`. Those same .cube files
- * are committed to the repo so people can download them for Resolve, Premiere,
- * Photoshop, etc.
+ * Source: ./luts-src — one 33³ .cube per look, generated at build time from the
+ * recipes in scripts/looks.mjs by `npm run export:cubes` into a git-ignored
+ * working directory. No ready-made cube files are kept in the repository.
  *
  * Vendor LUTs (Panasonic/FUJIFILM/Canon/Nikon/Sony) are intentionally NOT
  * included: their terms only allow local personal use, not public

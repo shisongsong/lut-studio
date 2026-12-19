@@ -15,8 +15,8 @@ export default {
       title: lang === 'zh' ? '关于 LUT ARCHIVE' : 'About LUT ARCHIVE',
       description:
         lang === 'zh'
-          ? '一个在浏览器里跑完整 RAW 管线的开放源代码照片编辑器。'
-          : 'An open-source photo editor that runs a complete RAW pipeline in the browser.',
+          ? '一个在浏览器里跑完整 RAW 管线、本地处理照片的照片编辑器。'
+          : 'A browser photo editor that runs a complete RAW pipeline locally.',
       path: lang === 'zh' ? '/about' : '/en/about',
       image: '/photos/home-desktop.jpg',
       updated: '2026-11-20',
@@ -25,7 +25,7 @@ export default {
   ],
   zh: {
     title: '关于 LUT ARCHIVE：浏览器里的 RAW 暗房',
-    description: 'LUT ARCHIVE 是一个 MIT 开源、在本机处理照片的浏览器暗房：16 位 RAW 管线、64 款 LUT、无账号无上传。',
+    description: 'LUT ARCHIVE 是在本机处理照片的浏览器暗房：16 位 RAW 管线、64 款原创 LUT、无账号无上传；完整 .cube 包限时免费下载。',
     kicker: '关于',
     h1: '一个跑在浏览器里的暗房',
     lede: 'LUT ARCHIVE 把 RAW 解码、显影和 LUT 调色全部放在浏览器里完成。没有后端渲染，没有账号，照片不离开你的设备。',
@@ -37,7 +37,7 @@ export default {
 <p>自动色调用同一套实测锚点：相机风格开启时保留相机曝光，用百分位启发式给出目标位置，再按实际渲染直方图求解阴影/高光/白色/黑色滑块（不宣称复刻 Lightroom Auto）。曝光滑块是相对“打开时自动曝光”的偏移，0 表示保持打开时的亮度。预览和导出共用同一条管线，100% 导出以分块方式读取内存里的全分辨率帧。</p>
 
 <h2 id="looks">LUT</h2>
-<p>内置的 64 款 look 来自 <code>scripts/looks.mjs</code> 里的原始配方，生成 33³ 的立方体，打包时按行存差值再 gzip，整个包 1.34 MB，用到哪支解哪支。同一批 look 也以标准 <code>.cube</code> 文件形式放在仓库里，可以直接拿到 Resolve、Premiere、Photoshop 里用。它们是对相应胶片或相机风格的近似，不是厂商发布的 LUT 数据；其中徕卡经典与徕卡现代是按真实徕卡参考照片实测拟合的。</p>
+<p>内置的 64 款 look 由本站原创配方生成 33³ 的立方体，打包时按行存差值再 gzip，整个包 1.34 MB，用到哪支解哪支。完整 64 款标准 <code>.cube</code> 包目前<a href="/download">限时免费下载</a>；它们是对相应胶片或相机风格的近似，不是厂商发布的 LUT 数据，其中徕卡经典与徕卡现代是按真实徕卡参考照片实测拟合的。</p>
 
 <h2 id="limits">边界</h2>
 <ul>
@@ -48,16 +48,16 @@ export default {
   <li>第一次打开 RAW 需要下载约 3.4 MB 的解码器，之后由浏览器缓存。</li>
 </ul>
 
-<h2 id="open">开源</h2>
-<p>项目以 MIT 协议开源，源码在 <a href="https://github.com/shisongsong/lut-studio" rel="noopener">github.com/shisongsong/lut-studio</a>。觉得哪里不对可以直接改，或者提 issue。隐私处理的细节写在 <a href="/privacy">隐私政策</a> 里，处理流程写在 <a href="/guides/raw-in-browser">RAW 指南</a> 里。</p>`,
+<h2 id="site">说明</h2>
+<p>浏览器预览与编辑器不需要账号，照片只在本机处理；完整 64 款 <code>.cube</code> 包目前限时免费下载。隐私处理的细节写在 <a href="/privacy">隐私政策</a> 里，处理流程写在 <a href="/guides/raw-in-browser">RAW 指南</a> 里。</p>`,
     faq: [
-      ['LUT ARCHIVE 收费吗？', '不收费，也没有付费墙和账号。项目是 MIT 开源的，全部功能在浏览器本地运行。'],
+      ['LUT ARCHIVE 收费吗？', '目前浏览器预览、编辑器和完整 64 款 .cube 包都是限时免费的；之后如改为付费会在页面说明。'],
       ['照片会被保存吗？', '不会。应用没有上传接口，照片只在本机内存、GPU 和浏览器的本地存储（你导入的 LUT）里存在。'],
     ],
   },
   en: {
     title: 'About LUT ARCHIVE: a RAW darkroom in the browser',
-    description: 'LUT ARCHIVE is a MIT-licensed browser darkroom that develops photos locally: a 16-bit RAW pipeline, 64 LUT looks, no account and no upload.',
+    description: 'A browser darkroom that develops photos locally: 16-bit RAW pipeline, 64 original LUT looks, no account or upload. The .cube pack is limited-time free.',
     kicker: 'ABOUT',
     h1: 'A darkroom that runs in the browser',
     lede: 'LUT ARCHIVE does RAW decoding, development and LUT grading entirely in the browser. There is no server-side rendering, no account, and the photo never leaves your device.',
@@ -69,7 +69,7 @@ export default {
 <p>Auto Tone uses the same measured anchors: it takes a target placement from a percentile heuristic, then solves shadows/highlights/whites/blacks against the actual rendered histogram and never darkens or further clips the frame. The exposure slider is an offset from the as-opened auto exposure (0 keeps the baseline). At 100 % the export renders the in-memory full-resolution frame in tiles, so the JPEG matches the displayed pipeline.</p>
 
 <h2 id="looks">LUTs</h2>
-<p>The 64 built-in looks come from the original recipes in <code>scripts/looks.mjs</code>, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The same looks ship as standard <code>.cube</code> files in the repository, ready for Resolve, Premiere or Photoshop. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
+<p>The 64 built-in looks are generated from original recipes, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
 
 <h2 id="limits">Limits</h2>
 <ul>
@@ -80,10 +80,10 @@ export default {
   <li>The first RAW open downloads about 3.4 MB of decoder, cached by the browser afterwards.</li>
 </ul>
 
-<h2 id="open">Open source</h2>
-<p>The project is MIT-licensed and the source lives at <a href="https://github.com/shisongsong/lut-studio" rel="noopener">github.com/shisongsong/lut-studio</a>. Change whatever is wrong, or open an issue. The privacy details are in the <a href="/en/privacy">privacy policy</a>, and the processing steps are in the <a href="/en/guides/raw-in-browser">RAW guide</a>.</p>`,
+<h2 id="site">About the service</h2>
+<p>Browser previewing and the editor need no account, and photos are processed locally; the complete 64-look <code>.cube</code> pack is free for a limited time. The privacy details are in the <a href="/en/privacy">privacy policy</a>, and the processing steps are in the <a href="/en/guides/raw-in-browser">RAW guide</a>.</p>`,
     faq: [
-      ['Is LUT ARCHIVE free?', 'Yes. There is no paywall and no account; the project is MIT-licensed and everything runs locally in the browser.'],
+      ['Is LUT ARCHIVE free?', 'Browser previewing, the editor and the complete 64-look .cube pack are free for a limited time; if that changes to paid later it will be stated on the page.'],
       ['Are my photos stored anywhere?', 'No. There is no upload endpoint. Photos exist only in local memory, on the GPU, and in browser-local storage for LUTs you import yourself.'],
     ],
   },

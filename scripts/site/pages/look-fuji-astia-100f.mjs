@@ -3,7 +3,6 @@ import { lookPage } from '../look-page.mjs';
 // Hand-written recipe (scripts/looks.mjs): R +0.6 %, a 0.12–0.13 S-curve,
 // +0.010 lift, a faint warm-magenta split-tone and saturation 0.96. The copy
 // below describes what the shipped cube actually does — profiled with
-// `node scripts/profile-cube.mjs luts-src/fuji-astia-100f.cube`.
 export default lookPage('fuji-astia-100f', {
   updated: '2026-12-17',
   zh: {

@@ -102,7 +102,7 @@ export default {
     h1: '厂商 LUT 去哪里下载，怎么用',
     lede:
       '松下、富士、佳能、尼康、索尼都免费发布自己的 .cube LUT，但条款只允许你在自己的机器上使用，不能再分发——所以它们不在这个站的仓库里。这里给出官方入口、每支 LUT 期望的 LOG 输入，以及在本机导入使用的完整步骤。',
-    body: `<p>本站自带的 64 款 look 是自研配方，MIT 授权，可以<a href="/download">直接打包下载</a>。厂商 LUT 是另一回事：它们是按各自相机的 LOG 曲线做的转换表，用对了会让画面非常接近厂商标配，用错了（直接套在 sRGB 照片上）就会过曝、偏色——这不是 LUT 坏了，是输入前提没满足。</p>
+    body: `<p>本站自带的 64 款 look 是自研配方，完整包目前<a href="/download">限时免费下载</a>。厂商 LUT 是另一回事：它们是按各自相机的 LOG 曲线做的转换表，用对了会让画面非常接近厂商标配，用错了（直接套在 sRGB 照片上）就会过曝、偏色——这不是 LUT 坏了，是输入前提没满足。</p>
 
 <h2 id="sources">官方下载入口</h2>
 ${vendorTable('zh')}
@@ -129,12 +129,12 @@ ${vendorTable('zh')}
 </ul>
 
 <h2 id="more">相关</h2>
-<p><a href="/guides/what-is-lut">LUT 是什么（1D vs 3D、LOG 前提）</a> · <a href="/download">下载本站 64 款原创 LUT</a> · <a href="/looks">完整 look 目录</a> · <a href="/guides/raw-in-browser">在浏览器里打开 RAW</a> · <a href="/faq">常见问题</a></p>`,
+<p><a href="/guides/what-is-lut">LUT 是什么（1D vs 3D、LOG 前提）</a> · <a href="/download">获取本站 64 款完整包</a> · <a href="/looks">完整 look 目录</a> · <a href="/guides/raw-in-browser">在浏览器里打开 RAW</a> · <a href="/faq">常见问题</a></p>`,
     faq: [
       ['厂商 LUT 能再分发吗？', '不能。松下、富士、佳能、尼康、索尼的条款只允许个人在本机使用，这也是本站不打包厂商 LUT 的原因。你自己下载、自己导入即可，文件不会上传。'],
       ['为什么套上厂商 LUT 之后画面发灰？', '多半是输入曲线没对上：LOG LUT 需要 LOG 编码的输入。名字里带 F-Log / V-Log 的文件会自动切换，其余在「输入曲线」面板里手动选。'],
       ['可以直接套在 JPEG 照片上吗？', '可以，但结果会偏离设计意图：LUT 期望的是 LOG 输入，JPEG 是 sRGB。把强度降到 30–60% 通常更自然，或者选本站为照片设计的 look。'],
-      ['站内 look 和厂商 LUT 有什么区别？', '站内 64 款是自研配方生成的 33³ LUT，为显示编码的照片设计，MIT 授权可自由使用；厂商 LUT 是按各自相机 LOG 曲线做的转换表，许可只限本机个人使用。'],
+      ['站内 look 和厂商 LUT 有什么区别？', '站内 64 款是自研配方生成的 33³ LUT，为显示编码的照片设计，完整包目前限时免费下载；厂商 LUT 是按各自相机 LOG 曲线做的转换表，许可只限本机个人使用。'],
     ],
   },
   en: {
@@ -144,7 +144,7 @@ ${vendorTable('zh')}
     h1: 'Where vendor LUTs come from, and how to use them',
     lede:
       'Panasonic, Fujifilm, Canon, Nikon and Sony all publish their own .cube LUTs for free — but their terms only allow personal local use and forbid redistribution, which is why they are not in this site’s repository. Here are the official entry points, the log input each pack expects, and how to import one locally.',
-    body: `<p>The 64 looks that ship with the editor are original recipes under the MIT licence and can be <a href="/en/download">downloaded as a pack</a>. Vendor LUTs are a different thing: they are conversion tables built for that camera’s own log curve. Applied correctly they get very close to the manufacturer’s look; applied straight to an sRGB photo they blow out and shift colour — not because the LUT is broken, but because its input precondition is not met.</p>
+    body: `<p>The 64 looks that ship with the editor are original recipes; the complete pack is <a href="/en/download">free for a limited time</a>. Vendor LUTs are a different thing: they are conversion tables built for that camera’s own log curve. Applied correctly they get very close to the manufacturer’s look; applied straight to an sRGB photo they blow out and shift colour — not because the LUT is broken, but because its input precondition is not met.</p>
 
 <h2 id="sources">Official download pages</h2>
 ${vendorTable('en')}
@@ -171,12 +171,12 @@ ${vendorTable('en')}
 </ul>
 
 <h2 id="more">Related</h2>
-<p><a href="/en/guides/what-is-lut">What a LUT is (1D vs 3D, the log precondition)</a> · <a href="/en/download">Download this site’s 64 original LUTs</a> · <a href="/en/looks">The full look catalogue</a> · <a href="/en/guides/raw-in-browser">Opening a RAW in the browser</a> · <a href="/en/faq">FAQ</a></p>`,
+<p><a href="/en/guides/what-is-lut">What a LUT is (1D vs 3D, the log precondition)</a> · <a href="/en/download">Get this site’s complete 64-look pack</a> · <a href="/en/looks">The full look catalogue</a> · <a href="/en/guides/raw-in-browser">Opening a RAW in the browser</a> · <a href="/en/faq">FAQ</a></p>`,
     faq: [
       ['Can I redistribute vendor LUTs?', 'No. Panasonic, Fujifilm, Canon, Nikon and Sony licence their LUTs for personal local use only, which is why this site does not bundle them. Download them yourself and import locally — the file never leaves your machine.'],
       ['Why does a vendor LUT look washed out?', 'Almost always the input curve: a log LUT expects log-encoded input. Names containing F-Log / V-Log switch automatically; pick the rest manually in the input-curve panel.'],
       ['Can I apply one to a JPEG?', 'Yes, but the result is off by design: the LUT expects log input while a JPEG is sRGB. Try 30–60 % strength, or use one of the site’s photo-oriented looks instead.'],
-      ['What is the difference between the built-in looks and vendor LUTs?', 'The 64 built-in looks are original 33³ recipes designed for display-encoded photos and released under the MIT licence; vendor LUTs are conversion tables for that camera’s log curve, licensed for local personal use only.'],
+      ['What is the difference between the built-in looks and vendor LUTs?', 'The 64 built-in looks are original 33³ recipes designed for display-encoded photos, free for a limited time as a complete pack; vendor LUTs are conversion tables for that camera’s log curve, licensed for local personal use only.'],
     ],
   },
 };

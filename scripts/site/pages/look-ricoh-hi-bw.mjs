@@ -3,7 +3,6 @@ import { lookPage } from '../look-page.mjs';
 // Hand-written recipe (scripts/looks.mjs): a monochrome conversion with luma
 // weights 0.28/0.60/0.12, a 0.34 S-curve, −0.018 lift and a 0.84 shoulder. The
 // copy below describes what the shipped cube actually does — profiled with
-// `node scripts/profile-cube.mjs luts-src/ricoh-hi-bw.cube`.
 export default lookPage('ricoh-hi-bw', {
   updated: '2026-12-17',
   zh: {

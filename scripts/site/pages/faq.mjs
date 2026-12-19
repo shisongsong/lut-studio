@@ -14,8 +14,8 @@ const FAQ_ZH = [
     `<p>五种常见格式各有一页：<a href="/raw/nef">NEF</a>、<a href="/raw/cr3">CR3 / CR2</a>、<a href="/raw/arw">ARW</a>、<a href="/raw/dng">DNG</a>、<a href="/raw/raf">RAF</a>。每一页讲这个容器装了什么、浏览器怎么解码、拆不开时怎么回退到内嵌 JPEG，以及导出的到底是什么；总览在<a href="/raw/">格式指南</a>。</p>`,
   ],
   [
-    '真的免费吗？用什么许可证？',
-    `<p>免费，也不需要注册。代码以 MIT 许可证开源，<a href="https://github.com/shisongsong/lut-studio" rel="noopener">源码在 GitHub 上</a>，可以自己读、自己部署。没有订阅，也没有需要付费才能解锁的功能。</p>`,
+    '现在是免费的吗？',
+    `<p>目前浏览器预览、编辑器和完整 64 款 <code>.cube</code> 包都是限时免费下载，不需要注册；之后如果改为付费会在页面提前说明。</p>`,
   ],
   [
     'LUT 是什么？内置 LUT 用多大尺寸？',
@@ -69,8 +69,8 @@ const FAQ_EN = [
     `<p>Each of the five common formats has its own page: <a href="/en/raw/nef">NEF</a>, <a href="/en/raw/cr3">CR3 / CR2</a>, <a href="/en/raw/arw">ARW</a>, <a href="/en/raw/dng">DNG</a> and <a href="/en/raw/raf">RAF</a>. Each covers what the container holds, how the browser decodes it, how a frame that cannot be unpacked falls back to the embedded JPEG, and what export produces; <a href="/en/raw/">the format guides</a> list them.</p>`,
   ],
   [
-    'Is it really free, and under what license?',
-    `<p>Yes, and there is no sign-up. The code is MIT-licensed and published <a href="https://github.com/shisongsong/lut-studio" rel="noopener">on GitHub</a>, so you can read it or deploy your own copy. There is no subscription and no paid tier.</p>`,
+    'Is it free right now?',
+    `<p>Browser previewing, the editor and the complete 64-look <code>.cube</code> pack are free for a limited time, with no signup; if that changes to paid later, the page will say so first.</p>`,
   ],
   [
     'What is a LUT, and what size are the built-in ones?',
@@ -142,7 +142,7 @@ export default {
     }),
   ],
   zh: {
-    title: '常见问题：RAW 格式、LUT、隐私、离线与开源许可',
+    title: '常见问题：RAW 格式、LUT、隐私、离线与授权',
     description: '关于这个浏览器 RAW 编辑器最常被问到的 13 个问题：照片会不会上传、能打开哪些格式、LUT 多大、能否离线、导出得到什么，以及它做不到的事。',
     kicker: '常见问题',
     h1: '使用之前，你大概会问的 13 个问题',

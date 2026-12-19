@@ -1,7 +1,7 @@
 import { articleLd } from '../../site.mjs';
 
 const ALT_FAQ_ZH = [
-  ['有免费的浏览器版 Lightroom 替代品吗？', '有，但只覆盖一半：浏览器可以免费打开单张 RAW、显影、套 LUT、导出 JPEG；图库、批量、云同步没有免费的浏览器替代品。'],
+  ['有免费的浏览器版 Lightroom 替代品吗？', '有，但只覆盖一半：浏览器可以免费打开单张 RAW、显影、套用内置 LUT 预览、导出 JPEG；图库、批量、云同步没有免费的浏览器替代品，完整 64 款 .cube 包限时免费下载。'],
   ['这个工具能替代 Lightroom 的图库和批量处理吗？', '不能。它是单张编辑器，没有目录、评分、关键字、批量队列或同步。'],
   ['能导入 Lightroom 的预设吗？', '不能导入 .xmp 预设。可以导入 .cube LUT，或者用内置 look 加显影面板重新调。'],
 ];
@@ -42,14 +42,14 @@ export default {
   ],
   zh: {
     title: '免费的浏览器 Lightroom 替代品？先看你要做哪件事',
-    description: '浏览器里能免费打开单张 RAW、显影、套 LUT、导出 JPEG，但没有图库和批量。用一张表看清五种工具各自适合谁。',
+    description: '浏览器里能预览单张 RAW、显影、套用内置 LUT 并导出 JPEG，但没有图库和批量；完整 .cube 包限时免费下载。用一张表看清五种工具各自适合谁。',
     kicker: '对比 · Lightroom',
     h1: '浏览器里有免费的 Lightroom 替代品吗？',
     lede: '一半有，一半没有。单张 RAW 的显影、调色和导出，浏览器可以免费做完；Lightroom 的另一半是目录、批量和云端图库，这部分目前没有免费的浏览器替代品，这个工具也不假装自己能做。',
     body: `<figure class="figure"><img src="/photos/home-desktop.jpg" width="1400" height="875" alt="LUT ARCHIVE 在浏览器里的编辑界面：左侧是色调面板，底部是 look 胶片条，画布上是一张正在显影的照片" loading="lazy"><figcaption>浏览器里的编辑器：显影面板、look 胶片条和画布在同一个页面里，没有安装步骤。</figcaption></figure>
 
 <h2 id="answer">有免费的浏览器版 Lightroom 吗？</h2>
-<p>有，但只覆盖一半的活。Lightroom 同时是两样东西：一台 RAW 显影器，和一套围绕目录（catalogue）与云端图库建立的工作流。浏览器能免费做前一半——打开单张 RAW、按暗房方式显影、套 LUT、导出 JPEG，不安装、不注册、照片不离开本机。后一半——图库、批量、跨设备同步——没有免费的浏览器方案能替代，本文介绍的这个工具也不做。</p>
+<p>有，但只覆盖一半的活。Lightroom 同时是两样东西：一台 RAW 显影器，和一套围绕目录（catalogue）与云端图库建立的工作流。浏览器能做前一半——打开单张 RAW、按暗房方式显影、套用内置 LUT 预览、导出 JPEG，不安装、不注册、照片不离开本机；完整 64 款 .cube 包限时免费下载。后一半——图库、批量、跨设备同步——没有免费的浏览器方案能替代，本文介绍的这个工具也不做。</p>
 <p>所以选工具之前，先确认你手上这件事需要哪一半。</p>
 
 <h2 id="compare">五种工具放在同一张表里</h2>
@@ -60,7 +60,7 @@ export default {
     <tr><td>darktable</td><td>仅桌面</td><td>免费开源的完整 RAW 管线，模块多，学习曲线陡</td><td>免费、开源</td><td>愿意投入时间，对显影流程要精细控制</td></tr>
     <tr><td>RawTherapee</td><td>仅桌面</td><td>免费开源的 RAW 处理器，参数细、功能强</td><td>免费、开源</td><td>在桌面端逐张精修 RAW</td></tr>
     <tr><td>Photopea</td><td>仅浏览器</td><td>免费的像素与图层编辑器，不是 RAW 显影器</td><td>免费使用</td><td>修图、合成、抠图</td></tr>
-    <tr><td>LUT ARCHIVE</td><td>仅浏览器</td><td>免费的单张 RAW 显影加 LUT 调色</td><td>免费、MIT</td><td>在任意电脑上处理一张 RAW 并导出 JPEG</td></tr>
+    <tr><td>LUT ARCHIVE</td><td>仅浏览器</td><td>浏览器内单张 RAW 显影加 LUT 预览与调色</td><td>在线预览；完整包限时免费</td><td>在任意电脑上处理一张 RAW 并导出 JPEG</td></tr>
   </tbody>
 </table>
 <p>表里没有排名，只有边界。“仅桌面”不是缺点，“仅浏览器”也不是优点——它们决定了你能在什么地方打开文件，以及这个工具是为什么样的工作流设计的。</p>
@@ -126,7 +126,7 @@ ${faqBody(ALT_FAQ_ZH)}
     <tr><td>darktable</td><td>Desktop only</td><td>Free and open-source, full RAW pipeline, many modules, steep learning curve</td><td>Free, open source</td><td>Trading time for fine control over development</td></tr>
     <tr><td>RawTherapee</td><td>Desktop only</td><td>Free and open-source RAW processor with detailed controls</td><td>Free, open source</td><td>Careful per-frame RAW work on a desktop</td></tr>
     <tr><td>Photopea</td><td>Browser only</td><td>Free pixel and layer editor, not a RAW developer</td><td>Free to use</td><td>Retouching, compositing and cut-outs</td></tr>
-    <tr><td>LUT ARCHIVE</td><td>Browser only</td><td>Free single-frame RAW development and LUT grading</td><td>Free, MIT</td><td>Developing one RAW and exporting a JPEG anywhere</td></tr>
+    <tr><td>LUT ARCHIVE</td><td>Browser only</td><td>Single-frame RAW development and LUT preview/grading in the browser</td><td>Free preview; limited-time free pack</td><td>Developing one RAW and exporting a JPEG anywhere</td></tr>
   </tbody>
 </table>
 <p>Nothing in the table is a ranking, only a boundary. "Desktop only" is not a flaw and "browser only" is not a feature — the two decide where you can open the file and what workflow the tool was built around.</p>

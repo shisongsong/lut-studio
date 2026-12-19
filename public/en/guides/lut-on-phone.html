@@ -363,7 +363,7 @@ a.rank-name:hover{color:var(--accent)}
 
 <h2 id="lightroom">Lightroom mobile: no direct .cube import</h2>
 <p>Neither Lightroom mobile nor cloud Lightroom reads <code>.cube</code>. They read profiles (<code>.dcp</code> / <code>.xmp</code>) and presets (<code>.xmp</code> / <code>.dng</code> / <code>.lrtemplate</code>). To get a LUT into Lightroom you must wrap it as a Camera Raw profile on a desktop with Photoshop, then import that profile — Lightroom desktop syncs it to the phone. That route needs a computer; it cannot be finished on a phone alone.</p>
-<p>If all you have is a phone, skip it: use Snapseed or this site’s browser editor.</p>
+<p>If all you have is a phone, skip it: use Snapseed or this site’s browser editor. We tested packaging LUTs as Lightroom profiles, presets and DNG carriers, and Lightroom on Android did not reliably render the custom LUT, so no Lightroom pack is offered for now.</p>
 
 <h2 id="video">Video apps are the permissive ones</h2>
 <p>Interestingly, phone <em>video</em> editors accept custom LUTs more readily than photo apps:</p>
@@ -389,7 +389,7 @@ a.rank-name:hover{color:var(--accent)}
 </div>
 </article>
 <footer class="site"><div class="bar">
-  <span>© 2026 LUT ARCHIVE · MIT</span>
+  <span>© 2026 LUT ARCHIVE</span>
   <div class="links"><a href="/en/alternatives/lightroom-web">vs Lightroom</a><a href="/en/about">About & privacy</a><a href="/en/privacy">Privacy</a><a href="/en/get-luts">LUT sources</a><a href="/llms.txt">llms.txt</a><button type="button" class="linkbtn" data-support-open>Support</button><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></div>
 </div></footer>
 <dialog class="support-dialog" id="support-dialog" aria-labelledby="support-title">
@@ -397,7 +397,7 @@ a.rank-name:hover{color:var(--accent)}
     <button type="button" class="support-close" data-support-close aria-label="Close">×</button>
     <p class="kicker">SUPPORT</p>
     <h2 id="support-title">Enjoying the project?</h2>
-    <p>The 64 LUTs stay free and need no payment. Supporting is optional and changes nothing about access.</p>
+    <p>The complete 64-look .cube pack is free for a limited time. Supporting is optional and changes nothing about access.</p>
     <div class="support-group"><h3>China</h3><div class="support-links"><div class="support-link with-image" data-support-channel="wechat"><img src="/support/wechat-reward.png" alt="微信赞赏" loading="lazy"><b>微信赞赏</b><span>WeChat QR</span></div><div class="support-link with-image" data-support-channel="alipay"><img src="/support/alipay.jpg" alt="支付宝" loading="lazy"><b>支付宝</b><span>Alipay QR · ¥9.90</span></div></div></div>
     <form class="subscribe-form" data-subscribe-form data-source="support">
       <label for="support-subscribe">Want updates on new looks or custom services? Leave an email or WeChat (optional)</label>

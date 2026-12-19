@@ -130,7 +130,7 @@ ${table('zh')}
 <ul>
 <li><strong>Resolve 找不到 LUT</strong>：文件放进目录后要 Update Lists / Refresh，Resolve 不会自动扫描新文件。</li>
 <li><strong>Final Cut Pro 装完没出现</strong>：它只在启动时读 LUT 目录，放完要重启。</li>
-<li><strong>Lightroom Classic 说"不支持 .cube"</strong>：它确实不能直接打开，但可以把 LUT 包成配置文件（上表最后一行），之后在配置文件浏览器里用。我们也在准备 <a href="/lightroom">Lightroom 专用的 .xmp 安装包预约</a>。</li>
+<li><strong>Lightroom Classic 说"不支持 .cube"</strong>：它确实不能直接打开，但可以把 LUT 包成配置文件（上表最后一行），之后在配置文件浏览器里用。我们实测过手机端 Lightroom 对自定义 LUT 的兼容性，结果不稳定，所以不提供 Lightroom 安装包。</li>
 </ul>
 
 <h2 id="more">相关</h2>
@@ -169,7 +169,7 @@ ${table('en')}
 <ul>
 <li><strong>Resolve cannot see the LUT</strong>: after copying the file, press Update Lists / Refresh — Resolve does not rescan the folder automatically.</li>
 <li><strong>Final Cut Pro does not show it</strong>: FCP reads the LUT folder at launch, so restart it after adding files.</li>
-<li><strong>Lightroom Classic says it cannot open .cube</strong>: true — but the LUT can be packaged as a profile (last row of the table) and then used from the Profile Browser. A <a href="/en/lightroom">Lightroom .xmp pack waitlist</a> is also open.</li>
+<li><strong>Lightroom Classic says it cannot open .cube</strong>: true — but the LUT can be packaged as a profile (last row of the table) and then used from the Profile Browser. We tested mobile Lightroom's custom-LUT support and it was unreliable, so no Lightroom pack is offered for now.</li>
 </ul>
 
 <h2 id="more">Related</h2>
