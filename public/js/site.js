@@ -324,11 +324,10 @@
     if (!data || !data.ok) return;
     finishRankLoading();
     var counts = data.looks && typeof data.looks === 'object' ? data.looks : {};
-    var packClicks = data.pack && Number(data.pack.clicks) || 0;
+    var packPeople = data.pack && Number(data.pack.people) || 0;
     var packEls = document.querySelectorAll('[data-stat-pack-count]');
-    if (packClicks > 0) {
-      var rounded = packClicks >= 100 ? Math.floor(packClicks / 100) * 100 : packClicks;
-      var packLabel = formatCount(rounded) + (packClicks >= 100 ? '+' : '');
+    if (packPeople > 0) {
+      var packLabel = formatCount(packPeople);
       for (var p = 0; p < packEls.length; p++) {
         packEls[p].textContent = packLabel;
         var box = packEls[p].closest ? packEls[p].closest('[data-pack-stat]') : null;
@@ -346,7 +345,7 @@
       var id = lookEls[i].getAttribute('data-look-count');
       var n = Number(counts[id] || 0) || 0;
       if (n > 0) {
-        lookEls[i].textContent = isZh() ? '已下载 ' + formatCount(n) + ' 次' : formatCount(n) + (n === 1 ? ' download' : ' downloads');
+        lookEls[i].textContent = isZh() ? formatCount(n) + ' 人下载' : formatCount(n) + (n === 1 ? ' person' : ' people');
         lookEls[i].hidden = false;
       }
     }
@@ -405,7 +404,7 @@
       main.appendChild(tag);
       var cnt = document.createElement('span');
       cnt.className = 'rank-count';
-      cnt.textContent = isZh() ? '已下载 ' + formatCount(row.n) + ' 次' : formatCount(row.n) + (row.n === 1 ? ' download' : ' downloads');
+      cnt.textContent = isZh() ? formatCount(row.n) + ' 人下载' : formatCount(row.n) + (row.n === 1 ? ' person' : ' people');
       li.appendChild(no);
       li.appendChild(main);
       li.appendChild(cnt);

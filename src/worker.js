@@ -261,22 +261,36 @@ async function handleStats(request, env) {
   }
 
   try {
-    const [packResult, lookResult] = await Promise.all([
+    const [oldPackResult, newPackResult, oldLookResult, newLookResult] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(DISTINCT vid) AS people FROM events WHERE name = 'download_pack'").all(),
       env.DB.prepare(
         "SELECT COUNT(*) AS clicks, COUNT(DISTINCT vid) AS people FROM events WHERE name = 'pack_downloaded'"
       ).all(),
       env.DB.prepare(
-        "SELECT json_extract(meta, '$.d') AS look, COUNT(*) AS n FROM events WHERE name = 'look_downloaded' AND meta != '' GROUP BY look"
+        "SELECT json_extract(meta, '$.d') AS look, COUNT(DISTINCT vid) AS n FROM events WHERE name = 'look_download' AND meta != '' GROUP BY look"
+      ).all(),
+      env.DB.prepare(
+        "SELECT json_extract(meta, '$.d') AS look, COUNT(DISTINCT vid) AS n FROM events WHERE name = 'look_downloaded' AND meta != '' GROUP BY look"
       ).all(),
     ]);
-    const pack = (packResult.results && packResult.results[0]) || {};
+    const oldPack = (oldPackResult.results && oldPackResult.results[0]) || {};
+    const newPack = (newPackResult.results && newPackResult.results[0]) || {};
+    const oldPeople = Number(oldPack.people) || 0;
+    const newPeople = Number(newPack.people) || 0;
     const looks = {};
-    for (const row of lookResult.results || []) {
-      if (row.look && /^[a-z0-9-]+$/.test(row.look)) looks[row.look] = Number(row.n) || 0;
+    for (const rows of [oldLookResult.results || [], newLookResult.results || []]) {
+      for (const row of rows) {
+        if (row.look && /^[a-z0-9-]+$/.test(row.look)) looks[row.look] = (looks[row.look] || 0) + (Number(row.n) || 0);
+      }
     }
     const data = {
       ok: true,
-      pack: { clicks: Number(pack.clicks) || 0, people: Number(pack.people) || 0 },
+      pack: {
+        clicks: Number(newPack.clicks) || 0,
+        people: oldPeople + newPeople,
+        historicalPeople: oldPeople,
+        successfulPeople: newPeople,
+      },
       looks,
       updatedAt: new Date().toISOString(),
     };

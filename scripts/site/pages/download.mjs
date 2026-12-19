@@ -79,7 +79,7 @@ export default {
     h1: `全部 ${LOOKS.length} 款 look，打包成 .cube`,
     lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 33³ .cube，一个压缩包。现在是限时免费下载：不注册、不填邮箱，直接拿走，导入 Resolve、Premiere、Photoshop 或任何支持 .cube 的软件。`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack>限时免费下载 .zip${packMB ? `（${packMB} MB）` : ''}</a></p>
-<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>限时免费 · 无需注册</span><span data-pack-stat hidden>已有 <b data-stat-pack-count></b> 次下载</span></p>
+<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>限时免费 · 无需注册</span><span data-pack-stat hidden>已有 <b data-stat-pack-count></b> 人下载</span></p>
 <div class="service-strip">
   <div class="service-strip-copy">
     <span class="dl-box-kicker">定制服务</span>
@@ -149,7 +149,7 @@ ${lookTable('zh')}
     h1: `Every look, as standard .cube files`,
     lede: `Every look this site can apply is in this pack: ${LOOKS.length} standard 33³ .cube files in one archive. It is free for a limited time: no signup, no email — load them in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack>Download the .zip${packMB ? ` (${packMB} MB)` : ''}</a></p>
-<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>Free for a limited time · no signup</span><span data-pack-stat hidden>Downloaded <b data-stat-pack-count></b> times</span></p>
+<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>Free for a limited time · no signup</span><span data-pack-stat hidden>Downloaded by <b data-stat-pack-count></b> people</span></p>
 <div class="service-strip">
   <div class="service-strip-copy">
     <span class="dl-box-kicker">CUSTOM SERVICES</span>
