@@ -338,7 +338,7 @@ async function main() {
   // from "tried and did not finish". `photo-fail` closes the last gap: it names
   // WHY the ask did not become a photo (type / heic / tiff / decode / timeout /
   // read / no-preview / empty), so the next change is aimed at a real cause.
-  const order = ['ready', 'looks-first', 'looks', 'photo-pick', 'photo', 'photo-fail', 'look', 'autotone', 'export', 'cube', 'look_download', 'download_pack', 'deeplink', 'lang', 'support_prompt_seen', 'support_click', 'support_dismiss', 'service_click', 'lead_submit', 'js-error'];
+  const order = ['ready', 'looks-first', 'looks', 'photo-pick', 'photo', 'photo-fail', 'look', 'autotone', 'export', 'cube', 'look_download', 'pack_downloaded', 'look_downloaded', 'download_pack', 'deeplink', 'lang', 'support_prompt_seen', 'support_click', 'support_dismiss', 'service_click', 'lead_submit', 'js-error'];
   const names = [...order.filter((n) => totals.has(n)), ...[...totals.keys()].filter((n) => !order.includes(n))];
   if (!names.length) console.log('  (no events yet)');
   const readyPeople = totals.get('ready') || 0;

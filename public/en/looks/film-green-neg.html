@@ -297,6 +297,7 @@ a.rank-name:hover{color:var(--accent)}
   .wrap,.wide{padding:0 18px}
   .facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 }
+.dl-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border:1px solid rgba(242,241,236,.28);background:#141416;color:var(--ink);font-size:13px;line-height:1.65;box-shadow:0 12px 40px rgba(0,0,0,.55)}.dl-toast b{color:var(--accent);font-weight:500}
 </style>
 <script src="/js/beacon.js" defer></script>
 <script src="/js/site.js" defer></script>
@@ -323,7 +324,7 @@ a.rank-name:hover{color:var(--accent)}
     <span class="dl-box-meta">Standard 33³ · about 0.8 MB · free for a limited time<span class="dl-count" data-look-count="film-green-neg" hidden></span></span>
   </div>
   <div class="dl-box-actions">
-    <a class="btn" href="/download/cubes/film-green-neg.cube" download data-track="look_download" data-track-meta="film-green-neg">Download .cube</a>
+    <a class="btn" href="/download/cubes/film-green-neg.cube" download>Download .cube</a>
     <a class="btn ghost" href="/en/download">All 64 as one pack</a>
   </div>
 </div>

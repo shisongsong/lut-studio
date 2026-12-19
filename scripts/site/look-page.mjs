@@ -130,7 +130,7 @@ function downloadBox(lang, look) {
     <span class="dl-box-meta">${zh ? '标准 33³ · 约 0.8 MB · 限时免费下载' : 'Standard 33³ · about 0.8 MB · free for a limited time'}<span class="dl-count" data-look-count="${look.id}" hidden></span></span>
   </div>
   <div class="dl-box-actions">
-    <a class="btn" href="/download/cubes/${look.id}.cube" download data-track="look_download" data-track-meta="${look.id}">${zh ? '下载 .cube' : 'Download .cube'}</a>
+    <a class="btn" href="/download/cubes/${look.id}.cube" download>${zh ? '下载 .cube' : 'Download .cube'}</a>
     <a class="btn ghost" href="${zh ? '/download' : '/en/download'}">${zh ? '全部 64 款打包' : 'All 64 as one pack'}</a>
   </div>
 </div>

@@ -21,7 +21,7 @@ function groups(lang) {
           ? lang === 'zh' ? `/looks/${look.id}` : `/en/looks/${look.id}`
           : '';
         const nameHtml = href ? `<a href="${href}">${name}</a>` : name;
-        const actions = `<span class="look-actions"><a class="look-dl" href="/download/cubes/${look.id}.cube" download data-track="look_download" data-track-meta="${look.id}">${lang === 'zh' ? '下载 .cube' : '.cube download'}</a><span class="look-count" data-look-count="${look.id}" hidden></span></span>`;
+        const actions = `<span class="look-actions"><a class="look-dl" href="/download/cubes/${look.id}.cube" download>${lang === 'zh' ? '下载 .cube' : '.cube download'}</a><span class="look-count" data-look-count="${look.id}" hidden></span></span>`;
         return `<li class="look" data-look-id="${look.id}" data-look-name="${escAttr(name)}" data-look-tag="${escAttr(tag)}" data-look-href="${href}"><b>${nameHtml}</b><span>${sub}</span>${actions}</li>`;
       })
       .join('');

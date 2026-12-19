@@ -86,7 +86,7 @@
   // Clicking a LUT archive download starts the download as usual and shows the
   // optional support card afterwards (frequency capped).
   document.addEventListener('click', function (e) {
-    var link = e.target && e.target.closest ? e.target.closest('a[data-track="download_pack"]') : null;
+    var link = e.target && e.target.closest ? e.target.closest('a[data-download-pack]') : null;
     if (!link) return;
     if (recentPrompt()) return;
     markPrompt();
@@ -238,6 +238,60 @@
       .then(function () {
         if (button) button.disabled = false;
       });
+  });
+
+  // ---- download feedback + rapid-click guard ------------------------------
+  var DL_CLICK_KEY = 'lut.dlClicks';
+  var DL_WINDOW_MS = 10 * 60 * 1000;
+  var toastTimer = 0;
+
+  function showToast(html, duration) {
+    var el = document.getElementById('dlToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'dlToast';
+      el.className = 'dl-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.innerHTML = html;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, duration || 7000);
+  }
+
+  function downloadClicks() {
+    try {
+      var raw = localStorage.getItem(DL_CLICK_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveDownloadClick(map) {
+    try { localStorage.setItem(DL_CLICK_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ }
+  }
+
+  document.addEventListener('click', function (e) {
+    var link = e.target && e.target.closest ? e.target.closest('a[href^="/download/"]') : null;
+    if (!link) return;
+    var path;
+    try { path = new URL(link.href, location.href).pathname; } catch (err) { return; }
+    if (!/^\/download\/(?:cubes\/[a-z0-9-]+\.cube|lut-archive-\d+-luts\.zip)$/.test(path)) return;
+    if (!link.hasAttribute('download')) return;
+    var now = Date.now();
+    var map = downloadClicks();
+    var last = Number(map[path] || 0);
+    if (last && now - last < DL_WINDOW_MS) {
+      e.preventDefault();
+      var mins = Math.max(1, Math.ceil((DL_WINDOW_MS - (now - last)) / 60000));
+      showToast('这个文件刚刚已经触发过下载：同一链接每 10 分钟只能下载一次，所以这次不会开始。<b>请约 ' + mins + ' 分钟后再试</b>；如果刚才没下载成功，可能是网络、浏览器拦截或下载被取消，连续点击不会更快。', 9000);
+      return;
+    }
+    map[path] = now;
+    saveDownloadClick(map);
+    showToast('已开始下载。如果几秒内没有看到下载/保存提示，可能是浏览器拦截或网络较慢：<b>请等待约 10 分钟后再试</b>，不要连续点击。', 7000);
   });
 
   // ---- download counters and the look ranking -----------------------------

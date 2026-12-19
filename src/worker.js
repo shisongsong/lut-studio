@@ -256,17 +256,17 @@ async function handleStats(request, env) {
   if (!env.DB) return jsonResponse({ ok: false }, 503);
 
   const nowMs = Date.now();
-  if (statsCache.data && nowMs - statsCache.at < 5 * 60 * 1000) {
-    return jsonResponse(statsCache.data, 200, 'public, max-age=300');
+  if (statsCache.data && nowMs - statsCache.at < 60 * 1000) {
+    return jsonResponse(statsCache.data, 200, 'public, max-age=60');
   }
 
   try {
     const [packResult, lookResult] = await Promise.all([
       env.DB.prepare(
-        "SELECT COUNT(*) AS clicks, COUNT(DISTINCT vid) AS people FROM events WHERE name = 'download_pack'"
+        "SELECT COUNT(*) AS clicks, COUNT(DISTINCT vid) AS people FROM events WHERE name = 'pack_downloaded'"
       ).all(),
       env.DB.prepare(
-        "SELECT json_extract(meta, '$.d') AS look, COUNT(*) AS n FROM events WHERE name = 'look_download' AND meta != '' GROUP BY look"
+        "SELECT json_extract(meta, '$.d') AS look, COUNT(*) AS n FROM events WHERE name = 'look_downloaded' AND meta != '' GROUP BY look"
       ).all(),
     ]);
     const pack = (packResult.results && packResult.results[0]) || {};
@@ -281,7 +281,7 @@ async function handleStats(request, env) {
       updatedAt: new Date().toISOString(),
     };
     statsCache = { at: nowMs, data };
-    return jsonResponse(data, 200, 'public, max-age=300');
+    return jsonResponse(data, 200, 'public, max-age=60');
   } catch {
     return jsonResponse({ ok: false }, 500);
   }
@@ -443,13 +443,14 @@ function limitedResponse(retryAfter) {
   const minutes = Math.max(1, Math.ceil(seconds / 60));
   const html = `<!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下载太频繁</title>
-<style>body{margin:0;background:#0a0a0b;color:#f2f1ec;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:520px;border:1px solid rgba(242,241,236,.16);padding:28px}a{color:#d9c7a3;text-decoration:underline;text-underline-offset:3px}p{color:rgba(242,241,236,.75)}</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下载没有开始：操作太频繁</title>
+<style>body{margin:0;background:#0a0a0b;color:#f2f1ec;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:560px;border:1px solid rgba(242,241,236,.18);padding:28px}a{color:#d9c7a3;text-decoration:underline;text-underline-offset:3px}p{color:rgba(242,241,236,.78)}b{color:#f2f1ec;font-weight:500}</style></head>
 <body><main><p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;color:#d9c7a3">LUT ARCHIVE</p>
-<h1 style="font-weight:400;font-size:26px;margin:0 0 12px">下载太频繁</h1>
-<p>同一个下载链接，每个 IP 每 ${Math.round(DOWNLOAD_LIMIT_WINDOW_SECONDS / 60)} 分钟只能下载一次。请大约 ${minutes} 分钟后再试。</p>
-<p style="font-size:13px;color:rgba(242,241,236,.5)">Too many downloads from this address. The same file can be downloaded once per IP every ${Math.round(DOWNLOAD_LIMIT_WINDOW_SECONDS / 60)} minutes; try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.</p>
-<p><a href="/download">返回下载页</a></p></main></body></html>`;
+<h1 style="font-weight:500;font-size:26px;margin:0 0 12px">这次下载没有开始</h1>
+<p><b>你刚才已经触发过这个文件，10 分钟内同一 IP 只能下载一次</b>，所以这次请求被暂停了，文件没有开始下载。</p>
+<p>请等待约 <b>${minutes} 分钟</b>后再点一次；<b>不要连续点击</b>，连续点不会更快，只会继续被拦截。</p>
+<p style="font-size:13px;color:rgba(242,241,236,.58)">如果是网络中断、浏览器拦截或提前关闭导致刚才没下完，也请等 ${minutes} 分钟后再试，或者换一个浏览器/网络。Download not started: this link can be downloaded once per IP every 10 minutes. Wait about ${minutes} minute${minutes === 1 ? '' : 's'} before trying again; repeated clicks will stay blocked.</p>
+<p><a href="/download">返回下载页</a> · <a href="/">回到编辑器</a></p></main></body></html>`;
   return new Response(html, {
     status: 429,
     headers: {
@@ -491,6 +492,42 @@ async function enforceDownloadLimit(request, env) {
     if (row && row.expires_at) retryAfter = Math.max(1, Number(row.expires_at) - now);
   } catch { /* keep the window default */ }
   return limitedResponse(retryAfter);
+}
+
+// Count only downloads that actually start: a 200 asset response that passed
+// the rate limiter. Failed/429 requests never reach this function. Bots and
+// script clients are ignored; no raw IP is stored — the short-lived rate-limit
+// hash of IP + path is reused as the anonymous dedupe key.
+const PACK_DOWNLOAD_RE = /^\/download\/lut-archive-\d+-luts\.zip$/;
+const CUBE_DOWNLOAD_RE = /^\/download\/cubes\/([a-z0-9-]+)\.cube$/;
+
+async function logDownloadSuccess(request, env, pathname) {
+  if (!env.DB) return;
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || classifyBot(ua)) return;
+  let name = '';
+  let meta = '';
+  const cube = CUBE_DOWNLOAD_RE.exec(pathname);
+  if (PACK_DOWNLOAD_RE.test(pathname)) name = 'pack_downloaded';
+  else if (cube) { name = 'look_downloaded'; meta = JSON.stringify({ d: cube[1] }); }
+  else return;
+  const ip = request.headers.get('CF-Connecting-IP');
+  let vid = 'srv';
+  if (ip) {
+    try { vid = await hashDownloadKey(ip, pathname); } catch { /* keep fallback */ }
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const device = /iPad/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop';
+  try {
+    await env.DB.prepare(
+      `INSERT INTO events (day, ts, vid, name, path, meta, country, device)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(dayOf(now), now, vid, name, pathname, meta, clip((request.cf && request.cf.country) || '', 4), device)
+      .run();
+  } catch {
+    /* analytics failure must never affect the download */
+  }
 }
 
 // ---- asset versioning ------------------------------------------------------
@@ -679,6 +716,9 @@ export default {
     let response;
     try {
       response = await route(request, env, ctx, url, path, versions);
+      if (request.method === 'GET' && response.status === 200 && path.startsWith('/download/')) {
+        ctx.waitUntil(logDownloadSuccess(request, env, path));
+      }
     } catch (err) {
       // A thrown handler must not take the page down, and the crawler log should
       // still record that this path failed.

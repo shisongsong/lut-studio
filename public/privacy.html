@@ -264,6 +264,7 @@ a.rank-name:hover{color:var(--accent)}
   .wrap,.wide{padding:0 18px}
   .facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 }
+.dl-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border:1px solid rgba(242,241,236,.28);background:#141416;color:var(--ink);font-size:13px;line-height:1.65;box-shadow:0 12px 40px rgba(0,0,0,.55)}.dl-toast b{color:var(--accent);font-weight:500}
 </style>
 <script src="/js/beacon.js" defer></script>
 <script src="/js/site.js" defer></script>
@@ -304,7 +305,7 @@ a.rank-name:hover{color:var(--accent)}
   <li>Cloudflare 边缘提供的两位国家代码。</li>
 </ul>
 <p>不记录：IP 地址（访问统计接口不读取）、完整 User-Agent、Cookie、照片内容、文件名、你导入或合并的 LUT 内容、任何可以还原成具体个人的信息。项目不建立用户画像，也不把这些数据用于广告或出售。</p>
-<p><strong>下载限流</strong>：为避免同一个下载链接被反复刷流量，Worker 在处理 <code>/download/</code> 下的文件请求时会读取 Cloudflare 提供的 <code>CF-Connecting-IP</code>，在内存里计算 <code>IP + 下载路径</code> 的 SHA-256 哈希，并把哈希与过期时间写入 D1 的 <code>download_limits</code> 表（每个链接每个 IP 每 10 分钟最多一次）。不保存原始 IP；哈希只用于拦截短时间内的重复下载，过期后由维护脚本删除，不用于识别个人或分析。</p>
+<p><strong>下载限流与下载计数</strong>：为避免同一个下载链接被反复刷流量，Worker 在处理 <code>/download/</code> 下的文件请求时会读取 Cloudflare 提供的 <code>CF-Connecting-IP</code>，在内存里计算 <code>IP + 下载路径</code> 的 SHA-256 哈希，并把哈希与过期时间写入 D1 的 <code>download_limits</code> 表（每个链接每个 IP 每 10 分钟最多一次）。只有真正开始返回文件的成功下载（HTTP 200）才会写入一条下载事件，并使用同一个单向哈希作为去重标识、同时记录粗粒度设备类型和国家代码；被限流或失败的请求不会计入下载量。不保存原始 IP；哈希不用于识别个人或广告，访问日志按 180 天清理。</p>
 <p><strong>如何退出统计</strong>：在浏览器里开启「请勿追踪」（Do Not Track），或在开发者工具里执行一次 <code>localStorage.setItem('lut.noTrack','1')</code> 后刷新页面。退出后编辑器功能完全不受影响。</p>
 
 <h2 id="leads">定制服务咨询</h2>

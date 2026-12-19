@@ -563,7 +563,8 @@ ${page.robots ? `<meta name="robots" content="${page.robots}">` : ''}
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${absolute(page.image || '/og.png')}">
 ${headJsonLd}
-<style>${CSS}</style>
+<style>${CSS}.dl-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:9999;max-width:min(92vw,560px);padding:12px 16px;border:1px solid rgba(242,241,236,.28);background:#141416;color:var(--ink);font-size:13px;line-height:1.65;box-shadow:0 12px 40px rgba(0,0,0,.55)}.dl-toast b{color:var(--accent);font-weight:500}
+</style>
 <script src="/js/beacon.js" defer></script>
 <script src="/js/site.js" defer></script>
 </head>
