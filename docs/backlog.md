@@ -414,7 +414,13 @@ funnel step), that wins.
   *leica-classic* as a DNG (mobile: import the DNG, open it, Create Preset with
   Profile ticked) and as an XMP profile (desktop), with the full 64-pack promised
   only after testing — **only leica-classic has profiles today**, so a 404 on
-  `/download/lightroom/<other>.xmp` is expected, not a broken link. Also new:
+  `/download/lightroom/<other>.xmp` is expected, not a broken link. (2026-12-19
+  the approach changed: the sample is now `leica-classic-preset.xmp`, a standard
+  *preset* carrying an embedded 32³ table instead of DNG/profile; the page says
+  the whole Lightroom pack is dropped if the preset does nothing on a normal
+  photo. `/download/lightroom/` is exempt from the per-IP download limit, which
+  mobile retry behaviour would otherwise trip; those files are small so that is
+  intended.) Also new:
   `POST /api/subscribe` (email or WeChat → `subscribers`, unique index; verified
   `{"ok":true}`, idempotent), `GET /api/stats` (aggregate download counts shown on
   the download/catalogue pages), and **download rate limiting** — one download per
