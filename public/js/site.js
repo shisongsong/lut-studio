@@ -242,7 +242,7 @@
 
   // ---- download feedback + rapid-click guard ------------------------------
   var DL_CLICK_KEY = 'lut.dlClicks';
-  var DL_WINDOW_MS = 10 * 60 * 1000;
+  var DL_WINDOW_MS = 60 * 60 * 1000;
   var toastTimer = 0;
 
   function showToast(html, duration) {
@@ -286,12 +286,12 @@
     if (last && now - last < DL_WINDOW_MS) {
       e.preventDefault();
       var mins = Math.max(1, Math.ceil((DL_WINDOW_MS - (now - last)) / 60000));
-      showToast('这个文件刚刚已经触发过下载：同一链接每 10 分钟只能下载一次，所以这次不会开始。<b>请约 ' + mins + ' 分钟后再试</b>；如果刚才没下载成功，可能是网络、浏览器拦截或下载被取消，连续点击不会更快。', 9000);
+      showToast('这个文件刚刚已经成功触发过下载：同一链接每 60 分钟只能下载一次，所以这次不会开始。<b>请约 ' + mins + ' 分钟后再试</b>；如果刚才没下载成功，可能是网络、浏览器拦截或下载被取消，连续点击不会更快。', 9000);
       return;
     }
     map[path] = now;
     saveDownloadClick(map);
-    showToast('已开始下载。如果几秒内没有看到下载/保存提示，可能是浏览器拦截或网络较慢：<b>请等待约 10 分钟后再试</b>，不要连续点击。', 7000);
+    showToast('已开始下载。如果几秒内没有看到下载/保存提示，可能是浏览器拦截或网络较慢：<b>请等待约 60 分钟后再试</b>，不要连续点击。', 7000);
   });
 
   // ---- download counters and the look ranking -----------------------------
