@@ -452,8 +452,8 @@ export const GRADES = [
    *
    * 「徕卡风 · 经典 / 现代」不是手写曲线：它们由真实的 Leica Q3 参考照片对
    * （同机位的相机 JPEG 与 RAW 导出）实测拟合而来，33³ cube 存放在
-   * luts-measured/，`scripts/export-cubes.mjs` 会原样落到 luts-src，不经过
-   * 下文的 fn。参考来源、拟合方法和实测误差见 luts-measured/README.md。
+   * 数据保存在 scripts/measured-luts.mjs，由 scripts/export-cubes.mjs 在构建时
+   * 展开到 luts-src，不经过下文的 fn。
    * 其余品牌条目仍是手写近似。
    */
   {

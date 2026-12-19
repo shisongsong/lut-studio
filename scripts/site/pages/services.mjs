@@ -6,7 +6,7 @@ export default {
   hub: null,
   priority: 0.7,
   changefreq: 'monthly',
-  updated: '2026-12-15',
+  updated: '2026-12-19',
   jsonLd: (lang) => [
     articleLd({
       lang,
@@ -16,7 +16,7 @@ export default {
           ? '为你的项目定制 LUT，或对接商业调色：提交需求后沟通方案与报价，实际工作由合作的摄影师与调色师完成。'
           : 'Custom LUT creation and commercial colour grading: send a brief, agree on scope and quote, and a partner photographer or colourist does the work.',
       path: lang === 'zh' ? '/services' : '/en/services',
-      updated: '2026-12-15',
+      updated: '2026-12-19',
       hub: lang === 'zh' ? '服务' : 'Services',
     }),
   ],

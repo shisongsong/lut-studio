@@ -78,7 +78,7 @@ export default {
   kind: 'guide',
   priority: 0.7,
   changefreq: 'monthly',
-  updated: '2026-11-25',
+  updated: '2026-12-19',
   readMinutes: 5,
   image: '/photos/zoom.jpg',
   jsonLd: (lang) => [
@@ -91,7 +91,7 @@ export default {
           : 'Where Panasonic, Fujifilm, Canon, Nikon and Sony publish their .cube LUTs, and how to import them locally.',
       path: lang === 'zh' ? '/get-luts' : '/en/get-luts',
       image: '/photos/zoom.jpg',
-      updated: '2026-11-25',
+      updated: '2026-12-19',
       hub: null,
     }),
   ],

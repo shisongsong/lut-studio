@@ -253,7 +253,7 @@ export function lookPage(id, copy) {
       description: description('en'),
       kicker: kicker('en'),
       h1: `${look.en}: preview in the browser, download the .cube for free (limited time)`,
-      lede: `${look.tag}. This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor or download this single .cube (free for a limited time).`,
+      lede: `This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor or download this single .cube (free for a limited time).`,
       body: bodyEn(look, copy.en),
       faq: copy.en.faq || [
         ['Is this official Kodak/Fujifilm/vendor data?', 'No. It is an original recipe written for this site, inspired by that model’s look; it contains no film-scan and no vendor-published LUT data.'],

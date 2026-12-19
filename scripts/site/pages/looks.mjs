@@ -15,7 +15,7 @@ function groups(lang) {
     const cards = items
       .map((look) => {
         const name = lang === 'zh' ? look.name : look.en;
-        const sub = lang === 'zh' ? `${look.en} · ${look.tag}` : label;
+        const sub = lang === 'zh' ? look.tag : label;
         const tag = lang === 'zh' ? look.tag : label;
         const href = LAUNCHED_LOOK_IDS.includes(look.id)
           ? lang === 'zh' ? `/looks/${look.id}` : `/en/looks/${look.id}`
@@ -59,7 +59,7 @@ function pageCards(lang) {
       const name = lang === 'zh' ? look.name : look.en;
       const href = lang === 'zh' ? `/looks/${look.id}` : `/en/looks/${look.id}`;
       const alt = lang === 'zh' ? `${name} 套用在示例照片上的显影效果` : `${look.en} applied to the sample photo`;
-      const tag = lang === 'zh' ? look.tag : `${look.en} — before/after preview and a free .cube download`;
+      const tag = lang === 'zh' ? look.tag : `${look.en} — before/after preview and a limited-time free .cube download`;
       return `<a class="card" href="${href}"><img src="/photos/looks/${look.id}-thumb.jpg" width="480" height="320" alt="${alt}" loading="lazy" style="width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block;margin-bottom:12px"><h3>${name}</h3><p>${tag}</p></a>`;
     })
     .join('\n');
@@ -88,7 +88,7 @@ export default {
   hub: null,
   priority: 0.7,
   changefreq: 'weekly',
-  updated: '2026-11-19',
+  updated: '2026-12-19',
   image: '/photos/dual.jpg',
   jsonLd: (lang) => [
     articleLd({
@@ -100,7 +100,7 @@ export default {
           : 'Every built-in look by category: cinema, film, black and white, warm/cool, vintage, airy, Leica, Hasselblad, Kodak, Fujifilm, Ricoh, Panasonic.',
       path: lang === 'zh' ? '/looks' : '/en/looks',
       image: '/photos/dual.jpg',
-      updated: '2026-11-19',
+      updated: '2026-12-19',
       hub: lang === 'zh' ? 'LUT' : 'Looks',
     }),
     {
@@ -112,7 +112,7 @@ export default {
         '@type': 'ListItem',
         position: index + 1,
         name: lang === 'zh' ? look.name : look.en,
-        description: look.tag,
+        description: lang === 'zh' ? look.tag : look.en,
       })),
     },
   ],

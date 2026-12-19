@@ -2,7 +2,7 @@ import { lookPage } from '../look-page.mjs';
 
 // Measured look: fitted from
 // real Leica Q3 reference pairs (camera JPEG ↔ Lightroom Adobe Color export of
-// the same DNG). Fidelity numbers and method: luts-measured/README.md.
+// the same DNG).
 // The copy below describes what the measured LUT actually does (profiled on a
 // grey ramp and a hue ring, 35 % / 65 % lightness).
 export default lookPage('leica-classic', {

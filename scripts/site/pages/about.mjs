@@ -6,7 +6,7 @@ export default {
   hub: null,
   priority: 0.6,
   changefreq: 'monthly',
-  updated: '2026-11-20',
+  updated: '2026-12-19',
   image: '/photos/home-desktop.jpg',
   jsonLd: (lang) => [
     orgLd(),
@@ -19,7 +19,7 @@ export default {
           : 'A browser photo editor that runs a complete RAW pipeline locally.',
       path: lang === 'zh' ? '/about' : '/en/about',
       image: '/photos/home-desktop.jpg',
-      updated: '2026-11-20',
+      updated: '2026-12-19',
       hub: lang === 'zh' ? '关于' : 'About',
     }),
   ],

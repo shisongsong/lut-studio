@@ -10,7 +10,7 @@ export default lookPage('fuji-astia-100f', {
     goodFor: ['人像与肤色：微洋红让皮肤显得更健康，又不会像暖调那样发黄', '阴天或柔和光线的日常记录', '想要「干净但有一点粉调」而不是「暖」的场景'],
     differs: '和富士 Provia 100F 比：Provia 的对比更陡（斜率 1.10）、阴影偏冷（b* −2.4）、颜色更实；Astia 几乎是中性对比，阴影带一点洋红而不是青。和富士 Pro 400H 比：Pro 400H 的错色更明显（薄荷绿阴影、粉高光）且对比更低（1.04）；Astia 的偏色只到「微粉」，更接近一支中性片。',
     faq: [
-      ['这是富士官方的 Astia 数据吗？', '不是。这是为本站写的原创配方，风格上参考 Astia 100F 的人像观感；不含胶片扫描数据，也不含厂商发布的 LUT。上面的数字是 `node scripts/profile-cube.mjs` 对导出的 .cube 实测得到的行为。'],
+      ['这是富士官方的 Astia 数据吗？', '不是。这是为本站写的原创配方，风格上参考 Astia 100F 的人像观感；不含胶片扫描数据，也不含厂商发布的 LUT。上面的数字是对导出 .cube 实测得到的行为。'],
       ['页面标签写「低反差」，实测却只有 1.00？', '是的，标签写的是设计意图，实测对比与中性持平（斜率 1.00）。它看起来「柔」主要来自浅 S 曲线、抬黑 +0.010 和微洋红，而不是把反差压下去。我们按实测写文案，所以这里把差别说清楚。'],
       ['能用在 Premiere 或 Resolve 吗？', '可以。下载的 .cube 是标准 33³ LUT，按页面里的路径导入即可。Lightroom Classic 不能直接读 .cube，需要先用 Photoshop 的 Camera Raw 包成配置文件。'],
     ],
@@ -20,7 +20,7 @@ export default lookPage('fuji-astia-100f', {
     goodFor: ['Portraits and skin: the faint magenta makes skin look healthy without the yellow of a warm look', 'Overcast or soft-light everyday shots', 'Scenes that should be clean with a hint of pink rather than warm'],
     differs: 'Against Fujifilm Provia 100F: Provia is steeper (slope 1.10), cools the shadows (b* −2.4) and keeps colour more solid; Astia is near-neutral in contrast and puts a little magenta, not cyan, in the shadows. Against Fujifilm Pro 400H: Pro 400H splits much harder (mint shadows, pink highlights) and is lower in contrast (1.04); Astia’s cast only reaches “faint pink”, closer to a neutral film.',
     faq: [
-      ['Is this official Fujifilm Astia data?', 'No. It is an original recipe written for this site, inspired by how Astia 100F renders people; it contains no film-scan data and no vendor-published LUT. The numbers come from `node scripts/profile-cube.mjs` run on the exported .cube.'],
+      ['Is this official Fujifilm Astia data?', 'No. It is an original recipe written for this site, inspired by how Astia 100F renders people; it contains no film-scan data and no vendor-published LUT. The numbers come from measuring the exported .cube.'],
       ['The tag says “low contrast” but it measures 1.00?', 'Correct — the tag describes the intent, while the measurement shows contrast equal to neutral (slope 1.00). The softness comes from the shallow S-curve, the +0.010 lift and the faint magenta, not from flattening contrast. This page describes what the file does, so the difference is stated here.'],
       ['Does it work in Premiere or Resolve?', 'Yes. The downloaded .cube is a standard 33³ LUT; import it using the paths on this page. Lightroom Classic cannot open a .cube directly — package it as a Camera Raw profile in Photoshop first.'],
     ],

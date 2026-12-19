@@ -124,7 +124,7 @@ export default {
   kind: 'guide',
   priority: 0.6,
   changefreq: 'monthly',
-  updated: '2026-11-19',
+  updated: '2026-12-19',
   readMinutes: 6,
   image: '/photos/home-desktop.jpg',
   jsonLd: (lang) => [
@@ -137,7 +137,7 @@ export default {
           : 'Thirteen answers about the browser RAW editor: uploads, formats, LUT size, .cube import, log input, export, phones, offline use, batch and license.',
       path: lang === 'zh' ? '/faq' : '/en/faq',
       image: '/photos/home-desktop.jpg',
-      updated: '2026-11-19',
+      updated: '2026-12-19',
       hub: lang === 'zh' ? '常见问题' : 'FAQ',
     }),
   ],

@@ -413,9 +413,9 @@ function supportDialogHtml(lang) {
         .map((channel) => {
           const inner = `${
             channel.image
-              ? `<img src="${esc(channel.image)}" alt="${esc(channel.label)}" loading="lazy">`
+              ? `<img src="${esc(channel.image)}" alt="${esc((lang === 'en' && channel.labelEn) || channel.label)}" loading="lazy">`
               : ''
-          }<b>${esc(channel.label)}</b><span>${esc(channel.note?.[lang] || channel.note?.zh || '')}</span>`;
+          }<b>${esc((lang === 'en' && channel.labelEn) || channel.label)}</b><span>${esc(channel.note?.[lang] || channel.note?.zh || '')}</span>`;
           if (!channel.href) return `<div class="support-link${channel.image ? ' with-image' : ''}" data-support-channel="${esc(channel.id)}">${inner}</div>`;
           const external = /^https?:/i.test(channel.href);
           return `<a class="support-link" href="${esc(channel.href)}" data-support-channel="${esc(channel.id)}"${
