@@ -245,8 +245,30 @@
     try { return Number(n).toLocaleString('en-US'); } catch (e) { return String(n); }
   }
 
+  var STATS_CACHE_KEY = 'lut.stats.v1';
+
+  function readStatsCache() {
+    try {
+      var raw = localStorage.getItem(STATS_CACHE_KEY);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      if (saved && saved.data && saved.data.ok) return saved.data;
+    } catch (e) { /* storage unavailable */ }
+    return null;
+  }
+
+  function writeStatsCache(data) {
+    try { localStorage.setItem(STATS_CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* ignore */ }
+  }
+
+  function finishRankLoading() {
+    var loading = document.querySelector('[data-look-rank-loading]');
+    if (loading) loading.hidden = true;
+  }
+
   function applyStats(data) {
     if (!data || !data.ok) return;
+    finishRankLoading();
     var counts = data.looks && typeof data.looks === 'object' ? data.looks : {};
     var packClicks = data.pack && Number(data.pack.clicks) || 0;
     var packEls = document.querySelectorAll('[data-stat-pack-count]');
@@ -339,10 +361,17 @@
 
   function loadStats() {
     if (!document.querySelector('[data-stat-pack-count], [data-look-count], [data-look-rank]')) return;
+    var cached = readStatsCache();
+    if (cached) applyStats(cached);
     fetch('/api/stats', { credentials: 'omit' })
       .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) { if (data) applyStats(data); })
-      .catch(function () { /* counters are optional */ });
+      .then(function (data) {
+        if (data && data.ok) {
+          writeStatsCache(data);
+          applyStats(data);
+        } else if (!cached) finishRankLoading();
+      })
+      .catch(function () { if (!cached) finishRankLoading(); });
   }
 
   loadStats();
