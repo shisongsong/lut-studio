@@ -118,6 +118,8 @@ a.tbtn{text-decoration:none}
 .look-no{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--muted);flex:none}
 .look-name{min-width:0;display:flex;align-items:baseline;gap:8px}
 .look-name h1{margin:0;font-size:14px;font-weight:450;letter-spacing:.01em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look-name h1 a{color:inherit;text-decoration:none;display:inline-block;vertical-align:baseline}
+.look-name h1 a[href]:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .look-name .en{font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
 .look-name .cat{color:var(--accent);transition:color .3s}
 .hint{font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--faint);white-space:nowrap;opacity:.75}
@@ -138,7 +140,7 @@ a.tbtn{text-decoration:none}
 .film{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0 2px;cursor:grab;scroll-snap-type:x proximity}
 .film::-webkit-scrollbar{display:none}
 .film.drag{cursor:grabbing}
-.chip{flex:none;width:92px;scroll-snap-align:center;text-align:left;position:relative;opacity:.72;transition:opacity .18s,transform .25s cubic-bezier(.2,0,0,1)}
+.chip{flex:none;width:92px;scroll-snap-align:center;text-align:left;position:relative;opacity:.72;transition:opacity .18s,transform .25s cubic-bezier(.2,0,0,1);cursor:pointer;background:none;border:0;color:inherit;text-decoration:none}
 .chip canvas{width:92px;height:61px;object-fit:cover;background:#151517;box-shadow:0 0 0 1px rgba(255,255,255,.12);transition:box-shadow .18s}
 /* Until the LUT pack has arrived a chip shows an animated film-grain skeleton,
    so the strip reads as "loading" instead of "broken". */
@@ -148,7 +150,8 @@ a.tbtn{text-decoration:none}
 .chip .slot-badge{position:absolute;right:4px;top:4px;font-family:var(--mono);font-size:6px;line-height:1;padding:2px 3px;background:rgba(10,10,11,.8);color:var(--ink);border:1px solid rgba(255,255,255,.25)}
 .chip .slot-badge.b{color:#141414;background:var(--ink);border-color:var(--ink)}
 .chip .n{position:absolute;left:5px;top:4px;font-family:var(--mono);font-size:7px;letter-spacing:.04em;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.chip .nm{display:block;margin-top:5px;font-family:var(--mono);font-size:8px;letter-spacing:.02em;color:rgba(242,241,236,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
+.chip .nm{display:block;margin-top:5px;font-family:var(--mono);font-size:8px;letter-spacing:.02em;color:rgba(242,241,236,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s;text-decoration:none}
+.chip a.nm:hover{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .chip:hover{opacity:1;transform:translateY(-2px)}
 .chip.on{opacity:1;transform:translateY(-3px)}
 .chip.on canvas{box-shadow:0 0 0 1.5px var(--accent)}
@@ -500,7 +503,7 @@ html.unsupported-browser .browser-fallback{display:block!important}
       <div class="look-copy">
         <span class="look-no mono" id="lookNo">01 / 24</span>
         <div class="look-name">
-          <h1 id="lookName">电影青橙</h1>
+          <h1><a id="lookName" href="/looks/cinema-teal">电影青橙</a></h1>
           <span class="en"><span class="cat" id="lookCat">CINEMA</span> · <span id="lookEn">CINEMA TEAL</span></span>
         </div>
       </div>
@@ -2325,6 +2328,8 @@ function setLookText(){
   el.app.classList.toggle('nolook', state.noLook);
   if (state.noLook) {
     el.lookNo.textContent = '—';
+    el.lookName.removeAttribute('href');
+    el.lookName.removeAttribute('title');
     el.lookName.textContent = t(state.lang, 'original');
     el.lookCat.textContent = t(state.lang, 'developing');
     el.lookEn.textContent = t(state.lang, 'noLook');
@@ -2336,6 +2341,13 @@ function setLookText(){
   const dual = state.dual.enabled;
   el.lookNo.textContent = dual ? 'DUAL' : `${String(all.indexOf(a) + 1).padStart(2, '0')} / ${String(all.length).padStart(2, '0')}`;
   el.lookName.textContent = dual ? `${displayName(a, state.lang)} + ${displayName(b, state.lang)}` : displayName(a, state.lang);
+  if (!dual && !a.imported) {
+    el.lookName.setAttribute('href', lookHref(a));
+    el.lookName.title = state.lang === 'en' ? 'View look details' : '查看这个 look 的详情';
+  } else {
+    el.lookName.removeAttribute('href');
+    el.lookName.removeAttribute('title');
+  }
   el.lookCat.textContent = dual ? t(state.lang, 'dual') : (a.imported ? t(state.lang, 'myLuts') : displayMeta(a, state.lang));
   el.lookEn.textContent = dual ? 'A + B' : (state.lang === 'en' ? `${all.length} LOOKS` : a.en.toUpperCase());
   el.lookName.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,0,0,1)' });
@@ -2549,6 +2561,11 @@ async function removeImported(id){
   if (state.lutsReady) renderFilmThumbs();
 }
 
+function lookHref(look, lang = state.lang){
+  if (!look || look.imported) return null;
+  return `${lang === 'en' ? '/en' : ''}/looks/${look.id}`;
+}
+
 function buildFilm(){
   el.film.innerHTML = '';
   // New chips start as skeletons; whatever was painted before no longer exists.
@@ -2565,15 +2582,25 @@ function buildFilm(){
   orig.addEventListener('click', () => { if (state.dragged) return; selectOriginal(); });
   frag.appendChild(orig);
   all.forEach((look, i) => {
-    const b = document.createElement('button');
+    const b = document.createElement('div');
     b.className = 'chip' + (look.id === state.look ? ' on' : '') + (look.imported ? ' mine' : '');
     b.dataset.id = look.id;
-    b.innerHTML = `<canvas width="156" height="104"></canvas><span class="n">${String(i+1).padStart(2,'0')}</span><span class="nm">${displayName(look, state.lang)}</span>` + (look.imported ? '<span class="del" title="删除">×</span>' : '');
+    b.setAttribute('role', 'button');
+    b.tabIndex = 0;
+    const href = lookHref(look);
+    const name = displayName(look, state.lang);
+    const nameEl = href ? `<a class="nm" href="${href}">${name}</a>` : `<span class="nm">${name}</span>`;
+    b.innerHTML = `<canvas width="156" height="104"></canvas><span class="n">${String(i+1).padStart(2,'0')}</span>${nameEl}` + (look.imported ? '<span class="del" title="删除">×</span>' : '');
     b.classList.add('loading');
     b.addEventListener('click', (e) => {
+      if (e.target.closest('a.nm')) { if (state.dragged) e.preventDefault(); return; }
       if (state.dragged) { e.preventDefault(); return; }
       if (e.target.closest('.del')) { removeImported(look.id); return; }
       selectLook(look.id, state.dual.enabled ? state.activeSlot : 'A');
+    });
+    b.addEventListener('keydown', (e) => {
+      if (e.target !== b) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectLook(look.id, state.dual.enabled ? state.activeSlot : 'A'); }
     });
     frag.appendChild(b);
   });
@@ -3328,7 +3355,13 @@ function applyLang(lang, { persist = true } = {}){
       if (!nm) return;
       if (chip.dataset.id === '__none') { nm.textContent = t(lang, 'original'); return; }
       const look = inventory.find((l) => l.id === chip.dataset.id);
-      if (look) nm.textContent = displayName(look, lang);
+      if (look) {
+        nm.textContent = displayName(look, lang);
+        if (nm.tagName === 'A') {
+          const href = lookHref(look, lang);
+          if (href) nm.setAttribute('href', href); else nm.removeAttribute('href');
+        }
+      }
     });
   } else {
     buildFilm();

@@ -26,25 +26,21 @@ export default {
     title: 'Lightroom 专用 LUT 安装包（预约）',
     description: 'Lightroom Classic 和移动端不能直接读 .cube。我们正在整理 64 款 look 的 .xmp 配置文件安装包，可留下邮箱或微信接收预约通知。',
     kicker: 'Lightroom',
-    h1: 'Lightroom 读不了 .cube，先试一支免费的 Lightroom 样本',
-    lede: '免费的 64 款 LUT 是标准 .cube 文件，Lightroom Classic 和 Lightroom 移动端都不能直接导入。我们已经把现有 look 做成 Lightroom 可用的样本：手机端用 DNG 载入并保存为预设，电脑端/配置文件用 .xmp；先放出一支免费的徕卡经典，测试通过后再整理完整 64 款。',
+    h1: 'Lightroom 读不了 .cube，试一支内嵌 LUT 的预设',
+    lede: '免费的 64 款 LUT 是标准 .cube 文件，Lightroom Classic 和 Lightroom 移动端都不能直接导入。我们正在验证一种内嵌 32³ LUT 表的标准预设 .xmp，先放出一支徕卡经典样本；确认能生效后再考虑做完整 64 款。',
     body: `<h2 id="why">为什么 Lightroom 需要单独的包</h2>
 <p>Lightroom 读的是配置文件（<code>.xmp</code> / <code>.dcp</code>）和预设，不是 <code>.cube</code>。现在要把本站的 LUT 放进 Lightroom，需要在有 Photoshop 的电脑上用 Camera Raw 的 Create Profile 把每个 <code>.cube</code> 包成配置文件，再导入 Lightroom，桌面版才会同步到手机。64 款一支一支做，步骤多，而且手机上单独完不成。</p>
 <p>具体的手动路线在<a href="/guides/install-lut">LUT 安装指南</a>的 Lightroom Classic 一行；手机端能不能用 <code>.cube</code> 的核对结论在<a href="/guides/lut-on-phone">手机端指南</a>。</p>
 
-<h2 id="sample">先试一支免费的徕卡经典</h2>
-<p><strong>手机 Lightroom（Android / iPhone / iPad）请用 DNG 样本。</strong>安卓 Lightroom 虽然能导入独立 .xmp 配置文件，但可能不渲染其中的 LUT 表，出现“找得到但没效果”；DNG 载入是手机端验证过的方式。</p>
-<p><strong>手机步骤（推荐）：</strong></p>
+<h2 id="sample">试一支内嵌 LUT 的 Lightroom 预设</h2>
+<p>这是标准的 Lightroom <strong>预设（PresetType Normal）</strong>，不是配置文件；里面内嵌了 32³ 颜色表，导入后会直接出现在「预设 / Presets → 你的 / Yours」里。</p>
 <ol>
-  <li>下载 <code>leica-classic.dng</code> 到手机（约 1.3 MB）。</li>
-  <li>在 Lightroom 里像普通照片一样把它添加/导入，打开它，应该已经带上徕卡经典效果。</li>
-  <li>点右上角「…」→「创建预设 / Create Preset」，确认勾选「配置文件 / Profile」，保存到「你的 / Yours」。</li>
-  <li>之后在任意照片的「预设 → 你的」里套用；强度用预设下方的滑块调。</li>
+  <li>下载 <code>leica-classic-preset.xmp</code>。</li>
+  <li>手机：打开照片 → 预设 → 你的 → 选项（…）→ 导入预设，选它；电脑：文件 → 导入配置文件和预设。</li>
+  <li>在「你的」里找到 <strong>Leica Classic</strong>，套用到一张正常照片上。</li>
 </ol>
-<p><a class="btn" href="/download/lightroom/leica-classic.dng?v=1" download data-track="lightroom_dng_sample">下载手机 DNG 样本（徕卡经典）</a></p>
-<p><strong>电脑 / 配置文件路线：</strong>Lightroom Classic / Camera Raw 用 <code>leica-classic.xmp</code> 配置文件（Profile，不是预设）：在 Profile Browser 里导入配置文件，或把 .xmp 放到 Camera Raw 的 Settings 文件夹后重启 Lightroom；它会在 Develop → Basic → Profile Browser 的「LUT ARCHIVE」组里（名字是「Leica Classic」）。</p>
-<p><a class="btn secondary" href="/download/lightroom/leica-classic.xmp?v=3" download data-track="lightroom_sample">下载 .xmp 配置文件样本（电脑/配置文件名）</a></p>
-<p class="note"><code>.xmp</code> 是配置文件、不是预设；<code>DNG</code> 是给手机 Lightroom 用的“载入样本”，导入后保存为预设即可反复套用。两者和免费 .cube 是同一条 look。</p>
+<p><a class="btn" href="/download/lightroom/leica-classic-preset.xmp?v=1" download data-track="lightroom_preset_sample">下载 Leica Classic 预设（.xmp）</a></p>
+<p class="note">只应改变颜色；如果套到正常照片上仍然完全没有颜色变化，说明这台设备/这个版本的 Lightroom 忽略了内嵌 LUT 表，我们会撤下 Lightroom 安装包方案。</p>
 
 <h2 id="what">正在准备什么</h2>
 <ul>
@@ -76,10 +72,9 @@ export default {
 <p>相关：<a href="/download">下载 64 款 LUT</a> · <a href="/looks">全部 look 目录</a> · <a href="/guides/install-lut">LUT 安装指南</a> · <a href="/guides/lut-on-phone">手机端指南</a> · <a href="/privacy">隐私政策</a></p>`,
     faq: [
       ['免费的 64 款 LUT 会变成收费吗？', '不会。现有 .cube 包继续免费、MIT 许可、不注册下载；Lightroom 安装包如果做出来，会是可选的省事版本。'],
-      ['Lightroom 安装包现在能买吗？', '还不能。现在先放出一支免费的 .xmp 样本（徕卡经典）用来核对格式和显示；完整 64 款安装包仍在预约阶段，测试通过前不收款。'],
-      ['免费 .xmp 样本和免费 .cube 包有什么区别？', '数据相同，都是同一支 33³ LUT；.xmp 是 Lightroom/相机原始数据直接导入的配置文件，.cube 给 Resolve、Premiere、Photoshop 等软件用。'],
-      ['手机 Lightroom 应该用 DNG 还是 .xmp？', '手机（Android / iPhone / iPad）优先用 DNG 样本：当照片导入，打开后创建预设并勾选“配置文件”，就能在 Presets → 你的 里反复用。安卓上独立 .xmp 配置文件可能显示但 LUT 不生效，iPhone 还不能直接导入配置文件。'],
-      ['我在手机 Lightroom 里用「导入预设」导入了，为什么找不到？', '因为它是配置文件（Profile），不是预设（Preset），不会出现在 Presets 里。Android 请在 Edit → Profiles → 选项 → Import Profiles 导入并在 Profiles 的 LUT ARCHIVE 组里找；iPhone/iPad 当前不支持直接导入配置文件，需要用桌面云版或 Android 版同账号导入后同步。'],
+      ['Lightroom 安装包现在能买吗？', '还不能。现在只放出一支内嵌 LUT 的标准预设样本（徕卡经典）用于验证；确认在 Lightroom 里能生效前不收款，也不会当作成品出售。'],
+      ['免费 .xmp 预设和免费 .cube 包有什么区别？', '数据来自同一支 LUT（源 cube 为 33³，预设里重采样为 Lightroom 支持上限 32³）；预设给 Lightroom，.cube 给 Resolve、Premiere、Photoshop 等软件用。'],
+      ['手机 Lightroom 能用这个预设吗？', '正在验证：下载 leica-classic-preset.xmp，用「预设 → 你的 → … → 导入预设」导入，再套到一张正常照片上；如果仍然完全没有颜色变化，说明这个版本忽略了内嵌 LUT 表。'],
       ['为什么 Lightroom 不能直接用 .cube？', 'Lightroom 读的是配置文件和预设（.xmp / .dcp），不读 .cube。常规路线是在带 Photoshop 的桌面用 Camera Raw 把 LUT 包成配置文件，再让 Lightroom 同步到手机。'],
       ['留下联系方式会收到什么？', '只会在 Lightroom 安装包有进展或确认上线时通知你；不会用于广告，也不会转给第三方，离开方式见隐私政策。'],
     ],
@@ -88,25 +83,21 @@ export default {
     title: 'Lightroom LUT profiles: join the waitlist',
     description: 'Lightroom Classic and mobile cannot import .cube directly. Join the waitlist for a packaged .xmp profile set for the 64 looks, with installation notes.',
     kicker: 'LIGHTROOM',
-    h1: 'Lightroom cannot read .cube — try a free Lightroom sample',
-    lede: 'The free 64 LUTs are standard .cube files, and neither Lightroom Classic nor Lightroom mobile imports them directly. We have packaged existing looks as Lightroom-ready samples: on mobile, a DNG carrier that you save as a preset; on desktop/profiles, an .xmp. One free Leica Classic sample is out now; once it checks out, the full 64-look pack will follow.',
+    h1: 'Lightroom cannot read .cube — try a preset with an embedded LUT',
+    lede: 'The free 64 LUTs are standard .cube files, and neither Lightroom Classic nor Lightroom mobile imports them directly. We are testing a standard preset .xmp with an embedded 32³ LUT table, starting with one Leica Classic sample; if it works, the full 64-look pack can follow.',
     body: `<h2 id="why">Why Lightroom needs a separate pack</h2>
 <p>Lightroom reads profiles (<code>.xmp</code> / <code>.dcp</code>) and presets, not <code>.cube</code>. To use a LUT from this site in Lightroom today you need a desktop with Photoshop: run Camera Raw's Create Profile on each <code>.cube</code>, save the resulting profile, import it into Lightroom, and let desktop sync it to mobile. Doing that for 64 looks one by one is a lot of steps, and it cannot be completed on a phone alone.</p>
 <p>The manual route is in the Lightroom Classic row of the <a href="/guides/install-lut">LUT install guide</a>; what phones can and cannot import is covered in the <a href="/guides/lut-on-phone">phone guide</a>.</p>
 
-<h2 id="sample">Try a free Leica Classic sample</h2>
-<p><strong>On Lightroom mobile (Android / iPhone / iPad), use the DNG sample.</strong> Android Lightroom can import a standalone .xmp profile, but may not render its LUT table (it appears in the list but does nothing). The DNG carrier is the mobile-safe route.</p>
-<p><strong>Mobile steps (recommended):</strong></p>
+<h2 id="sample">Try a Lightroom preset with an embedded LUT</h2>
+<p>This is a standard Lightroom <strong>preset (PresetType Normal)</strong>, not a profile. It carries a 32³ colour table inline and lands directly in Presets → Yours after import.</p>
 <ol>
-  <li>Download <code>leica-classic.dng</code> to your phone (about 1.3 MB).</li>
-  <li>Add/import it into Lightroom like a normal photo and open it — it should already have the Leica Classic look.</li>
-  <li>Tap ••• top right → Create Preset, make sure Profile is ticked, and save it under Presets → Yours.</li>
-  <li>Apply it from Presets → Yours on any photo; adjust strength with the slider under the preset.</li>
+  <li>Download <code>leica-classic-preset.xmp</code>.</li>
+  <li>Mobile: open a photo → Presets → Yours → ••• → Import Presets and pick it. Desktop: File → Import Profiles &amp; Presets.</li>
+  <li>Find <strong>Leica Classic</strong> under Yours and apply it to a normal photo.</li>
 </ol>
-<p><a class="btn" href="/download/lightroom/leica-classic.dng?v=1" download data-track="lightroom_dng_sample">Download the mobile DNG sample (Leica Classic)</a></p>
-<p><strong>Desktop / profile route:</strong> in Lightroom Classic / Camera Raw use the <code>leica-classic.xmp</code> profile (not a preset): import it in the Profile Browser, or put the .xmp into the Camera Raw Settings folder and restart Lightroom; it appears under Develop → Basic → Profile Browser → "LUT ARCHIVE" as "Leica Classic".</p>
-<p><a class="btn secondary" href="/download/lightroom/leica-classic.xmp?v=3" download data-track="lightroom_sample">Download the .xmp profile sample (desktop/profile)</a></p>
-<p class="note">The .xmp is a profile, not a preset. The DNG is a carrier photo for mobile Lightroom: import it, save it as a preset, then reuse it. Both contain the same look as the free .cube.</p>
+<p><a class="btn" href="/download/lightroom/leica-classic-preset.xmp?v=1" download data-track="lightroom_preset_sample">Download the Leica Classic preset (.xmp)</a></p>
+<p class="note">It should only change colour. If a normal photo still shows no colour change at all, this Lightroom build ignores the embedded LUT table and we will withdraw the Lightroom pack.</p>
 
 <h2 id="what">What is being prepared</h2>
 <ul>
@@ -138,10 +129,9 @@ export default {
 <p>Related: <a href="/en/download">download the 64 LUTs</a> · <a href="/en/looks">all looks</a> · <a href="/en/guides/install-lut">LUT install guide</a> · <a href="/en/guides/lut-on-phone">phone guide</a> · <a href="/en/privacy">privacy policy</a></p>`,
     faq: [
       ['Will the free 64 LUTs become paid?', 'No. The existing .cube pack stays free, MIT licensed and requires no signup; any Lightroom pack would be an optional convenience version.'],
-      ['Can I buy the Lightroom pack now?', 'Not yet. One free .xmp sample (Leica Classic) is available now to check the format and rendering; the full 64-look pack is still on the waitlist and nothing is charged until it is verified.'],
-      ['What is the difference between the free .xmp sample and the free .cube pack?', 'They contain the same 33³ LUT data. The .xmp is a profile that Lightroom / Camera Raw can load directly; .cube is for Resolve, Premiere, Photoshop and other LUT-capable apps.'],
-      ['Should I use DNG or .xmp on Lightroom mobile?', 'Use the DNG sample on mobile (Android / iPhone / iPad): import it as a photo, open it, Create Preset with Profile ticked, then reuse it from Presets → Yours. A standalone .xmp profile may appear on Android but not render its LUT, and iPhone cannot import profiles directly.'],
-      ['I used Import Presets in Lightroom mobile but cannot find it — why?', 'It is a profile, not a preset, so it never appears under Presets. On Android use Edit → Profiles → options → Import Profiles and look in the LUT ARCHIVE profile group; iPhone/iPad cannot import profiles directly today and need a sync from Lightroom desktop cloud or Android with the same Adobe account.'],
+      ['Can I buy the Lightroom pack now?', 'Not yet. Only one standard preset sample with an embedded LUT (Leica Classic) is available for validation; nothing is charged and it is not sold as a finished pack until it works in Lightroom.'],
+      ['What is the difference between the free .xmp preset and the free .cube pack?', 'Both come from the same LUT (33³ source cube, resampled to Lightroom\'s 32³ table limit); the preset is for Lightroom and .cube is for Resolve, Premiere, Photoshop and other apps.'],
+      ['Does this preset work in Lightroom mobile?', 'Still being validated: download leica-classic-preset.xmp, import it via Presets → Yours → ••• → Import Presets, then apply it to a normal photo; if there is still no colour change, this build ignores embedded LUT tables.'],
       ['Why can Lightroom not use .cube directly?', 'Lightroom reads profiles and presets (.xmp / .dcp), not .cube. The usual route is to package each LUT as a Camera Raw profile on a desktop with Photoshop, then let Lightroom sync it to mobile.'],
       ['What will you send if I leave a contact?', 'Only updates when the Lightroom pack has progress or a confirmed release; never advertising or third-party sharing. See the privacy policy for removal.'],
     ],

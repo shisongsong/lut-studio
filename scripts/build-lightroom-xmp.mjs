@@ -49,18 +49,36 @@ function parseCube(text) {
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const nop = (i, n) => Math.floor((i * 0xffff + Math.floor(n / 2)) / (n - 1));
+// Lightroom's DNG RGB table reader tops out at 32 divisions per side; a 33^3
+// cube must be resampled to 32^3 or Lightroom lists the profile but ignores the
+// look table (only base raw rendering changes remain).
+const LR_TABLE_DIVISIONS = 32;
+
+function sampleCube(cube, r, g, b, c) {
+  const n = cube.size, v = cube.values;
+  const x = clamp(r) * (n - 1), y = clamp(g) * (n - 1), z = clamp(b) * (n - 1);
+  const x0 = Math.min(Math.floor(x), n - 2), y0 = Math.min(Math.floor(y), n - 2), z0 = Math.min(Math.floor(z), n - 2);
+  const tx = x - x0, ty = y - y0, tz = z - z0;
+  const at = (ix, iy, iz) => v[((iz * n + iy) * n + ix) * 3 + c];
+  const c00 = at(x0, y0, z0) * (1 - tx) + at(x0 + 1, y0, z0) * tx;
+  const c10 = at(x0, y0 + 1, z0) * (1 - tx) + at(x0 + 1, y0 + 1, z0) * tx;
+  const c01 = at(x0, y0, z0 + 1) * (1 - tx) + at(x0 + 1, y0, z0 + 1) * tx;
+  const c11 = at(x0, y0 + 1, z0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1, z0 + 1) * tx;
+  const c0 = c00 * (1 - ty) + c10 * ty;
+  const c1 = c01 * (1 - ty) + c11 * ty;
+  return c0 * (1 - tz) + c1 * tz;
+}
 
 function tableBytes(cube) {
-  const { size: n, values } = cube;
+  const n = LR_TABLE_DIVISIONS;
   const body = Buffer.alloc(n * n * n * 6);
   let o = 0;
   for (let ri = 0; ri < n; ri++) {
     for (let gi = 0; gi < n; gi++) {
       for (let bi = 0; bi < n; bi++) {
-        const idx = ((bi * n + gi) * n + ri) * 3;
         const ids = [nop(ri, n), nop(gi, n), nop(bi, n)];
         for (let c = 0; c < 3; c++) {
-          const q = Math.round(clamp(values[idx + c]) * 65535);
+          const q = Math.round(clamp(sampleCube(cube, ri / (n - 1), gi / (n - 1), bi / (n - 1), c)) * 65535);
           const delta = (q - ids[c] + 65536) & 0xffff;
           body.writeUInt16LE(delta, o);
           o += 2;
@@ -165,6 +183,94 @@ function xmpForLook(look) {
 `;
 }
 
+
+function presetXmpForLook(look) {
+  const cube = parseCube(readFileSync(join(SRC, `${look.id}.cube`), 'utf8'));
+  const data = tableBytes(cube);
+  const md5 = createHash('md5').update(data).digest('hex').toUpperCase();
+  const presetUuid = createHash('md5').update(`lut-studio:preset:${look.id}`).digest('hex').toUpperCase();
+  const lookUuid = createHash('md5').update(`lut-studio:look:${look.id}`).digest('hex').toUpperCase();
+  const encoded = b85Encode(Buffer.concat([(() => { const b = Buffer.alloc(4); b.writeUInt32LE(data.length, 0); return b; })(), deflateSync(data, { level: 9 })]));
+  const name = xmlEsc(look.en);
+  const description = xmlEsc(`${look.en} · ${look.tag} · original recipe, MIT`);
+  return `<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 7.0-c000 1.000000, 0000/00/00-00:00:00        ">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:PresetType="Normal"
+   crs:Cluster="LUT ARCHIVE"
+   crs:UUID="${presetUuid}"
+   crs:SupportsAmount2="True"
+   crs:SupportsAmount="True"
+   crs:SupportsColor="True"
+   crs:SupportsMonochrome="True"
+   crs:SupportsHighDynamicRange="True"
+   crs:SupportsNormalDynamicRange="True"
+   crs:SupportsSceneReferred="True"
+   crs:SupportsOutputReferred="True"
+   crs:RequiresRGBTables="False"
+   crs:CameraModelRestriction=""
+   crs:Copyright=""
+   crs:ContactInfo=""
+   crs:Version="14.3"
+   crs:ProcessVersion="11.0"
+   crs:Table_${md5}="${encoded}"
+   crs:HasSettings="True">
+   <crs:Name>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">${name}</rdf:li>
+    </rdf:Alt>
+   </crs:Name>
+   <crs:ShortName>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default"/>
+    </rdf:Alt>
+   </crs:ShortName>
+   <crs:SortName>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default"/>
+    </rdf:Alt>
+   </crs:SortName>
+   <crs:Group>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">LUT ARCHIVE</rdf:li>
+    </rdf:Alt>
+   </crs:Group>
+   <crs:Description>
+    <rdf:Alt>
+     <rdf:li xml:lang="x-default">${description}</rdf:li>
+    </rdf:Alt>
+   </crs:Description>
+   <crs:Look>
+    <rdf:Description
+     crs:Name="${name}"
+     crs:Amount="1.000000"
+     crs:UUID="${lookUuid}"
+     crs:SupportsAmount="true"
+     crs:SupportsMonochrome="false"
+     crs:SupportsOutputReferred="true"
+     crs:Copyright="">
+     <crs:Group>
+      <rdf:Alt>
+       <rdf:li xml:lang="x-default">LUT ARCHIVE</rdf:li>
+      </rdf:Alt>
+     </crs:Group>
+     <crs:Parameters>
+      <rdf:Description
+       crs:Version="14.3"
+       crs:ProcessVersion="11.0"
+       crs:ConvertToGrayscale="False"
+       crs:RGBTable="${md5}"
+       crs:RGBTableAmount="1"/>
+     </crs:Parameters>
+    </rdf:Description>
+   </crs:Look>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+`;
+}
+
 function writeLook(look, outDir) {
   mkdirSync(outDir, { recursive: true });
   const path = join(outDir, `${look.id}.xmp`);
@@ -175,7 +281,11 @@ function writeLook(look, outDir) {
 const sample = LOOKS.find((l) => l.id === SAMPLE_ID);
 if (!sample) throw new Error('sample look missing');
 const samplePath = writeLook(sample, PUBLIC_OUT);
+mkdirSync(PUBLIC_OUT, { recursive: true });
+const presetPath = join(PUBLIC_OUT, `${SAMPLE_ID}-preset.xmp`);
+writeFileSync(presetPath, presetXmpForLook(sample));
 console.log(`sample: ${samplePath}`);
+console.log(`preset: ${presetPath}`);
 
 if (!SAMPLE_ONLY) {
   for (const look of LOOKS) {

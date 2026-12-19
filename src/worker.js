@@ -464,6 +464,10 @@ async function enforceDownloadLimit(request, env) {
   if (request.method !== 'GET') return null;
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/download/')) return null;
+  // Lightroom sample/profile files are tiny funnel assets: mobile browsers and
+  // download managers often retry them, so they must never consume or be hit by
+  // the per-IP download limit (the 64-LUT zip and individual .cube still are).
+  if (url.pathname.startsWith('/download/lightroom/')) return null;
   const ip = request.headers.get('CF-Connecting-IP');
   if (!ip || !env.DB) return null;
   const key = await hashDownloadKey(ip, url.pathname);
@@ -647,6 +651,14 @@ async function route(request, env, ctx, url, path, versions) {
       // file instead of rendering the table in a tab.
       if (/^\/download\/cubes\/[a-z0-9-]+\.cube$/.test(path)) {
         headers['content-type'] = 'text/plain; charset=utf-8';
+        headers['content-disposition'] = `attachment; filename="${path.split('/').pop()}"`;
+      }
+      if (/^\/download\/lightroom\/[a-z0-9-]+\.dng$/.test(path)) {
+        headers['content-type'] = 'image/x-adobe-dng';
+        headers['content-disposition'] = `attachment; filename="${path.split('/').pop()}"`;
+      }
+      if (/^\/download\/lightroom\/[a-z0-9-]+\.xmp$/.test(path)) {
+        headers['content-type'] = 'application/rdf+xml; charset=utf-8';
         headers['content-disposition'] = `attachment; filename="${path.split('/').pop()}"`;
       }
       return withHeaders(response, headers);

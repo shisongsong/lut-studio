@@ -42,7 +42,7 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "Lightroom cannot read .cube — try a free Lightroom sample",
+      "name": "Lightroom cannot read .cube — try a preset with an embedded LUT",
       "item": "https://lut.openanthropic.com/en/lightroom"
     }
   ]
@@ -91,31 +91,23 @@
       "name": "Can I buy the Lightroom pack now?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not yet. One free .xmp sample (Leica Classic) is available now to check the format and rendering; the full 64-look pack is still on the waitlist and nothing is charged until it is verified."
+        "text": "Not yet. Only one standard preset sample with an embedded LUT (Leica Classic) is available for validation; nothing is charged and it is not sold as a finished pack until it works in Lightroom."
       }
     },
     {
       "@type": "Question",
-      "name": "What is the difference between the free .xmp sample and the free .cube pack?",
+      "name": "What is the difference between the free .xmp preset and the free .cube pack?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "They contain the same 33³ LUT data. The .xmp is a profile that Lightroom / Camera Raw can load directly; .cube is for Resolve, Premiere, Photoshop and other LUT-capable apps."
+        "text": "Both come from the same LUT (33³ source cube, resampled to Lightroom's 32³ table limit); the preset is for Lightroom and .cube is for Resolve, Premiere, Photoshop and other apps."
       }
     },
     {
       "@type": "Question",
-      "name": "Should I use DNG or .xmp on Lightroom mobile?",
+      "name": "Does this preset work in Lightroom mobile?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Use the DNG sample on mobile (Android / iPhone / iPad): import it as a photo, open it, Create Preset with Profile ticked, then reuse it from Presets → Yours. A standalone .xmp profile may appear on Android but not render its LUT, and iPhone cannot import profiles directly."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "I used Import Presets in Lightroom mobile but cannot find it — why?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It is a profile, not a preset, so it never appears under Presets. On Android use Edit → Profiles → options → Import Profiles and look in the LUT ARCHIVE profile group; iPhone/iPad cannot import profiles directly today and need a sync from Lightroom desktop cloud or Android with the same Adobe account."
+        "text": "Still being validated: download leica-classic-preset.xmp, import it via Presets → Yours → ••• → Import Presets, then apply it to a normal photo; if there is still no colour change, this build ignores embedded LUT tables."
       }
     },
     {
@@ -341,28 +333,24 @@ a.rank-name:hover{color:var(--accent)}
 </div></header>
 <article class="wrap">
 <div class="wrap">
-  <p class="crumbs"><a href="/">Home</a><span>/</span>Lightroom cannot read .cube — try a free Lightroom sample</p><p class="kicker">LIGHTROOM</p>
-  <h1>Lightroom cannot read .cube — try a free Lightroom sample</h1>
-  <p class="lede">The free 64 LUTs are standard .cube files, and neither Lightroom Classic nor Lightroom mobile imports them directly. We have packaged existing looks as Lightroom-ready samples: on mobile, a DNG carrier that you save as a preset; on desktop/profiles, an .xmp. One free Leica Classic sample is out now; once it checks out, the full 64-look pack will follow.</p>
+  <p class="crumbs"><a href="/">Home</a><span>/</span>Lightroom cannot read .cube — try a preset with an embedded LUT</p><p class="kicker">LIGHTROOM</p>
+  <h1>Lightroom cannot read .cube — try a preset with an embedded LUT</h1>
+  <p class="lede">The free 64 LUTs are standard .cube files, and neither Lightroom Classic nor Lightroom mobile imports them directly. We are testing a standard preset .xmp with an embedded 32³ LUT table, starting with one Leica Classic sample; if it works, the full 64-look pack can follow.</p>
   <p class="crumbs"><span>Updated 2026-12-17</span></p>
 </div>
 <h2 id="why">Why Lightroom needs a separate pack</h2>
 <p>Lightroom reads profiles (<code>.xmp</code> / <code>.dcp</code>) and presets, not <code>.cube</code>. To use a LUT from this site in Lightroom today you need a desktop with Photoshop: run Camera Raw's Create Profile on each <code>.cube</code>, save the resulting profile, import it into Lightroom, and let desktop sync it to mobile. Doing that for 64 looks one by one is a lot of steps, and it cannot be completed on a phone alone.</p>
 <p>The manual route is in the Lightroom Classic row of the <a href="/guides/install-lut">LUT install guide</a>; what phones can and cannot import is covered in the <a href="/guides/lut-on-phone">phone guide</a>.</p>
 
-<h2 id="sample">Try a free Leica Classic sample</h2>
-<p><strong>On Lightroom mobile (Android / iPhone / iPad), use the DNG sample.</strong> Android Lightroom can import a standalone .xmp profile, but may not render its LUT table (it appears in the list but does nothing). The DNG carrier is the mobile-safe route.</p>
-<p><strong>Mobile steps (recommended):</strong></p>
+<h2 id="sample">Try a Lightroom preset with an embedded LUT</h2>
+<p>This is a standard Lightroom <strong>preset (PresetType Normal)</strong>, not a profile. It carries a 32³ colour table inline and lands directly in Presets → Yours after import.</p>
 <ol>
-  <li>Download <code>leica-classic.dng</code> to your phone (about 1.3 MB).</li>
-  <li>Add/import it into Lightroom like a normal photo and open it — it should already have the Leica Classic look.</li>
-  <li>Tap ••• top right → Create Preset, make sure Profile is ticked, and save it under Presets → Yours.</li>
-  <li>Apply it from Presets → Yours on any photo; adjust strength with the slider under the preset.</li>
+  <li>Download <code>leica-classic-preset.xmp</code>.</li>
+  <li>Mobile: open a photo → Presets → Yours → ••• → Import Presets and pick it. Desktop: File → Import Profiles &amp; Presets.</li>
+  <li>Find <strong>Leica Classic</strong> under Yours and apply it to a normal photo.</li>
 </ol>
-<p><a class="btn" href="/download/lightroom/leica-classic.dng?v=1" download data-track="lightroom_dng_sample">Download the mobile DNG sample (Leica Classic)</a></p>
-<p><strong>Desktop / profile route:</strong> in Lightroom Classic / Camera Raw use the <code>leica-classic.xmp</code> profile (not a preset): import it in the Profile Browser, or put the .xmp into the Camera Raw Settings folder and restart Lightroom; it appears under Develop → Basic → Profile Browser → "LUT ARCHIVE" as "Leica Classic".</p>
-<p><a class="btn secondary" href="/download/lightroom/leica-classic.xmp?v=3" download data-track="lightroom_sample">Download the .xmp profile sample (desktop/profile)</a></p>
-<p class="note">The .xmp is a profile, not a preset. The DNG is a carrier photo for mobile Lightroom: import it, save it as a preset, then reuse it. Both contain the same look as the free .cube.</p>
+<p><a class="btn" href="/download/lightroom/leica-classic-preset.xmp?v=1" download data-track="lightroom_preset_sample">Download the Leica Classic preset (.xmp)</a></p>
+<p class="note">It should only change colour. If a normal photo still shows no colour change at all, this Lightroom build ignores the embedded LUT table and we will withdraw the Lightroom pack.</p>
 
 <h2 id="what">What is being prepared</h2>
 <ul>

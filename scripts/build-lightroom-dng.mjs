@@ -46,18 +46,33 @@ function parseCube(text) {
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const nop = (i, n) => Math.floor((i * 0xffff + Math.floor(n / 2)) / (n - 1));
+const LR_TABLE_DIVISIONS = 32;
+
+function sampleCube(cube, r, g, b, c) {
+  const n = cube.size, v = cube.values;
+  const x = clamp(r) * (n - 1), y = clamp(g) * (n - 1), z = clamp(b) * (n - 1);
+  const x0 = Math.min(Math.floor(x), n - 2), y0 = Math.min(Math.floor(y), n - 2), z0 = Math.min(Math.floor(z), n - 2);
+  const tx = x - x0, ty = y - y0, tz = z - z0;
+  const at = (ix, iy, iz) => v[((iz * n + iy) * n + ix) * 3 + c];
+  const c00 = at(x0, y0, z0) * (1 - tx) + at(x0 + 1, y0, z0) * tx;
+  const c10 = at(x0, y0 + 1, z0) * (1 - tx) + at(x0 + 1, y0 + 1, z0) * tx;
+  const c01 = at(x0, y0, z0 + 1) * (1 - tx) + at(x0 + 1, y0, z0 + 1) * tx;
+  const c11 = at(x0, y0 + 1, z0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1, z0 + 1) * tx;
+  const c0 = c00 * (1 - ty) + c10 * ty;
+  const c1 = c01 * (1 - ty) + c11 * ty;
+  return c0 * (1 - tz) + c1 * tz;
+}
 
 function tableBytes(cube) {
-  const { size: n, values } = cube;
+  const n = LR_TABLE_DIVISIONS;
   const body = Buffer.alloc(n * n * n * 6);
   let o = 0;
   for (let ri = 0; ri < n; ri++) {
     for (let gi = 0; gi < n; gi++) {
       for (let bi = 0; bi < n; bi++) {
-        const idx = ((bi * n + gi) * n + ri) * 3;
         const ids = [nop(ri, n), nop(gi, n), nop(bi, n)];
         for (let c = 0; c < 3; c++) {
-          const q = Math.round(clamp(values[idx + c]) * 65535);
+          const q = Math.round(clamp(sampleCube(cube, ri / (n - 1), gi / (n - 1), bi / (n - 1), c)) * 65535);
           body.writeUInt16LE((q - ids[c] + 65536) & 0xffff, o);
           o += 2;
         }
