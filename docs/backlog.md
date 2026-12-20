@@ -406,8 +406,24 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-18)
+## Watch (current as of 2026-12-20)
 
+- **Business model pivot 2026-12-19/20 (owner's commits on `main`).** Downloads
+  are now **login-gated** (email or OAuth): `/download/cubes/*` and the zip answer
+  `302 → /login?next=…`; `/login` and `/en/login` exist; account downloads are
+  recorded (tables `users`, `sessions`, `subscriptions`). The pack is advertised
+  as "limited-time free", the `.cube` sources were removed from the repo, the
+  LICENSE changed and the open-source claims were dropped (`5247ac1`); then copy
+  was audited and download counting moved server-side (`4cc5213`, `e777e22`,
+  `06a1182`, `f97…`), and `f04ecde` added the login requirement. Consequences for
+  the daily data: `download_pack` / `look_download` events will now measure
+  *clicks before login*; the real conversion is login → download, which lives in
+  the account tables, not in `events`; the old "never gate the pack" guardrail is
+  void. Also: `fde1e6f` added a TikTok developer verification file. Local git
+  remote `archive` points at a separate history-archive repo — `main` now tracks
+  `origin/main` again (it had been pointed at `archive/main`). Watch the login
+  funnel this week: if signups outpace downloads, the gate is fine; if downloads
+  collapse, the gate is the cause and the owner should know.
 - **Big drop from the parallel session, committed 2026-12-18 (was live before
   that).** All **64 look pages** exist now (sitemap 133 URLs); new `/lightroom`
   page: Lightroom cannot read `.cube`, so it offers a free sample of
@@ -594,7 +610,15 @@ measurable beyond the click.
 ## Guardrails
 
 - Never claim Lightroom equivalence, never fabricate numbers, never add
-  `aggregateRating` without real ratings, never gate the pack behind email.
+  `aggregateRating` without real ratings.
+- **The product changed on 2026-12-19/20 (owner's decision): .cube downloads now
+  require a free email/OAuth login, the pack is "limited-time free", the `.cube`
+  sources were removed from the repo and the open-source/MIT claims were dropped
+  (LICENSE changed).** So the old rule "never gate the pack behind email" and the
+  "no accounts" line in earlier docs are dead — do not restore them. README now
+  says: the editor needs no account, the .cube downloads use a free email login.
+  The privacy page was updated for the accounts; the first-party analytics promise
+  (no cookies, no photo data) still holds for the editor itself.
 - **Never type a count that a list produces.** `/looks/compared` said "12 款"
   in its title, h1, lede, FAQ and JSON-LD for two days while rendering 18 cards,
   because the grid came from `LAUNCHED_LOOK_IDS` and the number was hard-coded
