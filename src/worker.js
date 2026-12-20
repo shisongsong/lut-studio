@@ -1494,12 +1494,13 @@ async function route(request, env, ctx, url, path, versions) {
       const headers = {
         'cache-control': path.startsWith('/download/') ? 'private, no-store' : cacheControlFor(path, url.search, versions),
       };
-      // .cube files are plain text: served as octet-stream Cloudflare will not
-      // compress them (862 KB raw on a throttled link). Declaring text/plain lets
-      // the edge gzip it, and the disposition keeps the browser downloading the
-      // file instead of rendering the table in a tab.
+      // .cube files are plain text, but text/plain makes some mobile browsers
+      // and download managers append ".txt". Serve them as a generic binary
+      // attachment with the exact .cube filename so every device keeps it as
+      // a .cube (the trade-off is no edge gzip for single cubes; the zip stays
+      // compressed and is the normal way to fetch all 64).
       if (/^\/download\/cubes\/[a-z0-9-]+\.cube$/.test(path)) {
-        headers['content-type'] = 'text/plain; charset=utf-8';
+        headers['content-type'] = 'application/octet-stream';
         headers['content-disposition'] = `attachment; filename="${path.split('/').pop()}"`;
       }
       return withHeaders(response, headers);
