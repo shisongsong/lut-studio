@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS events (
   device   TEXT    NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_events_day  ON events(day, name);
+CREATE INDEX IF NOT EXISTS idx_events_name ON events(name);
 CREATE INDEX IF NOT EXISTS idx_events_vid  ON events(day, vid);
 
 -- One row per pageview, emitted on pagehide: this is the field data that says

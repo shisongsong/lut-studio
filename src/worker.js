@@ -257,7 +257,7 @@ async function handleStats(request, env) {
   if (!env.DB) return jsonResponse({ ok: false }, 503);
 
   const nowMs = Date.now();
-  if (statsCache.data && nowMs - statsCache.at < 60 * 1000) {
+  if (statsCache.data && nowMs - statsCache.at < 300 * 1000) {
     return jsonResponse(statsCache.data, 200, 'public, max-age=60');
   }
 
@@ -296,7 +296,7 @@ async function handleStats(request, env) {
       updatedAt: new Date().toISOString(),
     };
     statsCache = { at: nowMs, data };
-    return jsonResponse(data, 200, 'public, max-age=60');
+    return jsonResponse(data, 200, 'public, max-age=300');
   } catch {
     return jsonResponse({ ok: false }, 500);
   }
