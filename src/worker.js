@@ -262,32 +262,43 @@ async function handleStats(request, env) {
   }
 
   try {
-    const [oldPackResult, newPackResult, oldLookResult, newLookResult] = await Promise.all([
-      env.DB.prepare("SELECT COUNT(DISTINCT vid) AS people FROM events WHERE name = 'download_pack'").all(),
-      env.DB.prepare(
-        "SELECT COUNT(*) AS clicks, COUNT(DISTINCT vid) AS people FROM events WHERE name = 'pack_downloaded'"
-      ).all(),
-      env.DB.prepare(
-        "SELECT json_extract(meta, '$.d') AS look, COUNT(DISTINCT vid) AS n FROM events WHERE name = 'look_download' AND meta != '' GROUP BY look"
-      ).all(),
-      env.DB.prepare(
-        "SELECT json_extract(meta, '$.d') AS look, COUNT(DISTINCT vid) AS n FROM events WHERE name = 'look_downloaded' AND meta != '' GROUP BY look"
-      ).all(),
+    // Small aggregate tables only: no scans of the raw events log on page loads.
+    // download_history holds the one-time historical baseline (unique people);
+    // download_counts has one row per (key, account) with the successful count.
+    const [historyResult, countsResult] = await Promise.all([
+      env.DB.prepare('SELECT key, people FROM download_history').all(),
+      env.DB.prepare('SELECT key, SUM(n) AS clicks, COUNT(*) AS people FROM download_counts GROUP BY key').all(),
     ]);
-    const oldPack = (oldPackResult.results && oldPackResult.results[0]) || {};
-    const newPack = (newPackResult.results && newPackResult.results[0]) || {};
-    const oldPeople = Number(oldPack.people) || 0;
-    const newPeople = Number(newPack.people) || 0;
+    const history = {};
+    for (const row of historyResult.results || []) {
+      if (typeof row.key === 'string') history[row.key] = Number(row.people) || 0;
+    }
+    const counts = {};
+    for (const row of countsResult.results || []) {
+      if (typeof row.key === 'string') {
+        counts[row.key] = { clicks: Number(row.clicks) || 0, people: Number(row.people) || 0 };
+      }
+    }
+    const oldPeople = history.pack || 0;
+    const newPack = counts.pack || { clicks: 0, people: 0 };
+    const newPeople = newPack.people;
     const looks = {};
-    for (const rows of [oldLookResult.results || [], newLookResult.results || []]) {
-      for (const row of rows) {
-        if (row.look && /^[a-z0-9-]+$/.test(row.look)) looks[row.look] = (looks[row.look] || 0) + (Number(row.n) || 0);
+    for (const [key, people] of Object.entries(history)) {
+      if (key.startsWith('look:')) {
+        const id = key.slice(5);
+        if (/^[a-z0-9-]+$/.test(id)) looks[id] = (looks[id] || 0) + people;
+      }
+    }
+    for (const [key, value] of Object.entries(counts)) {
+      if (key.startsWith('look:')) {
+        const id = key.slice(5);
+        if (/^[a-z0-9-]+$/.test(id)) looks[id] = (looks[id] || 0) + value.people;
       }
     }
     const data = {
       ok: true,
       pack: {
-        clicks: Number(newPack.clicks) || 0,
+        clicks: newPack.clicks,
         people: oldPeople + newPeople,
         historicalPeople: oldPeople,
         successfulPeople: newPeople,
@@ -1267,6 +1278,20 @@ async function logDownloadSuccess(request, env, pathname, user) {
       .run();
   } catch {
     /* analytics failure must never affect the download */
+  }
+  // Keep the small aggregate used by /api/stats in step with successful
+  // downloads so reading stats never scans the raw events log.
+  try {
+    const statKey = name === 'pack_downloaded' ? 'pack' : (cube ? `look:${cube[1]}` : '');
+    const statVid = user && user.id ? String(user.id) : vid;
+    if (statKey && env.DB) {
+      await env.DB.prepare(
+        `INSERT INTO download_counts (key, vid, n, updated_at) VALUES (?, ?, 1, ?)
+         ON CONFLICT(key, vid) DO UPDATE SET n = n + 1, updated_at = excluded.updated_at`
+      ).bind(statKey, statVid, now).run();
+    }
+  } catch {
+    /* aggregate update must never affect the download */
   }
 }
 

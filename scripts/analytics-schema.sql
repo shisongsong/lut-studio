@@ -165,3 +165,22 @@ CREATE TABLE IF NOT EXISTS oauth_pending (
   expires_at       INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_oauth_pending_expires ON oauth_pending(expires_at);
+
+
+-- Download statistics aggregates. /api/stats reads only these small tables.
+-- download_history: one-time historical baseline of unique people, keyed by
+-- 'pack' or 'look:<id>'. download_counts: one row per (key, signed-in account)
+-- with the number of successful downloads; populated on every success.
+CREATE TABLE IF NOT EXISTS download_history (
+  key    TEXT PRIMARY KEY,
+  people INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS download_counts (
+  key        TEXT NOT NULL,
+  vid        TEXT NOT NULL,
+  n          INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (key, vid)
+);
+CREATE INDEX IF NOT EXISTS idx_download_counts_key ON download_counts(key);
