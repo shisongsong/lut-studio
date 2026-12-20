@@ -232,6 +232,9 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .account-menu{position:relative;display:flex;align-items:center}
 .account-btn{width:29px;height:29px;display:grid;place-items:center;padding:0;border:1px solid var(--line);background:0;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s}
 .account-btn:hover,.account-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.account-btn[hidden],.account-login[hidden]{display:none}
+.account-login{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:6px 9px;color:var(--ink);white-space:nowrap}
+.account-login:hover{border-color:var(--accent);color:var(--accent)}
 .account-btn svg{width:14px;height:14px;display:block}
 .account-pop{position:absolute;right:0;top:calc(100% + 9px);width:min(270px,calc(100vw - 32px));padding:16px;border:1px solid rgba(242,241,236,.22);background:#111112;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:30;text-align:left}
 .account-pop[hidden]{display:none}
@@ -315,14 +318,11 @@ function navHtml(lang, altHref) {
   <nav class="site" aria-label="Primary">${links}<a href="${SITE.repo}" rel="noopener">GitHub</a></nav>
   <div class="head-actions">
     <div class="account-menu" data-auth-nav>
-      <button type="button" class="account-btn" data-auth-toggle aria-haspopup="true" aria-expanded="false" aria-label="${lang === 'zh' ? '账号' : 'Account'}">
+      <a class="account-login" data-auth-login href="${lang === 'zh' ? '/login' : '/en/login'}">${lang === 'zh' ? '登录 / 注册' : 'Log in / sign up'}</a>
+      <button type="button" class="account-btn" data-auth-toggle aria-haspopup="true" aria-expanded="false" aria-label="${lang === 'zh' ? '账号' : 'Account'}" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5 20c.7-3.6 3.4-5.5 7-5.5s6.3 1.9 7 5.5"></path></svg>
       </button>
-      <div class="account-pop" data-auth-pop hidden>
-        <p class="account-kicker">${lang === 'zh' ? '账号' : 'ACCOUNT'}</p>
-        <p class="account-email">${lang === 'zh' ? '未登录' : 'Not logged in'}</p>
-        <div class="account-actions"><a class="btn" href="${lang === 'zh' ? '/login' : '/en/login'}">${lang === 'zh' ? '登录 / 注册' : 'Log in / sign up'}</a></div>
-      </div>
+      <div class="account-pop" data-auth-pop hidden></div>
     </div>
     <a class="lang" href="${altHref}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}">${langLabel}</a>
   </div>

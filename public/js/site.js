@@ -298,7 +298,15 @@
     if (!nav) return;
     var pop = nav.querySelector('[data-auth-pop]');
     var toggle = nav.querySelector('[data-auth-toggle]');
-    if (!pop) return;
+    var loginLink = nav.querySelector('[data-auth-login]');
+    if (!pop || !toggle) return;
+    // Signed out: a plain Log in / sign up button. Signed in: the compact
+    // account icon that opens the account popover.
+    if (loginLink) loginLink.hidden = !!authState.user;
+    toggle.hidden = !authState.user;
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    pop.hidden = true;
+    if (!authState.user) return;
     pop.textContent = '';
     var kicker = document.createElement('p');
     kicker.className = 'account-kicker';
