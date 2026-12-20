@@ -239,12 +239,13 @@ async function handleBeacon(request, env, ctx) {
   return noContent();
 }
 
-function jsonResponse(data, status = 200, cacheControl = 'no-store') {
+function jsonResponse(data, status = 200, cacheControl = 'no-store', extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': cacheControl,
+      ...extraHeaders,
     },
   });
 }
@@ -436,13 +437,806 @@ async function logBotHit(env, request, path, status) {
   }
 }
 
+// ---- accounts, sessions and login ------------------------------------------
+// Downloading the .cube files requires a small email/password account. The
+// editor and look previews still work without one. Passwords are hashed with
+// PBKDF2-HMAC-SHA-256 and a per-user salt; the session cookie holds a random
+// token whose SHA-256 hash is stored in D1, so a database leak does not expose
+// usable cookies. No raw IP is stored for auth rate limiting either.
+const AUTH_SESSION_DAYS = 30;
+const AUTH_COOKIE = 'lut_session';
+const AUTH_OAUTH_STATE_COOKIE = 'lut_oauth_state';
+const AUTH_PBKDF2_ITERATIONS = 100000;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function bytesToHex(bytes) {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+function randomHex(bytes = 32) {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return bytesToHex(buf);
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return bytesToHex(new Uint8Array(digest));
+}
+
+async function hashPassword(password, saltHex) {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: AUTH_PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    key,
+    256
+  );
+  return `pbkdf2_sha256$${AUTH_PBKDF2_ITERATIONS}$${bytesToHex(new Uint8Array(bits))}`;
+}
+
+function constantTimeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function verifyPassword(password, stored, saltHex) {
+  try {
+    const parts = String(stored || '').split('$');
+    if (parts.length !== 3 || parts[0] !== 'pbkdf2_sha256') return false;
+    const iterations = Number(parts[1]);
+    if (!Number.isInteger(iterations) || iterations < 10000 || iterations > 1000000) return false;
+    if (!/^[0-9a-f]+$/i.test(saltHex || '')) return false;
+    const key = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: hexToBytes(saltHex), iterations, hash: 'SHA-256' },
+      key,
+      256
+    );
+    return constantTimeEqual(bytesToHex(new Uint8Array(bits)), parts[2]);
+  } catch {
+    return false;
+  }
+}
+
+function getCookie(request, name) {
+  const raw = request.headers.get('cookie') || '';
+  for (const part of raw.split(';')) {
+    const eq = part.indexOf('=');
+    if (eq === -1) continue;
+    if (part.slice(0, eq).trim() === name) {
+      try { return decodeURIComponent(part.slice(eq + 1).trim()); } catch { return part.slice(eq + 1).trim(); }
+    }
+  }
+  return '';
+}
+
+function authCookie(request, name, value, maxAge) {
+  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+}
+
+function sameOriginOk(request) {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+async function readJsonObject(request, limit) {
+  try {
+    const text = await request.text();
+    if (text.length > limit) return { ok: false, status: 413 };
+    const body = JSON.parse(text);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, status: 400 };
+    return { ok: true, body };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
+
+async function authAttemptAllowed(request, env, action, limit, windowSeconds) {
+  if (!env.DB) return true;
+  try {
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const key = await sha256Hex(`auth|${action}|${ip}`);
+    const now = Math.floor(Date.now() / 1000);
+    const row = await env.DB.prepare('SELECT count, expires_at FROM auth_limits WHERE key = ?').bind(key).first();
+    if (row && Number(row.expires_at) > now) {
+      if (Number(row.count) >= limit) return false;
+      await env.DB.prepare('UPDATE auth_limits SET count = count + 1 WHERE key = ?').bind(key).run();
+    } else {
+      await env.DB.prepare(
+        `INSERT INTO auth_limits (key, count, expires_at) VALUES (?, 1, ?)
+         ON CONFLICT(key) DO UPDATE SET count = 1, expires_at = excluded.expires_at`
+      ).bind(key, now + windowSeconds).run();
+    }
+    return true;
+  } catch {
+    return true; // never lock everyone out because the auxiliary table failed
+  }
+}
+
+async function getAuthUser(request, env) {
+  if (!env.DB) return null;
+  const token = getCookie(request, AUTH_COOKIE);
+  if (!token || token.length > 200) return null;
+  try {
+    const id = await sha256Hex(token);
+    const row = await env.DB.prepare(
+      `SELECT u.id, u.email, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.id = ? AND s.expires_at > ?`
+    ).bind(id, Date.now()).first();
+    return row || null;
+  } catch {
+    return null;
+  }
+}
+
+async function createSession(request, env, userId) {
+  const token = randomHex(32);
+  const id = await sha256Hex(token);
+  const now = Date.now();
+  const maxAge = AUTH_SESSION_DAYS * 24 * 60 * 60;
+  const expiresAt = now + maxAge * 1000;
+  await env.DB.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)')
+    .bind(id, userId, expiresAt).run();
+  try { await env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now - 86400000).run(); } catch { /* best effort */ }
+  return { cookie: authCookie(request, AUTH_COOKIE, token, maxAge) };
+}
+
+function normalizeEmail(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+function validPassword(value) {
+  return typeof value === 'string' && value.length >= 8 && value.length <= 128;
+}
+
+async function handleAuthMe(request, env) {
+  if (request.method !== 'GET') return noContent();
+  const user = await getAuthUser(request, env);
+  return jsonResponse({
+    ok: true,
+    user: user ? { email: user.email, createdAt: user.created_at } : null,
+    providers: oauthProviders(env),
+  });
+}
+
+async function handleAuthRegister(request, env) {
+  if (request.method !== 'POST') return noContent();
+  if (!sameOriginOk(request)) return jsonResponse({ ok: false, error: 'origin' }, 403);
+  const parsed = await readJsonObject(request, 4096);
+  if (!parsed.ok) return jsonResponse({ ok: false }, parsed.status);
+  const body = parsed.body;
+  if (typeof body.website === 'string' && body.website.trim()) return jsonResponse({ ok: true });
+  if (!env.DB) return jsonResponse({ ok: false }, 503);
+
+  if (!(await authAttemptAllowed(request, env, 'register', 10, 3600))) {
+    return jsonResponse({ ok: false, error: 'rate' }, 429);
+  }
+  const email = normalizeEmail(body.email);
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) return jsonResponse({ ok: false, error: 'email' }, 400);
+  if (!validPassword(password)) return jsonResponse({ ok: false, error: 'password' }, 400);
+
+  try {
+    const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+    if (existing) return jsonResponse({ ok: false, error: 'exists' }, 409);
+    const id = crypto.randomUUID();
+    const salt = randomHex(16);
+    const hash = await hashPassword(password, salt);
+    const now = Date.now();
+    await env.DB.prepare(
+      'INSERT INTO users (id, email, password_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).bind(id, email, hash, salt, now).run();
+    const { cookie } = await createSession(request, env, id);
+    if (body.notify === true || body.notify === 1 || body.notify === '1') {
+      try {
+        await env.DB.prepare(
+          `INSERT OR IGNORE INTO subscribers (day, ts, contact, lang, country, source)
+           VALUES (?, ?, ?, ?, ?, 'account')`
+        ).bind(
+          dayOf(Math.floor(now / 1000)), Math.floor(now / 1000), email,
+          clip(body.lang, 12), clip((request.cf && request.cf.country) || '', 4)
+        ).run();
+      } catch { /* subscription is optional */ }
+    }
+    return jsonResponse({ ok: true, user: { email, createdAt: now } }, 200, 'no-store', { 'set-cookie': cookie });
+  } catch (err) {
+    console.error('register failed', err && (err.stack || err.message));
+    if (/unique/i.test(String(err && err.message))) return jsonResponse({ ok: false, error: 'exists' }, 409);
+    return jsonResponse({ ok: false }, 500);
+  }
+}
+
+async function handleAuthLogin(request, env) {
+  if (request.method !== 'POST') return noContent();
+  if (!sameOriginOk(request)) return jsonResponse({ ok: false, error: 'origin' }, 403);
+  const parsed = await readJsonObject(request, 4096);
+  if (!parsed.ok) return jsonResponse({ ok: false }, parsed.status);
+  const body = parsed.body;
+  if (typeof body.website === 'string' && body.website.trim()) return jsonResponse({ ok: true });
+  if (!env.DB) return jsonResponse({ ok: false }, 503);
+
+  if (!(await authAttemptAllowed(request, env, 'login', 20, 900))) {
+    return jsonResponse({ ok: false, error: 'rate' }, 429);
+  }
+  const email = normalizeEmail(body.email);
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!email || !password) return jsonResponse({ ok: false, error: 'missing' }, 400);
+  try {
+    const user = await env.DB.prepare('SELECT id, email, password_hash, salt, created_at FROM users WHERE email = ?').bind(email).first();
+    let valid = false;
+    if (user) valid = await verifyPassword(password, user.password_hash, user.salt);
+    else await hashPassword(password || 'x', '00000000000000000000000000000000');
+    if (!user || !valid) return jsonResponse({ ok: false, error: 'invalid' }, 401);
+    const { cookie } = await createSession(request, env, user.id);
+    return jsonResponse(
+      { ok: true, user: { email: user.email, createdAt: user.created_at } },
+      200, 'no-store', { 'set-cookie': cookie }
+    );
+  } catch (err) {
+    console.error('login failed', err && (err.stack || err.message));
+    return jsonResponse({ ok: false }, 500);
+  }
+}
+
+async function handleAuthLogout(request, env) {
+  if (request.method !== 'POST') return noContent();
+  if (!sameOriginOk(request)) return jsonResponse({ ok: false, error: 'origin' }, 403);
+  const token = getCookie(request, AUTH_COOKIE);
+  if (token && env.DB) {
+    try {
+      const id = await sha256Hex(token);
+      await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(id).run();
+    } catch { /* clearing the cookie is still correct */ }
+  }
+  return jsonResponse({ ok: true }, 200, 'no-store', {
+    'set-cookie': authCookie(request, AUTH_COOKIE, '', 0),
+  });
+}
+
+// ---- third-party OAuth login (GitHub, Google, Microsoft, Apple) ------------
+// Each provider is enabled only when its credentials are present as Worker
+// secrets. Callback URLs to register with each provider:
+//   https://<host>/api/auth/oauth/<provider>/callback
+// Provider emails are matched against existing accounts; no password is set
+// for an OAuth-created account, and oauth_accounts keeps the provider -> user
+// link so a later email change does not lose the account.
+function oauthProviders(env) {
+  return {
+    github: !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+    google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    apple: !!(env.APPLE_CLIENT_ID && (env.APPLE_CLIENT_SECRET || (env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY))),
+    microsoft: !!(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
+    facebook: !!(env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET),
+    x: !!(env.X_CLIENT_ID && env.X_CLIENT_SECRET),
+    tiktok: !!(env.TIKTOK_CLIENT_KEY && env.TIKTOK_CLIENT_SECRET),
+  };
+}
+
+function oauthBaseOrigin(request, env) {
+  return (env.OAUTH_ORIGIN || new URL(request.url).origin).replace(/\/+$/, '');
+}
+
+function base64Url(bytes) {
+  let bin = '';
+  for (const b of new Uint8Array(bytes)) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlJson(obj) {
+  return base64Url(new TextEncoder().encode(JSON.stringify(obj)));
+}
+
+function pemToBytes(pem) {
+  const raw = String(pem || '').replace(/-----BEGIN [^-]+-----/g, '').replace(/-----END [^-]+-----/g, '').replace(/\s+/g, '');
+  const bin = atob(raw);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function appleClientSecret(env) {
+  if (env.APPLE_CLIENT_SECRET) return env.APPLE_CLIENT_SECRET;
+  if (!env.APPLE_CLIENT_ID || !env.APPLE_TEAM_ID || !env.APPLE_KEY_ID || !env.APPLE_PRIVATE_KEY) return '';
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlJson({ alg: 'ES256', kid: env.APPLE_KEY_ID });
+  const payload = base64UrlJson({
+    iss: env.APPLE_TEAM_ID,
+    iat: now,
+    exp: now + 15552000,
+    aud: 'https://appleid.apple.com',
+    sub: env.APPLE_CLIENT_ID,
+  });
+  const unsigned = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    'pkcs8', pemToBytes(env.APPLE_PRIVATE_KEY), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned));
+  return `${unsigned}.${base64Url(sig)}`;
+}
+
+async function oauthConfig(provider, request, env) {
+  const redirectUri = `${oauthBaseOrigin(request, env)}/api/auth/oauth/${provider}/callback`;
+  if (provider === 'github') {
+    if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return null;
+    return {
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
+      redirectUri,
+      authorizeUrl: 'https://github.com/login/oauth/authorize',
+      tokenUrl: 'https://github.com/login/oauth/access_token',
+      scope: 'read:user user:email',
+      extraAuth: {},
+    };
+  }
+  if (provider === 'google') {
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return null;
+    return {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      redirectUri,
+      authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+      tokenUrl: 'https://oauth2.googleapis.com/token',
+      scope: 'openid email profile',
+      extraAuth: { access_type: 'online', prompt: 'select_account' },
+    };
+  }
+  if (provider === 'microsoft') {
+    if (!env.MICROSOFT_CLIENT_ID || !env.MICROSOFT_CLIENT_SECRET) return null;
+    return {
+      clientId: env.MICROSOFT_CLIENT_ID,
+      clientSecret: env.MICROSOFT_CLIENT_SECRET,
+      redirectUri,
+      authorizeUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+      tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+      scope: 'openid email profile User.Read',
+      extraAuth: { response_mode: 'query' },
+    };
+  }
+  if (provider === 'apple') {
+    const secret = await appleClientSecret(env);
+    if (!env.APPLE_CLIENT_ID || !secret) return null;
+    return {
+      clientId: env.APPLE_CLIENT_ID,
+      clientSecret: secret,
+      redirectUri,
+      authorizeUrl: 'https://appleid.apple.com/auth/authorize',
+      tokenUrl: 'https://appleid.apple.com/auth/token',
+      scope: 'name email',
+      extraAuth: { response_mode: 'query' },
+    };
+  }
+  if (provider === 'facebook') {
+    if (!env.FACEBOOK_CLIENT_ID || !env.FACEBOOK_CLIENT_SECRET) return null;
+    return {
+      clientId: env.FACEBOOK_CLIENT_ID,
+      clientSecret: env.FACEBOOK_CLIENT_SECRET,
+      redirectUri,
+      authorizeUrl: 'https://www.facebook.com/v21.0/dialog/oauth',
+      tokenUrl: 'https://graph.facebook.com/v21.0/oauth/access_token',
+      scope: 'email public_profile',
+      extraAuth: {},
+    };
+  }
+  if (provider === 'x') {
+    if (!env.X_CLIENT_ID || !env.X_CLIENT_SECRET) return null;
+    return {
+      clientId: env.X_CLIENT_ID,
+      clientSecret: env.X_CLIENT_SECRET,
+      redirectUri,
+      authorizeUrl: 'https://x.com/i/oauth2/authorize',
+      tokenUrl: 'https://api.x.com/2/oauth2/token',
+      scope: 'users.read tweet.read',
+      extraAuth: {},
+      pkce: true,
+      tokenAuth: 'basic',
+    };
+  }
+  if (provider === 'tiktok') {
+    if (!env.TIKTOK_CLIENT_KEY || !env.TIKTOK_CLIENT_SECRET) return null;
+    return {
+      clientId: env.TIKTOK_CLIENT_KEY,
+      clientKey: env.TIKTOK_CLIENT_KEY,
+      clientSecret: env.TIKTOK_CLIENT_SECRET,
+      redirectUri,
+      authorizeUrl: 'https://www.tiktok.com/v2/auth/authorize/',
+      tokenUrl: 'https://open.tiktokapis.com/v2/oauth/token/',
+      scope: 'user.info.basic',
+      extraAuth: {},
+      clientKeyParam: true,
+    };
+  }
+  return null;
+}
+
+function safeOAuthNext(value) {
+  if (typeof value !== 'string' || !value || value.length > 300) return '';
+  if (value.charAt(0) !== '/' || value.indexOf('//') === 0 || value.indexOf('\\') !== -1) return '';
+  if (value.startsWith('/api/') || value.startsWith('/login') || value.startsWith('/en/login')) return '';
+  return value;
+}
+
+function oauthLoginPage(next, returnTo, edge = '') {
+  const en = (next || returnTo || '').startsWith('/en/');
+  const params = new URLSearchParams();
+  if (edge) params.set('error', edge); else params.set('oauth', '1');
+  if (next) params.set('next', next);
+  if (returnTo) params.set('return', returnTo);
+  const qs = params.toString();
+  return `${en ? '/en/login' : '/login'}${qs ? `?${qs}` : ''}`;
+}
+
+async function handleOAuthStart(request, env, provider) {
+  if (!env.DB) return REDIRECT('/login?error=oauth');
+  const cfg = await oauthConfig(provider, request, env);
+  if (!cfg) return REDIRECT(oauthLoginPage('', '', 'oauth_unavailable'));
+  const params = new URL(request.url).searchParams;
+  const next = safeOAuthNext(params.get('next') || '');
+  const returnTo = safeOAuthNext(params.get('return') || '');
+  const state = randomHex(24);
+  const verifier = cfg.pkce ? randomHex(48) : '';
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    await env.DB.prepare(
+      'INSERT INTO oauth_states (state, provider, next, return_to, expires_at, code_verifier) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(state, provider, next, returnTo, now + 600, verifier).run();
+    try { await env.DB.prepare('DELETE FROM oauth_states WHERE expires_at <= ?').bind(now).run(); } catch { /* best effort */ }
+  } catch {
+    return REDIRECT(oauthLoginPage(next, returnTo, 'oauth'));
+  }
+  const authUrl = new URL(cfg.authorizeUrl);
+  if (cfg.clientKeyParam) authUrl.searchParams.set('client_key', cfg.clientId);
+  else authUrl.searchParams.set('client_id', cfg.clientId);
+  authUrl.searchParams.set('redirect_uri', cfg.redirectUri);
+  authUrl.searchParams.set('response_type', 'code');
+  authUrl.searchParams.set('scope', cfg.scope);
+  authUrl.searchParams.set('state', state);
+  if (cfg.pkce) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    authUrl.searchParams.set('code_challenge', base64Url(new Uint8Array(digest)));
+    authUrl.searchParams.set('code_challenge_method', 'S256');
+  }
+  for (const [k, v] of Object.entries(cfg.extraAuth || {})) authUrl.searchParams.set(k, v);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: authUrl.toString(),
+      'cache-control': 'no-store',
+      'set-cookie': authCookie(request, AUTH_OAUTH_STATE_COOKIE, state, 600),
+    },
+  });
+}
+
+function decodeJwtPayload(token) {
+  try {
+    const part = String(token || '').split('.')[1] || '';
+    if (!part) return null;
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (part.length % 4)) % 4);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+async function exchangeOAuthCode(cfg, code, verifier) {
+  const form = new URLSearchParams({
+    code,
+    redirect_uri: cfg.redirectUri,
+    grant_type: 'authorization_code',
+  });
+  if (cfg.clientKeyParam) {
+    form.set('client_key', cfg.clientId);
+    form.set('client_secret', cfg.clientSecret);
+  } else if (cfg.tokenAuth === 'basic') {
+    form.set('client_id', cfg.clientId);
+  } else {
+    form.set('client_id', cfg.clientId);
+    form.set('client_secret', cfg.clientSecret);
+  }
+  if (cfg.pkce && verifier) form.set('code_verifier', verifier);
+  const headers = { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' };
+  if (cfg.tokenAuth === 'basic') {
+    headers.authorization = `Basic ${btoa(`${cfg.clientId}:${cfg.clientSecret}`)}`;
+  }
+  const res = await fetch(cfg.tokenUrl, { method: 'POST', headers, body: form.toString() });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || data.error) return null;
+  return data;
+}
+
+async function fetchOAuthIdentity(provider, cfg, tokenData) {
+  const accessToken = tokenData.access_token || '';
+  if (provider === 'github') {
+    if (!accessToken) return null;
+    const headers = { accept: 'application/vnd.github+json', 'user-agent': 'lut-archive-auth', authorization: `Bearer ${accessToken}` };
+    const [userRes, emailRes] = await Promise.all([
+      fetch('https://api.github.com/user', { headers }),
+      fetch('https://api.github.com/user/emails', { headers }),
+    ]);
+    const user = userRes.ok ? await userRes.json().catch(() => null) : null;
+    if (!user || !user.id) return null;
+    const emails = emailRes.ok ? await emailRes.json().catch(() => []) : [];
+    let email = '';
+    if (Array.isArray(emails)) {
+      const primary = emails.find((e) => e && e.primary && e.verified) || emails.find((e) => e && e.verified);
+      if (primary && primary.email) email = primary.email;
+    }
+    if (!email && user.email) email = user.email;
+    return { id: String(user.id), email: normalizeEmail(email), emailVerified: true };
+  }
+  if (provider === 'google') {
+    const payload = tokenData.id_token ? decodeJwtPayload(tokenData.id_token) : null;
+    if (payload && payload.sub && payload.email) {
+      return { id: String(payload.sub), email: normalizeEmail(payload.email), emailVerified: payload.email_verified !== false };
+    }
+    if (!accessToken) return null;
+    const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${accessToken}` } });
+    const info = res.ok ? await res.json().catch(() => null) : null;
+    if (!info || !info.sub || !info.email) return null;
+    return { id: String(info.sub), email: normalizeEmail(info.email), emailVerified: info.email_verified !== false };
+  }
+  if (provider === 'microsoft') {
+    const payload = tokenData.id_token ? decodeJwtPayload(tokenData.id_token) : null;
+    let email = normalizeEmail(payload && (payload.email || payload.preferred_username || payload.upn));
+    const id = payload && (payload.oid || payload.sub) ? String(payload.oid || payload.sub) : '';
+    if (!email && accessToken) {
+      const res = await fetch('https://graph.microsoft.com/oidc/userinfo', { headers: { authorization: `Bearer ${accessToken}` } });
+      const info = res.ok ? await res.json().catch(() => null) : null;
+      if (info) email = normalizeEmail(info.email || info.preferred_username || '');
+      if (!email) {
+        const meRes = await fetch('https://graph.microsoft.com/v1.0/me?$select=id,mail,userPrincipalName', { headers: { authorization: `Bearer ${accessToken}` } });
+        const me = meRes.ok ? await meRes.json().catch(() => null) : null;
+        if (me) email = normalizeEmail(me.mail || me.userPrincipalName || '');
+      }
+    }
+    if (!id || !email) return null;
+    return { id, email, emailVerified: true };
+  }
+  if (provider === 'apple') {
+    const payload = decodeJwtPayload(tokenData.id_token);
+    if (!payload || !payload.sub) return null;
+    if (payload.iss && payload.iss !== 'https://appleid.apple.com') return null;
+    if (payload.aud && payload.aud !== cfg.clientId) return null;
+    return { id: String(payload.sub), email: normalizeEmail(payload.email || ''), emailVerified: payload.email_verified !== false };
+  }
+  if (provider === 'facebook') {
+    if (!accessToken) return null;
+    const res = await fetch('https://graph.facebook.com/v21.0/me?fields=id,email', { headers: { authorization: `Bearer ${accessToken}` } });
+    const info = res.ok ? await res.json().catch(() => null) : null;
+    if (!info || !info.id) return null;
+    return { id: String(info.id), email: normalizeEmail(info.email || ''), emailVerified: true };
+  }
+  if (provider === 'x') {
+    if (!accessToken) return null;
+    const headers = { authorization: `Bearer ${accessToken}` };
+    let info = await fetch('https://api.x.com/2/users/me?user.fields=confirmed_email', { headers })
+      .then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    let user = info && info.data;
+    if (!user || !user.id) {
+      info = await fetch('https://api.x.com/2/users/me', { headers })
+        .then((res) => (res.ok ? res.json() : null)).catch(() => null);
+      user = info && info.data;
+    }
+    if (!user || !user.id) return null;
+    return { id: String(user.id), email: normalizeEmail(user.confirmed_email || ''), emailVerified: !!user.confirmed_email };
+  }
+  if (provider === 'tiktok') {
+    if (!accessToken) return null;
+    const res = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name', { headers: { authorization: `Bearer ${accessToken}` } });
+    const info = res.ok ? await res.json().catch(() => null) : null;
+    const user = info && info.data && info.data.user;
+    const id = (user && user.open_id) || tokenData.open_id || '';
+    if (!id) return null;
+    return { id: String(id), email: '', emailVerified: false };
+  }
+  return null;
+}
+
+async function findOAuthAccountUser(env, provider, providerId) {
+  try {
+    const account = await env.DB.prepare(
+      'SELECT user_id FROM oauth_accounts WHERE provider = ? AND provider_user_id = ?'
+    ).bind(provider, providerId).first();
+    if (!account) return null;
+    return (await env.DB.prepare('SELECT id, email, created_at FROM users WHERE id = ?').bind(account.user_id).first()) || null;
+  } catch {
+    return null;
+  }
+}
+
+async function createOAuthPending(env, provider, providerId) {
+  try {
+    const token = randomHex(24);
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare(
+      'INSERT INTO oauth_pending (token, provider, provider_user_id, expires_at) VALUES (?, ?, ?, ?)'
+    ).bind(token, provider, providerId, now + 900).run();
+    try { await env.DB.prepare('DELETE FROM oauth_pending WHERE expires_at <= ?').bind(now).run(); } catch { /* best effort */ }
+    return token;
+  } catch {
+    return '';
+  }
+}
+
+async function findOrCreateOAuthUser(env, provider, identity) {
+  const { id: providerId, email } = identity;
+  const linked = await findOAuthAccountUser(env, provider, providerId);
+  if (linked) return linked;
+  if (!email || !EMAIL_RE.test(email) || email.length > 254) return null;
+  try {
+    let user = await env.DB.prepare('SELECT id, email, created_at FROM users WHERE email = ?').bind(email).first();
+    if (!user) {
+      const id = crypto.randomUUID();
+      const now = Date.now();
+      await env.DB.prepare(
+        'INSERT INTO users (id, email, password_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).bind(id, email, `oauth:${provider}`, '', now).run();
+      user = { id, email, created_at: now };
+    }
+    await env.DB.prepare(
+      `INSERT OR IGNORE INTO oauth_accounts (provider, provider_user_id, user_id, email, created_at)
+       VALUES (?, ?, ?, ?, ?)`
+    ).bind(provider, providerId, user.id, email, Date.now()).run();
+    return user;
+  } catch {
+    try {
+      const user = await env.DB.prepare('SELECT id, email, created_at FROM users WHERE email = ?').bind(email).first();
+      return user || null;
+    } catch { return null; }
+  }
+}
+
+async function handleOAuthCallback(request, env, provider) {
+  if (!env.DB) return REDIRECT('/login?error=oauth');
+  const url = new URL(request.url);
+  const params = url.searchParams;
+  const state = params.get('state') || '';
+  const cookieState = getCookie(request, AUTH_OAUTH_STATE_COOKIE);
+  if (params.get('error') || !params.get('code') || !state || !cookieState || state !== cookieState) {
+    return REDIRECT(oauthLoginPage('', '', 'oauth'));
+  }
+  let stateRow = null;
+  try {
+    stateRow = await env.DB.prepare(
+      'SELECT provider, next, return_to, expires_at, code_verifier FROM oauth_states WHERE state = ?'
+    ).bind(state).first();
+    await env.DB.prepare('DELETE FROM oauth_states WHERE state = ?').bind(state).run();
+  } catch { /* handled below */ }
+  const next = stateRow ? safeOAuthNext(stateRow.next || '') : '';
+  const returnTo = stateRow ? safeOAuthNext(stateRow.return_to || '') : '';
+  if (!stateRow || stateRow.provider !== provider || Number(stateRow.expires_at) <= Math.floor(Date.now() / 1000)) {
+    return REDIRECT(oauthLoginPage(next, returnTo, 'oauth'));
+  }
+  const cfg = await oauthConfig(provider, request, env);
+  if (!cfg) return REDIRECT(oauthLoginPage(next, returnTo, 'oauth_unavailable'));
+  try {
+    const tokenData = await exchangeOAuthCode(cfg, params.get('code'), stateRow.code_verifier || '');
+    if (!tokenData) return REDIRECT(oauthLoginPage(next, returnTo, 'oauth'));
+    const identity = await fetchOAuthIdentity(provider, cfg, tokenData);
+    if (!identity) return REDIRECT(oauthLoginPage(next, returnTo, 'oauth'));
+    // A provider may omit the email on later logins (Apple) or never provide
+    // one at all (TikTok, sometimes X/Facebook). An already-linked account can
+    // sign in without it; a new account must supply an email first.
+    let user = await findOAuthAccountUser(env, provider, identity.id);
+    if (!user) {
+      if (identity.email && identity.emailVerified !== false) {
+        user = await findOrCreateOAuthUser(env, provider, identity);
+      } else if (identity.email && provider === 'facebook') {
+        user = await findOrCreateOAuthUser(env, provider, identity);
+      }
+    }
+    if (!user) {
+      const pending = await createOAuthPending(env, provider, identity.id);
+      if (!pending) return REDIRECT(oauthLoginPage(next, returnTo, 'oauth'));
+      const en = (next || returnTo || '').startsWith('/en/');
+      const params2 = new URLSearchParams({ oauth: 'email', token: pending });
+      if (next) params2.set('next', next);
+      if (returnTo) params2.set('return', returnTo);
+      return REDIRECT(`${en ? '/en/login' : '/login'}?${params2.toString()}`);
+    }
+    const { cookie } = await createSession(request, env, user.id);
+    const dest = oauthLoginPage(next, returnTo, '');
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: dest,
+        'cache-control': 'no-store',
+        'set-cookie': cookie,
+      },
+    });
+  } catch {
+    return REDIRECT(oauthLoginPage(next, returnTo, 'oauth'));
+  }
+}
+
+async function handleOAuthComplete(request, env) {
+  if (request.method !== 'POST') return noContent();
+  if (!sameOriginOk(request)) return jsonResponse({ ok: false, error: 'origin' }, 403);
+  const parsed = await readJsonObject(request, 4096);
+  if (!parsed.ok) return jsonResponse({ ok: false }, parsed.status);
+  const body = parsed.body;
+  if (typeof body.website === 'string' && body.website.trim()) return jsonResponse({ ok: true });
+  if (!env.DB) return jsonResponse({ ok: false }, 503);
+  const token = typeof body.token === 'string' ? body.token : '';
+  const email = normalizeEmail(body.email);
+  if (!token || token.length > 100) return jsonResponse({ ok: false, error: 'token' }, 400);
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) return jsonResponse({ ok: false, error: 'email' }, 400);
+  try {
+    const row = await env.DB.prepare(
+      'SELECT provider, provider_user_id, expires_at FROM oauth_pending WHERE token = ?'
+    ).bind(token).first();
+    if (!row || Number(row.expires_at) <= Math.floor(Date.now() / 1000)) {
+      return jsonResponse({ ok: false, error: 'token' }, 400);
+    }
+    const linked = await findOAuthAccountUser(env, row.provider, row.provider_user_id);
+    let user = linked;
+    if (!user) {
+      // The email supplied here has not been verified by the provider. Never
+      // attach it to an existing email/password or other-provider account —
+      // that would let anyone claim someone else's account by typing its email.
+      const existing = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
+      if (existing) return jsonResponse({ ok: false, error: 'exists' }, 409);
+      user = await findOrCreateOAuthUser(env, row.provider, {
+        id: row.provider_user_id,
+        email,
+        emailVerified: true,
+      });
+    }
+    await env.DB.prepare('DELETE FROM oauth_pending WHERE token = ?').bind(token).run();
+    if (!user) return jsonResponse({ ok: false, error: 'exists' }, 409);
+    const { cookie } = await createSession(request, env, user.id);
+    return jsonResponse({ ok: true, user: { email: user.email, createdAt: user.created_at } }, 200, 'no-store', { 'set-cookie': cookie });
+  } catch {
+    return jsonResponse({ ok: false }, 500);
+  }
+}
+
+function loginRedirectFor(request, nextPath) {
+  let lang = '';
+  try {
+    const referer = request.headers.get('referer');
+    if (referer) lang = new URL(referer).pathname.startsWith('/en/') ? 'en' : '';
+  } catch { /* ignore */ }
+  if (!lang) {
+    const al = request.headers.get('accept-language') || '';
+    if (/^en\b/i.test(al.trim())) lang = 'en';
+  }
+  const loginPath = lang === 'en' ? '/en/login' : '/login';
+  const location = `${loginPath}?next=${encodeURIComponent(nextPath)}`;
+  return new Response(null, {
+    status: 302,
+    headers: { location, 'cache-control': 'no-store' },
+  });
+}
+
 // ---- download rate limiting ------------------------------------------------
-// One download per IP per exact file inside the window. The IP itself is never
-// stored: only SHA-256(ip + path) goes into D1 together with an expiry. This is
-// deliberately applied only to GETs under /download/ (the zip and single .cube
-// files), not to app assets such as luts.bin.gz or photos.
+// One successful download per signed-in account per exact file inside the
+// window. The account id is hashed before it is written to D1 together with an
+// expiry; no raw IP is needed. This is deliberately applied only to GETs under
+// /download/ (the zip and single .cube files), not to app assets such as
+// luts.bin.gz or photos.
 const DOWNLOAD_LIMIT_WINDOW_SECONDS = 60 * 60;
-const DOWNLOAD_LIMIT_SALT = 'lut-studio-download-limit-v1';
+const DOWNLOAD_LIMIT_SALT = 'lut-studio-download-limit-v2';
 
 async function hashDownloadKey(ip, path) {
   const input = new TextEncoder().encode(`${DOWNLOAD_LIMIT_SALT}|${ip}|${path}`);
@@ -478,13 +1272,12 @@ function limitedResponse(retryAfter) {
 
 const DOWNLOAD_ASSET_RE = /^\/download\/(?:cubes\/[a-z0-9-]+\.cube|lut-archive-\d+-luts\.zip)$/;
 
-async function checkDownloadLimit(request, env) {
+async function checkDownloadLimit(request, env, user) {
   if (request.method !== 'GET') return null;
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/download/')) return null;
-  const ip = request.headers.get('CF-Connecting-IP');
-  if (!ip || !env.DB) return null;
-  const key = await hashDownloadKey(ip, url.pathname);
+  if (!user || !user.id || !env.DB) return null;
+  const key = await hashDownloadKey(user.id, url.pathname);
   const now = Math.floor(Date.now() / 1000);
   try {
     const row = await env.DB.prepare('SELECT expires_at FROM download_limits WHERE key = ?').bind(key).first();
@@ -497,11 +1290,10 @@ async function checkDownloadLimit(request, env) {
   return null;
 }
 
-async function recordDownloadLimit(request, env, pathname) {
+async function recordDownloadLimit(request, env, pathname, user) {
   if (request.method !== 'GET' || !DOWNLOAD_ASSET_RE.test(pathname)) return;
-  const ip = request.headers.get('CF-Connecting-IP');
-  if (!ip || !env.DB) return;
-  const key = await hashDownloadKey(ip, pathname);
+  if (!user || !user.id || !env.DB) return;
+  const key = await hashDownloadKey(user.id, pathname);
   const now = Math.floor(Date.now() / 1000);
   const expiresAt = now + DOWNLOAD_LIMIT_WINDOW_SECONDS;
   try {
@@ -521,21 +1313,23 @@ async function recordDownloadLimit(request, env, pathname) {
 const PACK_DOWNLOAD_RE = /^\/download\/lut-archive-\d+-luts\.zip$/;
 const CUBE_DOWNLOAD_RE = /^\/download\/cubes\/([a-z0-9-]+)\.cube$/;
 
-async function logDownloadSuccess(request, env, pathname) {
+async function logDownloadSuccess(request, env, pathname, user) {
   if (!env.DB) return;
   const ua = request.headers.get('user-agent') || '';
   if (!ua || classifyBot(ua)) return;
   let name = '';
   let meta = '';
+  const uid = user && user.id ? user.id : '';
   const cube = CUBE_DOWNLOAD_RE.exec(pathname);
-  if (PACK_DOWNLOAD_RE.test(pathname)) name = 'pack_downloaded';
-  else if (cube) { name = 'look_downloaded'; meta = JSON.stringify({ d: cube[1] }); }
-  else return;
-  const ip = request.headers.get('CF-Connecting-IP');
+  if (PACK_DOWNLOAD_RE.test(pathname)) {
+    name = 'pack_downloaded';
+    if (uid) meta = JSON.stringify({ u: uid });
+  } else if (cube) {
+    name = 'look_downloaded';
+    meta = JSON.stringify(uid ? { d: cube[1], u: uid } : { d: cube[1] });
+  } else return;
   let vid = 'srv';
-  if (ip) {
-    try { vid = await hashDownloadKey(ip, pathname); } catch { /* keep fallback */ }
-  }
+  if (user && user.id) vid = String(user.id);
   const now = Math.floor(Date.now() / 1000);
   const device = /iPad/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop';
   try {
@@ -697,7 +1491,9 @@ async function route(request, env, ctx, url, path, versions) {
       });
     }
     if (response.status === 200) {
-      const headers = { 'cache-control': cacheControlFor(path, url.search, versions) };
+      const headers = {
+        'cache-control': path.startsWith('/download/') ? 'private, no-store' : cacheControlFor(path, url.search, versions),
+      };
       // .cube files are plain text: served as octet-stream Cloudflare will not
       // compress them (862 KB raw on a throttled link). Declaring text/plain lets
       // the edge gzip it, and the disposition keeps the browser downloading the
@@ -724,8 +1520,28 @@ export default {
     if (path === '/api/lead') return handleLead(request, env);
     if (path === '/api/subscribe') return handleSubscribe(request, env);
     if (path === '/api/stats') return handleStats(request, env);
+    if (path === '/api/auth/me') return handleAuthMe(request, env);
+    if (path === '/api/auth/register') return handleAuthRegister(request, env);
+    if (path === '/api/auth/login') return handleAuthLogin(request, env);
+    if (path === '/api/auth/logout') return handleAuthLogout(request, env);
+    if (path === '/api/auth/oauth/complete') return handleOAuthComplete(request, env);
+    const oauthMatch = /^\/api\/auth\/oauth\/(github|google|microsoft|apple|facebook|x|tiktok)(\/callback)?$/.exec(path);
+    if (oauthMatch) {
+      return oauthMatch[2]
+        ? handleOAuthCallback(request, env, oauthMatch[1])
+        : handleOAuthStart(request, env, oauthMatch[1]);
+    }
 
-    const limited = await checkDownloadLimit(request, env);
+    // The .cube downloads are for signed-in accounts only. The editor and look
+    // previews stay public; only the actual file URLs are gated here so a
+    // shared link or a direct paste cannot bypass the login page.
+    let downloadUser = null;
+    if (request.method === 'GET' && DOWNLOAD_ASSET_RE.test(path)) {
+      downloadUser = await getAuthUser(request, env);
+      if (!downloadUser) return loginRedirectFor(request, path);
+    }
+
+    const limited = await checkDownloadLimit(request, env, downloadUser);
     if (limited) return limited;
 
     // Page-like requests need the manifest to stamp asset URLs; versioned asset
@@ -737,8 +1553,8 @@ export default {
     try {
       response = await route(request, env, ctx, url, path, versions);
       if (request.method === 'GET' && response.status === 200 && DOWNLOAD_ASSET_RE.test(path)) {
-        ctx.waitUntil(recordDownloadLimit(request, env, path));
-        ctx.waitUntil(logDownloadSuccess(request, env, path));
+        ctx.waitUntil(recordDownloadLimit(request, env, path, downloadUser));
+        ctx.waitUntil(logDownloadSuccess(request, env, path, downloadUser));
       }
     } catch (err) {
       // A thrown handler must not take the page down, and the crawler log should

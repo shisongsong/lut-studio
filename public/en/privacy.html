@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0b">
-<title>Privacy policy: no uploads, no account</title>
-<meta name="description" content="Photos are decoded and rendered on your machine only. No account, no tracking cookies, no third-party analytics — just one anonymous first-party visit counter.">
+<title>Privacy policy: no uploads, login for downloads</title>
+<meta name="description" content="Photos are decoded and rendered on your machine only. The editor needs no login; downloads use a free email account. No third-party trackers.">
 <link rel="canonical" href="https://lut.openanthropic.com/en/privacy">
 <link rel="alternate" hreflang="zh-CN" href="https://lut.openanthropic.com/privacy">
 <link rel="alternate" hreflang="en" href="https://lut.openanthropic.com/en/privacy">
@@ -16,8 +16,8 @@
 
 <meta property="og:site_name" content="LUT ARCHIVE">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Privacy policy: no uploads, no account">
-<meta property="og:description" content="Photos are decoded and rendered on your machine only. No account, no tracking cookies, no third-party analytics — just one anonymous first-party visit counter.">
+<meta property="og:title" content="Privacy policy: no uploads, login for downloads">
+<meta property="og:description" content="Photos are decoded and rendered on your machine only. The editor needs no login; downloads use a free email account. No third-party trackers.">
 <meta property="og:url" content="https://lut.openanthropic.com/en/privacy">
 <meta property="og:image" content="https://lut.openanthropic.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -25,8 +25,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Privacy policy: no uploads, no account">
-<meta name="twitter:description" content="Photos are decoded and rendered on your machine only. No account, no tracking cookies, no third-party analytics — just one anonymous first-party visit counter.">
+<meta name="twitter:title" content="Privacy policy: no uploads, login for downloads">
+<meta name="twitter:description" content="Photos are decoded and rendered on your machine only. The editor needs no login; downloads use a free email account. No third-party trackers.">
 <meta name="twitter:image" content="https://lut.openanthropic.com/og.png">
 <script type="application/ld+json">
 {
@@ -53,12 +53,12 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Privacy policy",
-  "description": "How LUT ARCHIVE handles your photos and data: no upload, no account, no tracking cookies, one aggregate first-party counter.",
+  "description": "How LUT ARCHIVE handles photos and data: no photo upload; downloads use a free email account, optional third-party login, and only first-party stats.",
   "inLanguage": "en",
   "mainEntityOfPage": "https://lut.openanthropic.com/en/privacy",
   "url": "https://lut.openanthropic.com/en/privacy",
-  "datePublished": "2026-12-15",
-  "dateModified": "2026-12-15",
+  "datePublished": "2026-12-20",
+  "dateModified": "2026-12-20",
   "author": {
     "@type": "Organization",
     "name": "LUT ARCHIVE",
@@ -201,6 +201,25 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
 .subscribe-form .form-status{margin:8px 0 0}
 .subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-wrap{max-width:460px;margin:10px 0 28px;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-tabs{display:flex;gap:0;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.auth-tab{background:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.auth-tab:hover{color:var(--ink)}
+.auth-tab.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none}
+.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.auth-check input{margin-top:3px;accent-color:var(--accent)}
+.auth-wrap .hint{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.65}
+.auth-oauth{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.auth-oauth[hidden],.auth-oauth-buttons [hidden],.auth-tabs[hidden]{display:none}
+.auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
+.auth-nav button:hover{color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -272,15 +291,15 @@ a.rank-name:hover{color:var(--accent)}
 <body>
 <header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
-  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><span class="auth-nav" data-auth-nav><a href="/en/login">Log in</a></span><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
   <a class="lang" href="https://lut.openanthropic.com/privacy" hreflang="zh-CN">中文</a>
 </div></header>
 <article class="wrap">
 <div class="wrap">
   <p class="crumbs"><a href="/">Home</a><span>/</span>Your photos stay on your computer</p><p class="kicker">PRIVACY</p>
   <h1>Your photos stay on your computer</h1>
-  <p class="lede">This page only describes what actually happens. No legal boilerplate.</p>
-  <p class="crumbs"><span>Updated 2026-12-15</span></p>
+  <p class="lede">This page only describes what actually happens. No legal boilerplate. The editor needs no account; downloading .cube files needs an email account.</p>
+  <p class="crumbs"><span>Updated 2026-12-20</span></p>
 </div>
 <h2 id="photos">Photos</h2>
 <p>Photos are decoded, developed, rendered and exported inside the browser, in a Web Worker and on the GPU. There is no upload endpoint and no code path that sends image data to a server. Close the tab and the photo is gone, unless you saved the exported JPEG yourself. <strong>The visit statistics never include your photo, its file name, its metadata, or any LUT you imported.</strong></p>
@@ -293,7 +312,13 @@ a.rank-name:hover{color:var(--accent)}
   <li><code>/api/stats</code> — read by the download page and look catalogue to show aggregate download counts; the request carries no visitor id or personal details.</li>
   <li><code>/api/lead</code> — called only when you submit the <a href="/en/services">custom services</a> form; it stores the contact details and brief you typed, described under "Service enquiries" below.</li>
   <li><code>/api/subscribe</code> — called only when you voluntarily leave an email or WeChat ID for updates, described under "Updates" below.</li>
+  <li><code>/api/auth/me</code>, <code>/api/auth/register</code>, <code>/api/auth/login</code>, <code>/api/auth/logout</code> — called only when you log in, register or log out of the download account, described under "Accounts and login" below.</li>
+  <li><code>/api/auth/oauth/*</code> — called only when you choose to sign in with GitHub, Google, Microsoft, Apple, Facebook, X or TikTok.</li>
 </ul>
+
+<h2 id="accounts">Accounts and login</h2>
+<p>The editor, RAW developing and look previews need no account; downloading <code>.cube</code> files requires registering and logging in. With email registration, this site stores your email, a salted password hash (PBKDF2-HMAC-SHA-256) and the creation time in the D1 <code>users</code> table — never the plain password. After login the browser receives a 30-day HttpOnly cookie (<code>lut_session</code>) and the server stores only the SHA-256 hash of that session token plus its expiry (the <code>sessions</code> table). If you tick the updates box during registration, your email is also written to <code>subscribers</code>.</p>
+<p>You may instead sign in with GitHub, Google, Microsoft, Apple, Facebook, X or TikTok (which providers appear depends on the site's configuration). Those services give us an account id and email address (services such as TikTok do not provide an email, so you are asked to add one after signing in); the email and third-party account id are stored in <code>users</code> and <code>oauth_accounts</code>, solely for account recognition and login — never for advertising or sale. Failed login-attempt counters use a one-way hash of the IP in the short-lived <code>auth_limits</code> table; the raw IP is not stored. You can ask for your account, subscription and download records to be deleted at any time through a GitHub issue.</p>
 
 <h2 id="measure">Visit statistics</h2>
 <p>So that we can tell whether the site actually works, which pages nobody reads, and how slow the load really is, the site keeps one aggregate visit log (in Cloudflare D1, never sent to a third party). Each visit records only:</p>
@@ -305,7 +330,7 @@ a.rank-name:hover{color:var(--accent)}
   <li>the two-letter country code supplied by Cloudflare's edge.</li>
 </ul>
 <p>Never recorded: IP address (the visit counter never reads it), full User-Agent string, cookies, photo content, file names, imported or merged LUT contents, or anything that could be traced back to a person. No profiles are built, and the data is not sold or used for advertising.</p>
-<p><strong>Download limiting and counting</strong>: to stop the same download link being hammered, when the Worker handles a request under <code>/download/</code> it reads Cloudflare's <code>CF-Connecting-IP</code>, computes a SHA-256 hash of <code>IP + download path</code> in memory, and stores the hash and an expiry in the D1 <code>download_limits</code> table (one download per link per IP every 60 minutes, and only a successful download consumes that limit). Only a download that successfully starts returning the file (HTTP 200) writes the limit row and a download event, reusing the same one-way hash as an anonymous dedupe key and recording coarse device type and country code; failed requests are neither limited nor counted, and rate-limited requests are not counted either. The raw IP is never stored; the hash is not used to identify people or for advertising, and analytics rows are pruned after 180 days.</p>
+<p><strong>Download limiting and counting</strong>: to stop the same download link being hammered, when the Worker handles a request under <code>/download/</code> it hashes the signed-in account's internal id with the download path and stores that hash plus an expiry in the D1 <code>download_limits</code> table (one successful download per account per file every 60 minutes, and only a successful download consumes that limit). Only a download that successfully starts returning the file (HTTP 200) writes the limit row and a download event, which also records the internal id of the signed-in account (so the owner can see who downloaded; public pages show aggregate people counts only), plus coarse device type and country code; failed requests are neither limited nor counted, and rate-limited requests are not counted either. No raw IP is stored for the download flow; the account id is never used for advertising, and analytics rows are pruned after 180 days.</p>
 <p><strong>Opting out</strong>: enable Do Not Track in the browser, or run <code>localStorage.setItem('lut.noTrack','1')</code> once in the developer console and reload. The editor is unaffected.</p>
 
 <h2 id="leads">Service enquiries</h2>
@@ -321,17 +346,17 @@ a.rank-name:hover{color:var(--accent)}
 <ul>
   <li><code>.cube</code> LUTs you import are stored in the browser's IndexedDB, on this machine only.</li>
   <li>Preferences such as interface language and the auto-brightness toggle, the random visitor id mentioned above, and the support-dialog frequency timestamp live in localStorage.</li>
-  <li>No sign-in, no cookies, no third-party analytics, no ads.</li>
+  <li>When logged in to a download account there is one 30-day HttpOnly cookie (<code>lut_session</code>); the editor itself does not depend on it. There are no third-party analytics scripts and no ads.</li>
 </ul>
 
 <h2 id="retention">Retention</h2>
-<p>Visit rows are kept for 180 days and then deleted by the maintenance script. Report output contains no per-person fields.</p>
+<p>Visit rows are kept for 180 days and then deleted by the maintenance script. Report output contains no per-person fields. Accounts and sessions are kept until deletion is requested; sessions expire after 30 days, and auth rate-limit and OAuth state rows expire within minutes to hours.</p>
 
 <h2 id="hosting">Hosting</h2>
 <p>The site runs on Cloudflare Workers. As with any website, the host processes request metadata (IP address, User-Agent, timestamp) for delivery and security. The project does not build user profiles or use that data for analytics or marketing.</p>
 
 <h2 id="changes">Changes</h2>
-<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15.</p>
+<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15; download accounts and third-party login on 2026-12-20.</p>
 
 <div class="cta">
   <h2>Try it in the browser</h2>

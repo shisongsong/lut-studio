@@ -108,3 +108,59 @@ CREATE TABLE IF NOT EXISTS subscribers (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_subscribers_contact ON subscribers(contact);
 CREATE INDEX IF NOT EXISTS idx_subscribers_day ON subscribers(day);
+
+-- Accounts for the login-required .cube downloads. Passwords are stored as a
+-- salted PBKDF2-HMAC-SHA-256 hash; sessions store only SHA-256(session token).
+CREATE TABLE IF NOT EXISTS users (
+  id            TEXT PRIMARY KEY,
+  email         TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  salt          TEXT NOT NULL,
+  created_at    INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+
+-- Short-lived auth attempt counters keyed by SHA-256(action|IP).
+CREATE TABLE IF NOT EXISTS auth_limits (
+  key        TEXT PRIMARY KEY,
+  count      INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_auth_limits_expires ON auth_limits(expires_at);
+
+-- Short-lived OAuth state values (one row per login attempt).
+CREATE TABLE IF NOT EXISTS oauth_states (
+  state      TEXT PRIMARY KEY,
+  provider   TEXT NOT NULL,
+  next       TEXT NOT NULL DEFAULT '',
+  return_to  TEXT NOT NULL DEFAULT '',
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_oauth_states_expires ON oauth_states(expires_at);
+
+-- Provider identity link (GitHub/Google/Microsoft/Apple) -> local user.
+CREATE TABLE IF NOT EXISTS oauth_accounts (
+  provider         TEXT NOT NULL,
+  provider_user_id TEXT NOT NULL,
+  user_id          TEXT NOT NULL,
+  email            TEXT NOT NULL DEFAULT '',
+  created_at       INTEGER NOT NULL,
+  PRIMARY KEY (provider, provider_user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_oauth_accounts_user ON oauth_accounts(user_id);
+
+-- OAuth logins without an email (TikTok, sometimes X/Facebook) must supply
+-- one before a new account is created.
+CREATE TABLE IF NOT EXISTS oauth_pending (
+  token            TEXT PRIMARY KEY,
+  provider         TEXT NOT NULL,
+  provider_user_id TEXT NOT NULL,
+  expires_at       INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_oauth_pending_expires ON oauth_pending(expires_at);

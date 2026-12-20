@@ -6,14 +6,19 @@
  *     limited to once per 7 days per browser.
  *  2. The custom-service lead form: POSTs JSON to /api/lead (D1) instead of
  *     letting the page navigate.
+ *  3. Email login / registration for download access, and gating download links.
  *
- * No cookies and no third-party requests. Everything else stays in beacon.js.
+ * Accounts are handled by /api/auth/* with an HttpOnly session cookie for the
+ * login-required .cube downloads; the editor itself still works signed out.
+ * Everything else stays in beacon.js.
  */
 (function () {
   'use strict';
 
   var PROMPT_KEY = 'lut.supportAt';
   var PROMPT_EVERY = 7 * 24 * 60 * 60 * 1000;
+  var authState = { loaded: false, user: null, pending: null, providers: {} };
+  var DOWNLOAD_PATH_RE = /^\/download\/(?:cubes\/[a-z0-9-]+\.cube|lut-archive-\d+-luts\.zip)$/;
 
   function track(name, meta) {
     try {
@@ -88,6 +93,7 @@
   document.addEventListener('click', function (e) {
     var link = e.target && e.target.closest ? e.target.closest('a[data-download-pack]') : null;
     if (!link) return;
+    if (!authState.loaded || !authState.user) return;
     if (recentPrompt()) return;
     markPrompt();
     // Defer so the anchor's default download action starts first.
@@ -240,9 +246,7 @@
       });
   });
 
-  // ---- download feedback + rapid-click guard ------------------------------
-  var DL_CLICK_KEY = 'lut.dlClicks';
-  var DL_WINDOW_MS = 60 * 60 * 1000;
+  // ---- accounts, login redirect and download feedback ----------------------
   var toastTimer = 0;
 
   function showToast(html, duration) {
@@ -261,37 +265,323 @@
     toastTimer = setTimeout(function () { el.hidden = true; }, duration || 7000);
   }
 
-  function downloadClicks() {
-    try {
-      var raw = localStorage.getItem(DL_CLICK_KEY);
-      var obj = raw ? JSON.parse(raw) : {};
-      return obj && typeof obj === 'object' ? obj : {};
-    } catch (e) { return {}; }
+  function authLoginPath() {
+    return isZh() ? '/login' : '/en/login';
   }
 
-  function saveDownloadClick(map) {
-    try { localStorage.setItem(DL_CLICK_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ }
+  function authDownloadPage() {
+    return isZh() ? '/download' : '/en/download';
   }
+
+  function safeNextPath(value) {
+    if (typeof value !== 'string' || !value) return '';
+    if (value.charAt(0) !== '/' || value.indexOf('//') === 0 || value.indexOf('\\') !== -1) return '';
+    try {
+      var url = new URL(value, location.origin);
+      if (url.origin !== location.origin) return '';
+      if (url.pathname === '/login' || url.pathname === '/en/login') return '';
+      return url.pathname + url.search + url.hash;
+    } catch (e) { return ''; }
+  }
+
+  function updateAuthNav() {
+    var nav = document.querySelector('[data-auth-nav]');
+    if (!nav) return;
+    nav.textContent = '';
+    if (authState.user) {
+      var email = document.createElement('span');
+      email.className = 'auth-email';
+      email.textContent = authState.user.email;
+      email.title = authState.user.email;
+      var out = document.createElement('button');
+      out.type = 'button';
+      out.setAttribute('data-auth-logout', '');
+      out.textContent = isZh() ? '退出' : 'Log out';
+      nav.appendChild(email);
+      nav.appendChild(out);
+    } else {
+      var link = document.createElement('a');
+      link.href = authLoginPath();
+      link.textContent = isZh() ? '登录' : 'Log in';
+      nav.appendChild(link);
+    }
+  }
+
+  function updateDownloadCtas() {
+    var els = document.querySelectorAll('[data-download-cta]');
+    for (var i = 0; i < els.length; i++) {
+      var out = els[i].getAttribute('data-cta-out');
+      var inn = els[i].getAttribute('data-cta-in');
+      if (authState.user && inn) els[i].textContent = inn;
+      else if (!authState.user && out) els[i].textContent = out;
+    }
+  }
+
+  function updateOAuthUI() {
+    var box = document.querySelector('[data-auth-oauth]');
+    if (!box) return;
+    var buttons = box.querySelectorAll('[data-oauth-provider]');
+    var any = false;
+    var params = new URLSearchParams(location.search);
+    for (var i = 0; i < buttons.length; i++) {
+      var provider = buttons[i].getAttribute('data-oauth-provider');
+      var available = !!(authState.providers && authState.providers[provider]);
+      buttons[i].hidden = !available;
+      if (available) {
+        any = true;
+        var q = new URLSearchParams();
+        var next = safeNextPath(params.get('next'));
+        var ret = safeNextPath(params.get('return'));
+        if (next) q.set('next', next);
+        if (ret) q.set('return', ret);
+        var qs = q.toString();
+        buttons[i].href = '/api/auth/oauth/' + provider + (qs ? '?' + qs : '');
+      }
+    }
+    box.hidden = !any;
+  }
+
+  function ensureAuth() {
+    if (authState.loaded) return Promise.resolve(authState.user);
+    if (!authState.pending) {
+      authState.pending = fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          authState.loaded = true;
+          authState.user = data && data.ok && data.user ? data.user : null;
+          authState.providers = data && data.ok && data.providers ? data.providers : {};
+          authState.pending = null;
+          updateAuthNav();
+          updateOAuthUI();
+          updateDownloadCtas();
+          return authState.user;
+        })
+        .catch(function () {
+          authState.loaded = true;
+          authState.user = null;
+          authState.pending = null;
+          updateAuthNav();
+          updateOAuthUI();
+          updateDownloadCtas();
+          return null;
+        });
+    }
+    return authState.pending;
+  }
+
+  function initAuth() {
+    ensureAuth().then(function (user) {
+      updateOAuthUI();
+      if (location.pathname !== '/login' && location.pathname !== '/en/login') return;
+      var params = new URLSearchParams(location.search);
+      if (params.get('oauth') === 'email') {
+        var box = document.querySelector('[data-auth-oauth]');
+        if (box) box.hidden = true;
+        var tabs = document.querySelectorAll('.auth-tabs');
+        for (var t = 0; t < tabs.length; t++) tabs[t].hidden = true;
+        var forms = document.querySelectorAll('[data-auth-form]');
+        var target = null;
+        for (var fi = 0; fi < forms.length; fi++) {
+          var isEmailForm = forms[fi].getAttribute('data-auth-form') === 'oauth-email';
+          forms[fi].hidden = !isEmailForm;
+          if (isEmailForm) target = forms[fi];
+        }
+        if (!params.get('token') && target) {
+          setStatus(target, isZh() ? '登录会话已过期，请返回重试。' : 'This sign-in session expired — please try again.', 'err');
+        } else if (target) {
+          var em = target.querySelector('[name="email"]');
+          if (em) em.focus();
+        }
+        return;
+      }
+      var err = params.get('error');
+      if (err) {
+        var form = document.querySelector('[data-auth-form="login"]');
+        if (form) {
+          var msg = err === 'oauth_unavailable'
+            ? (isZh() ? '这个第三方登录方式还没有配置好，请先用邮箱登录。' : 'That sign-in provider is not configured yet — use email for now.')
+            : (isZh() ? '第三方登录没有成功，请重试或改用邮箱登录。' : 'That sign-in did not work — try again or use email.');
+          setStatus(form, msg, 'err');
+        }
+      }
+      if (params.get('oauth') === '1' && user) finishAuth();
+    });
+  }
+
+  function goToLogin(nextPath) {
+    var ret = location.pathname === '/login' || location.pathname === '/en/login'
+      ? authDownloadPage()
+      : location.pathname + location.search;
+    location.href = authLoginPath() + '?next=' + encodeURIComponent(nextPath) + '&return=' + encodeURIComponent(ret);
+  }
+
+  function startDownloadHref(href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = '';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+  }
+
+  function finishAuth() {
+    var params = new URLSearchParams(location.search);
+    var next = safeNextPath(params.get('next'));
+    var ret = safeNextPath(params.get('return')) || authDownloadPage();
+    if (next && DOWNLOAD_PATH_RE.test(next.split('?')[0])) {
+      startDownloadHref(next);
+      showToast(isZh()
+        ? '登录成功，正在开始下载。如果几秒内没有看到下载提示，请回到下载页再点一次。'
+        : 'Logged in — your download is starting. If nothing appears, return to the download page and try again.', 8000);
+      setTimeout(function () { location.href = ret; }, 1600);
+      return;
+    }
+    location.href = next || authDownloadPage();
+  }
+
+  function authErrorText(err) {
+    var code = err && err.code ? err.code : '';
+    var zh = isZh();
+    if (err && err.status === 429) {
+      return zh ? '操作太频繁，请稍等一会儿再试。' : 'Too many attempts — wait a few minutes and try again.';
+    }
+    if (code === 'exists') return zh ? '这个邮箱已经注册过了，请直接登录。' : 'That email is already registered — log in instead.';
+    if (code === 'invalid' || code === 'missing') return zh ? '邮箱或密码不对，请再试一次。' : 'Email or password is incorrect.';
+    if (code === 'token') return zh ? '这个第三方登录会话已过期，请返回登录页重试。' : 'This sign-in session expired — go back and try again.';
+    if (code === 'email') return zh ? '请填写一个有效的邮箱地址。' : 'Enter a valid email address.';
+    if (code === 'password') return zh ? '密码至少需要 8 位。' : 'Password must be at least 8 characters.';
+    return zh ? '操作失败，请稍后再试。' : 'Something went wrong — try again later.';
+  }
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target && e.target.closest ? e.target.closest('[data-auth-tab]') : null;
+    if (tab) {
+      var wrap = tab.closest('[data-auth-page]');
+      if (!wrap) return;
+      var mode = tab.getAttribute('data-auth-tab');
+      var tabs = wrap.querySelectorAll('[data-auth-tab]');
+      for (var i = 0; i < tabs.length; i++) {
+        var active = tabs[i] === tab;
+        tabs[i].classList.toggle('is-active', active);
+        tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+      var forms = wrap.querySelectorAll('[data-auth-form]');
+      for (var f = 0; f < forms.length; f++) {
+        forms[f].hidden = forms[f].getAttribute('data-auth-form') !== mode;
+        var status = forms[f].querySelector('[data-form-status]');
+        if (status) { status.textContent = ''; status.className = 'form-status'; }
+      }
+      return;
+    }
+    var logout = e.target && e.target.closest ? e.target.closest('[data-auth-logout]') : null;
+    if (logout) {
+      e.preventDefault();
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+        .then(function () {
+          authState.loaded = true;
+          authState.user = null;
+          updateAuthNav();
+          updateDownloadCtas();
+          if (/^\/(?:en\/)?login$/.test(location.pathname)) location.reload();
+        })
+        .catch(function () {});
+      return;
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target && e.target.closest ? e.target.closest('[data-auth-form]') : null;
+    if (!form) return;
+    e.preventDefault();
+    var mode = form.getAttribute('data-auth-form');
+    var hp = form.querySelector('[name="website"]');
+    if (hp && hp.value) {
+      setStatus(form, isZh() ? '已完成。' : 'Done.', 'ok');
+      return;
+    }
+    if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    var emailInput = form.querySelector('[name="email"]');
+    var passwordInput = form.querySelector('[name="password"]');
+    var oauthEmail = mode === 'oauth-email';
+    var email = emailInput ? emailInput.value.trim() : '';
+    var password = passwordInput ? passwordInput.value : '';
+    if (!email) { if (emailInput) emailInput.focus(); return; }
+    if (!oauthEmail && (password.length < 8 || password.length > 128)) {
+      setStatus(form, isZh() ? '密码至少需要 8 位。' : 'Password must be at least 8 characters.', 'err');
+      if (passwordInput) passwordInput.focus();
+      return;
+    }
+    var button = form.querySelector('button[type="submit"]');
+    if (button) button.disabled = true;
+    setStatus(form, isZh() ? '正在处理…' : 'Working…', '');
+    var payload = { email: email, password: password, lang: isZh() ? 'zh-CN' : 'en' };
+    if (oauthEmail) {
+      payload = { token: new URLSearchParams(location.search).get('token') || '', email: email };
+    } else if (mode === 'register') {
+      var notify = form.querySelector('[name="notify"]');
+      payload.notify = !!(notify && notify.checked);
+    }
+    var authUrl = oauthEmail ? '/api/auth/oauth/complete' : (mode === 'register' ? '/api/auth/register' : '/api/auth/login');
+    fetch(authUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+      credentials: 'same-origin',
+    })
+      .then(function (res) {
+        return res.json().catch(function () { return { ok: false }; }).then(function (data) {
+          if (!res.ok || !data || !data.ok) {
+            var err = new Error('auth failed');
+            err.code = data && data.error;
+            err.status = res.status;
+            throw err;
+          }
+          authState.loaded = true;
+          authState.user = data.user;
+          authState.pending = null;
+          updateAuthNav();
+          updateDownloadCtas();
+          track(mode === 'register' ? 'account_register' : (oauthEmail ? 'account_oauth' : 'account_login'), {});
+          setStatus(form, isZh()
+            ? (mode === 'register' ? '账号已创建，正在继续…' : '登录成功，正在继续…')
+            : (mode === 'register' ? 'Account created — continuing…' : 'Logged in — continuing…'), 'ok');
+          finishAuth();
+        });
+      })
+      .catch(function (err) {
+        setStatus(form, authErrorText(err), 'err');
+      })
+      .then(function () {
+        if (button) button.disabled = false;
+      });
+  });
 
   document.addEventListener('click', function (e) {
     var link = e.target && e.target.closest ? e.target.closest('a[href^="/download/"]') : null;
     if (!link) return;
     var path;
     try { path = new URL(link.href, location.href).pathname; } catch (err) { return; }
-    if (!/^\/download\/(?:cubes\/[a-z0-9-]+\.cube|lut-archive-\d+-luts\.zip)$/.test(path)) return;
-    if (!link.hasAttribute('download')) return;
-    var now = Date.now();
-    var map = downloadClicks();
-    var last = Number(map[path] || 0);
-    if (last && now - last < DL_WINDOW_MS) {
+    if (!DOWNLOAD_PATH_RE.test(path)) return;
+    if (!authState.loaded) {
       e.preventDefault();
-      var mins = Math.max(1, Math.ceil((DL_WINDOW_MS - (now - last)) / 60000));
-      showToast('这个文件刚刚已经成功触发过下载：同一链接每 60 分钟只能下载一次，所以这次不会开始。<b>请约 ' + mins + ' 分钟后再试</b>；如果刚才没下载成功，可能是网络、浏览器拦截或下载被取消，连续点击不会更快。', 9000);
+      ensureAuth().then(function (user) {
+        if (user) location.href = link.href;
+        else goToLogin(path);
+      });
       return;
     }
-    map[path] = now;
-    saveDownloadClick(map);
-    showToast('已开始下载。如果几秒内没有看到下载/保存提示，可能是浏览器拦截或网络较慢：<b>请等待约 60 分钟后再试</b>，不要连续点击。', 7000);
+    if (!authState.user) {
+      e.preventDefault();
+      goToLogin(path);
+      return;
+    }
+    showToast(isZh()
+      ? '已开始下载。同一链接 60 分钟内只能成功下载一次；如果没看到下载提示，可能是浏览器拦截或网络较慢，可以回到本页再试。'
+      : 'Download started. Each link can be downloaded successfully once per 60 minutes; if nothing appears, your browser may have blocked it or the network is slow — come back and try again.', 8000);
   });
 
   // ---- download counters and the look ranking -----------------------------
@@ -427,5 +717,6 @@
       .catch(function () { if (!cached) finishRankLoading(); });
   }
 
+  initAuth();
   loadStats();
 })();

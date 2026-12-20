@@ -6,7 +6,7 @@ export default {
   hub: null,
   priority: 0.6,
   changefreq: 'monthly',
-  updated: '2026-12-19',
+  updated: '2026-12-20',
   image: '/photos/home-desktop.jpg',
   jsonLd: (lang) => [
     orgLd(),
@@ -19,16 +19,16 @@ export default {
           : 'A browser photo editor that runs a complete RAW pipeline locally.',
       path: lang === 'zh' ? '/about' : '/en/about',
       image: '/photos/home-desktop.jpg',
-      updated: '2026-12-19',
+      updated: '2026-12-20',
       hub: lang === 'zh' ? '关于' : 'About',
     }),
   ],
   zh: {
     title: '关于 LUT ARCHIVE：浏览器里的 RAW 暗房',
-    description: 'LUT ARCHIVE 是在本机处理照片的浏览器暗房：16 位 RAW 管线、64 款原创 LUT、无账号无上传；完整 .cube 包限时免费下载。',
+    description: 'LUT ARCHIVE 是在本机处理照片的浏览器暗房：16 位 RAW 管线、64 款原创 LUT、照片不上传；编辑器免登录，完整 .cube 包限时免费、登录后下载。',
     kicker: '关于',
     h1: '一个跑在浏览器里的暗房',
-    lede: 'LUT ARCHIVE 把 RAW 解码、显影和 LUT 调色全部放在浏览器里完成。没有后端渲染，没有账号，照片不离开你的设备。',
+    lede: 'LUT ARCHIVE 把 RAW 解码、显影和 LUT 调色全部放在浏览器里完成。没有后端渲染，照片不离开你的设备；编辑器不需要登录，下载 .cube 需要一个免费邮箱账号。',
     body: `<p>它解决的是一类很具体的场景：你手上有一张 RAW，需要用一台不属于你的电脑处理，不想为了它装一整套桌面软件，也不愿意把照片传到网盘或在线工具里。打开网页、拖进文件、调完、导出，结束。</p>
 
 <h2 id="pipeline">管线</h2>
@@ -37,7 +37,7 @@ export default {
 <p>自动色调用同一套实测锚点：相机风格开启时保留相机曝光，用百分位启发式给出目标位置，再按实际渲染直方图求解阴影/高光/白色/黑色滑块（不宣称复刻 Lightroom Auto）。曝光滑块是相对“打开时自动曝光”的偏移，0 表示保持打开时的亮度。预览和导出共用同一条管线，100% 导出以分块方式读取内存里的全分辨率帧。</p>
 
 <h2 id="looks">LUT</h2>
-<p>内置的 64 款 look 由本站原创配方生成 33³ 的立方体，打包时按行存差值再 gzip，整个包 1.34 MB，用到哪支解哪支。完整 64 款标准 <code>.cube</code> 包目前<a href="/download">限时免费下载</a>；它们是对相应胶片或相机风格的近似，不是厂商发布的 LUT 数据，其中徕卡经典与徕卡现代是按真实徕卡参考照片实测拟合的。</p>
+<p>内置的 64 款 look 由本站原创配方生成 33³ 的立方体，打包时按行存差值再 gzip，整个包 1.34 MB，用到哪支解哪支。完整 64 款标准 <code>.cube</code> 包目前<a href="/download">限时免费、登录后可下载</a>；它们是对相应胶片或相机风格的近似，不是厂商发布的 LUT 数据，其中徕卡经典与徕卡现代是按真实徕卡参考照片实测拟合的。</p>
 
 <h2 id="limits">边界</h2>
 <ul>
@@ -49,18 +49,18 @@ export default {
 </ul>
 
 <h2 id="site">说明</h2>
-<p>浏览器预览与编辑器不需要账号，照片只在本机处理；完整 64 款 <code>.cube</code> 包目前限时免费下载。隐私处理的细节写在 <a href="/privacy">隐私政策</a> 里，处理流程写在 <a href="/guides/raw-in-browser">RAW 指南</a> 里。</p>`,
+<p>浏览器预览与编辑器不需要账号，照片只在本机处理；完整 64 款 <code>.cube</code> 包目前限时免费，但需要邮箱注册并登录后下载。隐私处理的细节写在 <a href="/privacy">隐私政策</a> 里，处理流程写在 <a href="/guides/raw-in-browser">RAW 指南</a> 里。</p>`,
     faq: [
-      ['LUT ARCHIVE 收费吗？', '目前浏览器预览、编辑器和完整 64 款 .cube 包都是限时免费的；之后如改为付费会在页面说明。'],
+      ['LUT ARCHIVE 收费吗？', '浏览器预览和编辑器不收费也不需要登录；完整 64 款 .cube 包目前限时免费，但需要邮箱注册并登录后下载。之后如改为付费会在页面说明。'],
       ['照片会被保存吗？', '不会。应用没有上传接口，照片只在本机内存、GPU 和浏览器的本地存储（你导入的 LUT）里存在。'],
     ],
   },
   en: {
     title: 'About LUT ARCHIVE: a RAW darkroom in the browser',
-    description: 'A browser darkroom that develops photos locally: 16-bit RAW pipeline, 64 original LUT looks, no account or upload. The .cube pack is limited-time free.',
+    description: 'A browser darkroom: 16-bit RAW pipeline, 64 original LUT looks, no upload. The editor needs no login; the .cube pack is free for a limited time with a login.',
     kicker: 'ABOUT',
     h1: 'A darkroom that runs in the browser',
-    lede: 'LUT ARCHIVE does RAW decoding, development and LUT grading entirely in the browser. There is no server-side rendering, no account, and the photo never leaves your device.',
+    lede: 'LUT ARCHIVE does RAW decoding, development and LUT grading entirely in the browser. There is no server-side rendering and the photo never leaves your device; the editor needs no login, while downloading .cube files needs a free email account.',
     body: `<p>It exists for one specific situation: you have a RAW, you are on a machine that is not yours, you do not want to install a whole desktop application for one photo, and you would rather not upload it to a cloud drive or an online converter. Open the page, drop the file in, develop it, export it.</p>
 
 <h2 id="pipeline">Pipeline</h2>
@@ -69,7 +69,7 @@ export default {
 <p>Auto Tone uses the same measured anchors: it takes a target placement from a percentile heuristic, then solves shadows/highlights/whites/blacks against the actual rendered histogram and never darkens or further clips the frame. The exposure slider is an offset from the as-opened auto exposure (0 keeps the baseline). At 100 % the export renders the in-memory full-resolution frame in tiles, so the JPEG matches the displayed pipeline.</p>
 
 <h2 id="looks">LUTs</h2>
-<p>The 64 built-in looks are generated from original recipes, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
+<p>The 64 built-in looks are generated from original recipes, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
 
 <h2 id="limits">Limits</h2>
 <ul>
@@ -81,9 +81,9 @@ export default {
 </ul>
 
 <h2 id="site">About the service</h2>
-<p>Browser previewing and the editor need no account, and photos are processed locally; the complete 64-look <code>.cube</code> pack is free for a limited time. The privacy details are in the <a href="/en/privacy">privacy policy</a>, and the processing steps are in the <a href="/en/guides/raw-in-browser">RAW guide</a>.</p>`,
+<p>Browser previewing and the editor need no account, and photos are processed locally; the complete 64-look <code>.cube</code> pack is free for a limited time but downloading needs a free email account and login. The privacy details are in the <a href="/en/privacy">privacy policy</a>, and the processing steps are in the <a href="/en/guides/raw-in-browser">RAW guide</a>.</p>`,
     faq: [
-      ['Is LUT ARCHIVE free?', 'Browser previewing, the editor and the complete 64-look .cube pack are free for a limited time; if that changes to paid later it will be stated on the page.'],
+      ['Is LUT ARCHIVE free?', 'Browser previewing and the editor are free and need no login. The complete 64-look .cube pack is free for a limited time, but downloading requires a free email account and login; if that changes to paid later it will be stated on the page.'],
       ['Are my photos stored anywhere?', 'No. There is no upload endpoint. Photos exist only in local memory, on the GPU, and in browser-local storage for LUTs you import yourself.'],
     ],
   },

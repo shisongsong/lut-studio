@@ -6,7 +6,7 @@ export default {
   hub: null,
   priority: 0.7,
   changefreq: 'monthly',
-  updated: '2026-12-19',
+  updated: '2026-12-20',
   jsonLd: (lang) => [
     articleLd({
       lang,
@@ -16,17 +16,17 @@ export default {
           ? '为你的项目定制 LUT，或对接商业调色：提交需求后沟通方案与报价，实际工作由合作的摄影师与调色师完成。'
           : 'Custom LUT creation and commercial colour grading: send a brief, agree on scope and quote, and a partner photographer or colourist does the work.',
       path: lang === 'zh' ? '/services' : '/en/services',
-      updated: '2026-12-19',
+      updated: '2026-12-20',
       hub: lang === 'zh' ? '服务' : 'Services',
     }),
   ],
   zh: {
     title: '定制 LUT 与商业调色服务',
-    description: '定制 LUT 与商业调色对接：提交项目需求后沟通方案和报价，由合作的摄影师与调色师执行；完整 64 款 LUT 包目前限时免费下载。',
+    description: '定制 LUT 与商业调色对接：提交项目需求后沟通方案和报价，由合作的摄影师与调色师执行；完整 64 款 LUT 包目前限时免费、登录后下载。',
     kicker: '服务',
     h1: '定制 LUT 与商业调色',
     lede: '如果你需要的不只是现成的 64 款 look，而是贴合某个项目、品牌或参考图的专属色彩方案，可以在这里提交需求。本站负责梳理需求与项目对接，具体制作由合作的摄影师和调色师完成。',
-    body: `<p>完整的 64 款 LUT 包目前是限时免费下载，这里的定制服务是另一个可选项，用来覆盖需要定制或商业交付的场景。我们不会声称能“精确复制某款胶片官方效果”，也不提供厂商 LUT 数据；交付的是为标准 <code>.cube</code> 流程写的原始调色配方和可复现的文件。</p>
+    body: `<p>完整的 64 款 LUT 包目前是限时免费、登录后下载，这里的定制服务是另一个可选项，用来覆盖需要定制或商业交付的场景。我们不会声称能“精确复制某款胶片官方效果”，也不提供厂商 LUT 数据；交付的是为标准 <code>.cube</code> 流程写的原始调色配方和可复现的文件。</p>
 
 <h2 id="what">可以做什么</h2>
 <ul>
@@ -103,7 +103,7 @@ export default {
       ['LUT 是你们自己做的吗？', '是。本站的 64 款内置 look 和定制 LUT 都来自自己的原始配方；定制项目由合作的调色师按需求制作，不包含厂商发布的 LUT 数据。'],
       ['可以精确复制某款胶片或相机吗？', '不能承诺精确复制。我们做的是针对你的参考图和用途写一套可复现的色彩映射；胶片扫描和厂商内部管线无法被一个 3D LUT 完整还原。'],
       ['照片或原片会被上传吗？', '这个页面只收集文字需求和联系方式，不上传照片。确认合作后，素材通过你们约定的渠道交换；详见隐私政策。'],
-      ['定制服务和 LUT 完整包是什么关系？', '两者独立：完整 64 款 LUT 包目前限时免费下载；定制 LUT 与商业调色按项目另行沟通方案和报价。'],
+      ['定制服务和 LUT 完整包是什么关系？', '两者独立：完整 64 款 LUT 包目前限时免费、登录后下载；定制 LUT 与商业调色按项目另行沟通方案和报价。'],
     ],
   },
   en: {
@@ -112,7 +112,7 @@ export default {
     kicker: 'SERVICES',
     h1: 'Custom LUTs and commercial colour grading',
     lede: 'If the standard 64 looks are not enough and you need a colour response tailored to a project, brand or reference image, send a brief here. This site handles scoping and coordination; the work itself is done by partner photographers and colourists.',
-    body: `<p>The complete 64-look pack is free for a limited time; the services here are a separate option for custom or commercial delivery. We do not claim to reproduce an official film or camera pipeline exactly, and we do not provide vendor LUT data: what you get is an original grading recipe written for the standard <code>.cube</code> workflow and reproducible files.</p>
+    body: `<p>The complete 64-look pack is free for a limited time with a free login; the services here are a separate option for custom or commercial delivery. We do not claim to reproduce an official film or camera pipeline exactly, and we do not provide vendor LUT data: what you get is an original grading recipe written for the standard <code>.cube</code> workflow and reproducible files.</p>
 
 <h2 id="what">What we can do</h2>
 <ul>
@@ -189,7 +189,7 @@ export default {
       ['Are the LUTs made by you?', 'Yes. The 64 built-in looks and custom LUTs come from original recipes; custom projects are produced by partner colourists and never include vendor-published LUT data.'],
       ['Can you exactly copy a film stock or camera?', 'No exact-copy promise. We write a reproducible colour mapping for your references and intended use; a film scan or a vendor internal pipeline cannot be fully recreated by one 3D LUT.'],
       ['Are photos or originals uploaded here?', 'This page only collects the written brief and contact details. Once a job is confirmed, files are exchanged through the channel you agree on; see the privacy policy.'],
-      ['Does this affect the free download?', 'No. The free download of the 64 LUTs stays as it is, with no consultation or payment required.'],
+      ['Does this affect the free download?', 'No. The limited-time free download of the 64 LUTs stays free after a quick email login; no consultation or payment is required.'],
     ],
   },
 };

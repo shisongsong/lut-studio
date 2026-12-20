@@ -213,6 +213,25 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
 .subscribe-form .form-status{margin:8px 0 0}
 .subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-wrap{max-width:460px;margin:10px 0 28px;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-tabs{display:flex;gap:0;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.auth-tab{background:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.auth-tab:hover{color:var(--ink)}
+.auth-tab.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none}
+.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.auth-check input{margin-top:3px;accent-color:var(--accent)}
+.auth-wrap .hint{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.65}
+.auth-oauth{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.auth-oauth[hidden],.auth-oauth-buttons [hidden],.auth-tabs[hidden]{display:none}
+.auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
+.auth-nav button:hover{color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -283,7 +302,7 @@ function navHtml(lang, altHref) {
   const langLabel = lang === 'zh' ? 'EN' : '中文';
   return `<header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>${SITE.name}</a>
-  <nav class="site" aria-label="Primary">${links}<a href="${SITE.repo}" rel="noopener">GitHub</a></nav>
+  <nav class="site" aria-label="Primary">${links}<span class="auth-nav" data-auth-nav><a href="${lang === 'zh' ? '/login' : '/en/login'}">${lang === 'zh' ? '登录' : 'Log in'}</a></span><a href="${SITE.repo}" rel="noopener">GitHub</a></nav>
   <a class="lang" href="${altHref}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}">${langLabel}</a>
 </div></header>`;
 }
@@ -331,7 +350,6 @@ export const webAppLd = (lang) => ({
   browserRequirements: 'Requires WebGL2',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  license: 'https://opensource.org/license/mit',
   inLanguage: ['zh-CN', 'en'],
   description:
     lang === 'zh'
@@ -532,7 +550,11 @@ ${prevNext || ''}
         .join('')}</ul>`
     : '';
 
-  const mainContent = isHub ? `${header}<div class="wrap">${copy.body}${hubChildren}</div>` : article;
+  const mainContent = isHub
+    ? `${header}<div class="wrap">${copy.body}${hubChildren}</div>`
+    : page.kind === 'auth'
+      ? `<div class="wrap">${header}<div class="wrap" style="padding:0">${copy.body}</div></div>`
+      : article;
 
   return `<!doctype html>
 <html lang="${lang === 'zh' ? 'zh-CN' : 'en'}">

@@ -21,7 +21,7 @@ function groups(lang) {
           ? lang === 'zh' ? `/looks/${look.id}` : `/en/looks/${look.id}`
           : '';
         const nameHtml = href ? `<a href="${href}">${name}</a>` : name;
-        const actions = `<span class="look-actions"><a class="look-dl" href="/download/cubes/${look.id}.cube" download>${lang === 'zh' ? '下载 .cube' : '.cube download'}</a><span class="look-count" data-look-count="${look.id}" hidden></span></span>`;
+        const actions = `<span class="look-actions"><a class="look-dl" href="/download/cubes/${look.id}.cube" download>${lang === 'zh' ? '登录后下载 .cube' : 'Log in to download .cube'}</a><span class="look-count" data-look-count="${look.id}" hidden></span></span>`;
         return `<li class="look" data-look-id="${look.id}" data-look-name="${escAttr(name)}" data-look-tag="${escAttr(tag)}" data-look-href="${href}"><b>${nameHtml}</b><span>${sub}</span>${actions}</li>`;
       })
       .join('');
@@ -66,8 +66,8 @@ function pageCards(lang) {
   const title = lang === 'zh' ? '有独立页面的 look' : 'Looks with their own page';
   const lede =
     lang === 'zh'
-      ? '每一页都有同一张示例照片的真实 before/after、适合的题材、与相邻两款的差别，以及限时免费单支 .cube 下载。'
-      : 'Each page has a real before/after on the same sample photo, what it suits, how it differs from its neighbours, and a limited-time free single .cube download.';
+      ? '每一页都有同一张示例照片的真实 before/after、适合的题材、与相邻两款的差别，以及限时免费（登录后）单支 .cube 下载。'
+      : 'Each page has a real before/after on the same sample photo, what it suits, how it differs from its neighbours, and a limited-time free single .cube download (login required).';
   return `<h2 id="look-pages">${title}</h2><p>${lede}</p><div class="cards">\n${cards}\n</div>`;
 }
 
@@ -75,7 +75,7 @@ function pageCards(lang) {
 function rankingSection(lang) {
   return `<section class="rank-panel" data-look-rank aria-labelledby="ranking">
   <h2 id="ranking">${lang === 'zh' ? '单支下载榜' : 'Most downloaded looks'}</h2>
-  <p class="rank-note">${lang === 'zh' ? '按单支 .cube 的下载次数排序，随页面动态更新。' : 'Ranked by single .cube downloads; updates live with the page.'}</p>
+  <p class="rank-note">${lang === 'zh' ? '按单支 .cube 的成功下载人数排序，随页面动态更新。' : 'Ranked by unique people who successfully downloaded each single .cube; updates live with the page.'}</p>
   <p class="rank-empty" data-look-rank-loading>${lang === 'zh' ? '榜单加载中…' : 'Loading ranking…'}</p>
   <p class="rank-empty" data-look-rank-empty hidden>${lang === 'zh' ? '还没有单支下载数据。从任意一款 look 的「下载 .cube」开始累计，这里会自动出现前 10 名。' : 'No single-look downloads yet. Once a .cube is downloaded from any look, the top 10 will appear here automatically.'}</p>
   <ol class="rank-list" data-look-rank-list hidden></ol>
@@ -123,13 +123,13 @@ export default {
     kicker: 'LUT 目录',
     h1: '64 款内置 look：实测的徕卡色，加上原创配方',
     lede: '这些不是厂商发布的 LUT 文件。柯达、富士、理光、松下等风格是按色彩响应写的原创配方；其中<b>徕卡经典</b>和<b>徕卡现代</b>更进一步，是用真实 Leica 参考照片对（相机 JPEG ↔ 同机位 RAW 导出）实测拟合的 33³ LUT。',
-    body: `<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 用 33³ 精度打包，和下载到的立方体是同一份数据；完整 64 款 <code>.cube</code> 包目前<a href="/download">限时免费下载</a>。</p>
+    body: `<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 用 33³ 精度打包，和下载到的立方体是同一份数据；完整 64 款 <code>.cube</code> 包目前<a href="/download">限时免费，登录后可下载</a>。</p>
 ${rankingSection('zh')}
 ${pageCards('zh')}
 ${groups('zh')}
 <p>想看同一张照片上这些 look 的真实差别（同一套中性显影、每支 100% 强度）：<a href="/looks/compared">${LAUNCHED_LOOK_IDS.length} 款 look 并排对比</a>。</p>
 <h2 id="how-to">怎么用</h2>
-<p>打开浏览器里的编辑器，拖入一张照片，在底部的胶片条里切换 look；底部的纵向滑轨调强度，<code>DUAL LUT</code> 打开第二个槽位。想把这些 look 用在别的软件里，可以直接<a href="/download">打包下载全部 64 款 .cube</a>（限时免费、不注册）；要用厂商的 LOG LUT，去 <a href="/get-luts">官方下载入口</a> 拿文件再导入编辑器。</p>
+<p>打开浏览器里的编辑器，拖入一张照片，在底部的胶片条里切换 look；底部的纵向滑轨调强度，<code>DUAL LUT</code> 打开第二个槽位。想把这些 look 用在别的软件里，可以直接<a href="/download">打包下载全部 64 款 .cube</a>（限时免费，登录后下载）；要用厂商的 LOG LUT，去 <a href="/get-luts">官方下载入口</a> 拿文件再导入编辑器。</p>
 <p>不确定 LUT 精度会不会影响画质，可以先看 <a href="/guides/lut-size">LUT 精度实测</a>。</p>`,
     faq: [
       ['这些 LUT 和柯达、富士官方的一样吗？', '不一样。绝大多数是按对应风格的色彩响应重新生成的配方；徕卡经典与徕卡现代是从真实徕卡参考照片实测拟合的。两者都不是厂商文件，也不是逐字节复刻。'],
@@ -143,13 +143,13 @@ ${groups('zh')}
     kicker: 'LOOK CATALOGUE',
     h1: '64 built-in looks: measured Leica colour plus original recipes',
     lede: 'These are not vendor-published LUT files. Kodak, Fujifilm, Ricoh, Panasonic and the rest are original recipes written to match those colour responses; <b>Leica Classic</b> and <b>Leica Contemporary</b> go further and are 33³ LUTs fitted from real Leica reference pairs (camera JPEG ↔ untouched RAW export of the same shot).',
-    body: `<p>Every look has an adjustable strength, two looks can be stacked (a film base plus a slight highlight tint, for example), and the stack can be baked into one <code>.cube</code> for other software. The built-in pack is 33³, and it is the same data as the downloadable cubes; the complete 64-look <code>.cube</code> pack is <a href="/en/download">free for a limited time</a>.</p>
+    body: `<p>Every look has an adjustable strength, two looks can be stacked (a film base plus a slight highlight tint, for example), and the stack can be baked into one <code>.cube</code> for other software. The built-in pack is 33³, and it is the same data as the downloadable cubes; the complete 64-look <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>.</p>
 ${rankingSection('en')}
 ${pageCards('en')}
 ${groups('en')}
 <p>To see how they actually differ on one photo — same neutral development, every look at 100 % — open the <a href="/en/looks/compared">${LAUNCHED_LOOK_IDS.length}-look comparison</a>.</p>
 <h2 id="how-to">How to use them</h2>
-<p>Open the editor in the browser, drop in a photo, and switch looks in the filmstrip along the bottom; the vertical rail sets strength and <code>DUAL LUT</code> opens the second slot. To use the same grades in other software, <a href="/en/download">download all 64 as .cube files</a> (free for a limited time, no signup); for vendor LOG LUTs, the <a href="/en/get-luts">LUT sources</a> page covers where the camera makers publish theirs.</p>
+<p>Open the editor in the browser, drop in a photo, and switch looks in the filmstrip along the bottom; the vertical rail sets strength and <code>DUAL LUT</code> opens the second slot. To use the same grades in other software, <a href="/en/download">download all 64 as .cube files</a> (free for a limited time; login required); for vendor LOG LUTs, the <a href="/en/get-luts">LUT sources</a> page covers where the camera makers publish theirs.</p>
 <p>If you are unsure whether LUT precision matters, the <a href="/guides/lut-size">measured LUT precision</a> write-up has the numbers.</p>`,
     faq: [
       ['Are these the same as the official Kodak or Fujifilm LUTs?', 'No. Most are recipes regenerated to match those colour responses; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs. None are vendor files or byte-for-byte reproductions.'],

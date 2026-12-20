@@ -5,6 +5,9 @@
 User-agent: *
 Allow: /
 Disallow: /api/geo
+Disallow: /api/auth/
+Disallow: /login
+Disallow: /en/login
 
 # Answer engines and AI crawlers: the guides exist so they can be cited.
 User-agent: OAI-SearchBot

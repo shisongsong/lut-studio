@@ -3,7 +3,7 @@ import { articleLd } from '../../site.mjs';
 const FAQ_ZH = [
   [
     '照片会被上传到服务器吗？',
-    `<p>不会。RAW 解码在本机的 Web Worker 里完成，显影和渲染在 GPU 上完成，文件只在本机读取，没有上传接口。整站只有两类网络请求：应用自身的静态资源，以及用来选择初始界面语言的 <code>/api/geo</code> 国家码查询。没有账号系统，也没有统计或跟踪 Cookie，细节写在<a href="/privacy">隐私说明</a>里。</p>`,
+    `<p>不会。RAW 解码在本机的 Web Worker 里完成，显影和渲染在 GPU 上完成，文件只在本机读取，没有上传接口。网络请求只有应用自身的静态资源、用来选择初始界面语言的 <code>/api/geo</code> 国家码查询、本站自己的统计和下载请求，以及你在登录或留资时主动提交的接口。编辑器预览不需要登录；下载 <code>.cube</code> 文件需要邮箱账号。没有第三方分析或跟踪 Cookie，细节写在<a href="/privacy">隐私说明</a>里。</p>`,
   ],
   [
     '支持哪些 RAW 格式？',
@@ -15,7 +15,7 @@ const FAQ_ZH = [
   ],
   [
     '现在是免费的吗？',
-    `<p>目前浏览器预览、编辑器和完整 64 款 <code>.cube</code> 包都是限时免费下载，不需要注册；之后如果改为付费会在页面提前说明。</p>`,
+    `<p>目前浏览器预览和编辑器不需要登录；完整 64 款 <code>.cube</code> 包限时免费，但需要先用免费邮箱账号注册并登录后下载。之后如果改为付费会在页面提前说明。</p>`,
   ],
   [
     'LUT 是什么？内置 LUT 用多大尺寸？',
@@ -58,7 +58,7 @@ const FAQ_ZH = [
 const FAQ_EN = [
   [
     'Does it upload my photos?',
-    `<p>No. RAW decoding runs in a Web Worker on this machine, development and rendering happen on the GPU, and files are only read locally — there is no upload endpoint. The only network requests are the app's own assets and an <code>/api/geo</code> country lookup used to choose the initial interface language. There is no account system and no analytics or tracking cookies; the <a href="/en/privacy">privacy note</a> has the details.</p>`,
+    `<p>No. RAW decoding runs in a Web Worker on this machine, development and rendering happen on the GPU, and files are only read locally — there is no upload endpoint. Network requests are limited to the app's own assets, an <code>/api/geo</code> country lookup for the initial interface language, this site's own analytics and download requests, and endpoints you submit to when logging in or leaving contact details. The editor needs no login; downloading <code>.cube</code> files requires an email account. There are no third-party analytics or tracking cookies; the <a href="/en/privacy">privacy note</a> has the details.</p>`,
   ],
   [
     'Which RAW formats can it open?',
@@ -70,7 +70,7 @@ const FAQ_EN = [
   ],
   [
     'Is it free right now?',
-    `<p>Browser previewing, the editor and the complete 64-look <code>.cube</code> pack are free for a limited time, with no signup; if that changes to paid later, the page will say so first.</p>`,
+    `<p>Browser previewing and the editor need no login. The complete 64-look <code>.cube</code> pack is free for a limited time, but downloading needs a free email account and login; if that changes to paid later, the page will say so first.</p>`,
   ],
   [
     'What is a LUT, and what size are the built-in ones?',

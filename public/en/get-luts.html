@@ -107,7 +107,7 @@
       "name": "What is the difference between the built-in looks and vendor LUTs?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The 64 built-in looks are original 33³ recipes designed for display-encoded photos, free for a limited time as a complete pack; vendor LUTs are conversion tables for that camera’s log curve, licensed for local personal use only."
+        "text": "The 64 built-in looks are original 33³ recipes designed for display-encoded photos, free for a limited time as a complete pack with a login; vendor LUTs are conversion tables for that camera’s log curve, licensed for local personal use only."
       }
     }
   ]
@@ -242,6 +242,25 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
 .subscribe-form .form-status{margin:8px 0 0}
 .subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-wrap{max-width:460px;margin:10px 0 28px;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-tabs{display:flex;gap:0;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.auth-tab{background:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.auth-tab:hover{color:var(--ink)}
+.auth-tab.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none}
+.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.auth-check input{margin-top:3px;accent-color:var(--accent)}
+.auth-wrap .hint{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.65}
+.auth-oauth{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.auth-oauth[hidden],.auth-oauth-buttons [hidden],.auth-tabs[hidden]{display:none}
+.auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
+.auth-nav button:hover{color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -313,7 +332,7 @@ a.rank-name:hover{color:var(--accent)}
 <body>
 <header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
-  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><span class="auth-nav" data-auth-nav><a href="/en/login">Log in</a></span><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
   <a class="lang" href="https://lut.openanthropic.com/get-luts" hreflang="zh-CN">中文</a>
 </div></header>
 <article class="wrap">
@@ -323,7 +342,7 @@ a.rank-name:hover{color:var(--accent)}
   <p class="lede">Panasonic, Fujifilm, Canon, Nikon and Sony all publish their own .cube LUTs for free — but their terms only allow personal local use and forbid redistribution, which is why they are not in this site’s repository. Here are the official entry points, the log input each pack expects, and how to import one locally.</p>
   <p class="crumbs"><span>Updated 2026-12-19</span><span>5 min read</span></p>
 </div>
-<p>The 64 looks that ship with the editor are original recipes; the complete pack is <a href="/en/download">free for a limited time</a>. Vendor LUTs are a different thing: they are conversion tables built for that camera’s own log curve. Applied correctly they get very close to the manufacturer’s look; applied straight to an sRGB photo they blow out and shift colour — not because the LUT is broken, but because its input precondition is not met.</p>
+<p>The 64 looks that ship with the editor are original recipes; the complete pack is <a href="/en/download">free for a limited time with a login</a>. Vendor LUTs are a different thing: they are conversion tables built for that camera’s own log curve. Applied correctly they get very close to the manufacturer’s look; applied straight to an sRGB photo they blow out and shift colour — not because the LUT is broken, but because its input precondition is not met.</p>
 
 <h2 id="sources">Official download pages</h2>
 <table>

@@ -83,7 +83,7 @@
       "name": "照片会被上传到服务器吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "不会。RAW 解码在本机的 Web Worker 里完成，显影和渲染在 GPU 上完成，文件只在本机读取，没有上传接口。整站只有两类网络请求：应用自身的静态资源，以及用来选择初始界面语言的 /api/geo 国家码查询。没有账号系统，也没有统计或跟踪 Cookie，细节写在 隐私说明 里。"
+        "text": "不会。RAW 解码在本机的 Web Worker 里完成，显影和渲染在 GPU 上完成，文件只在本机读取，没有上传接口。网络请求只有应用自身的静态资源、用来选择初始界面语言的 /api/geo 国家码查询、本站自己的统计和下载请求，以及你在登录或留资时主动提交的接口。编辑器预览不需要登录；下载 .cube 文件需要邮箱账号。没有第三方分析或跟踪 Cookie，细节写在 隐私说明 里。"
       }
     },
     {
@@ -107,7 +107,7 @@
       "name": "现在是免费的吗？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "目前浏览器预览、编辑器和完整 64 款 .cube 包都是限时免费下载，不需要注册；之后如果改为付费会在页面提前说明。"
+        "text": "目前浏览器预览和编辑器不需要登录；完整 64 款 .cube 包限时免费，但需要先用免费邮箱账号注册并登录后下载。之后如果改为付费会在页面提前说明。"
       }
     },
     {
@@ -314,6 +314,25 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
 .subscribe-form .form-status{margin:8px 0 0}
 .subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-wrap{max-width:460px;margin:10px 0 28px;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-tabs{display:flex;gap:0;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.auth-tab{background:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.auth-tab:hover{color:var(--ink)}
+.auth-tab.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none}
+.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.auth-check input{margin-top:3px;accent-color:var(--accent)}
+.auth-wrap .hint{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.65}
+.auth-oauth{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.auth-oauth[hidden],.auth-oauth-buttons [hidden],.auth-tabs[hidden]{display:none}
+.auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
+.auth-nav button:hover{color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -385,7 +404,7 @@ a.rank-name:hover{color:var(--accent)}
 <body>
 <header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
-  <nav class="site" aria-label="Primary"><a href="/download">下载 LUT</a><a href="/looks">LUT 目录</a><a href="/guides/">指南</a><a href="/services">定制服务</a><a href="/faq">常见问题</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <nav class="site" aria-label="Primary"><a href="/download">下载 LUT</a><a href="/looks">LUT 目录</a><a href="/guides/">指南</a><a href="/services">定制服务</a><a href="/faq">常见问题</a><span class="auth-nav" data-auth-nav><a href="/login">登录</a></span><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
   <a class="lang" href="https://lut.openanthropic.com/en/faq" hreflang="en">EN</a>
 </div></header>
 <article class="wrap">
@@ -398,10 +417,10 @@ a.rank-name:hover{color:var(--accent)}
 <p>这一页把使用前最常被问到的 13 个问题一次答完：照片会不会上传、能打开哪些 RAW、LUT 用多大尺寸、能不能离线、导出得到什么、手机上能不能用。答案按实际实现写，包括它做不到的部分。</p>
 <p>想先看它怎么工作，读<a href="/guides/raw-in-browser">在浏览器里打开 RAW</a>；想比较桌面软件，看<a href="/alternatives/lightroom-web">与 Lightroom 的对比</a>。</p>
 <h2 id="questions">问题与答案</h2>
-<div class="faq"><details open><summary>照片会被上传到服务器吗？</summary><div class="a"><p>不会。RAW 解码在本机的 Web Worker 里完成，显影和渲染在 GPU 上完成，文件只在本机读取，没有上传接口。整站只有两类网络请求：应用自身的静态资源，以及用来选择初始界面语言的 <code>/api/geo</code> 国家码查询。没有账号系统，也没有统计或跟踪 Cookie，细节写在<a href="/privacy">隐私说明</a>里。</p></div></details>
+<div class="faq"><details open><summary>照片会被上传到服务器吗？</summary><div class="a"><p>不会。RAW 解码在本机的 Web Worker 里完成，显影和渲染在 GPU 上完成，文件只在本机读取，没有上传接口。网络请求只有应用自身的静态资源、用来选择初始界面语言的 <code>/api/geo</code> 国家码查询、本站自己的统计和下载请求，以及你在登录或留资时主动提交的接口。编辑器预览不需要登录；下载 <code>.cube</code> 文件需要邮箱账号。没有第三方分析或跟踪 Cookie，细节写在<a href="/privacy">隐私说明</a>里。</p></div></details>
 <details><summary>支持哪些 RAW 格式？</summary><div class="a"><p>NEF / NRW（含 HE、HE* 压缩）、CR2、CR3、ARW、SRF、SR2、DNG、RAF、ORF、RW2、PEF、SRW、3FR、ERF、KDC、MOS、IIQ、X3F。普通的 JPEG、PNG、WebP、AVIF、HEIC/HEIF、TIFF 也能打开。如果某个 RAW 完全拆不开，会退回到文件里内嵌的相机 JPEG，而不是显示半张黑图。</p></div></details>
 <details><summary>NEF、CR3、ARW、DNG、RAF 分别怎么转成 JPG？</summary><div class="a"><p>五种常见格式各有一页：<a href="/raw/nef">NEF</a>、<a href="/raw/cr3">CR3 / CR2</a>、<a href="/raw/arw">ARW</a>、<a href="/raw/dng">DNG</a>、<a href="/raw/raf">RAF</a>。每一页讲这个容器装了什么、浏览器怎么解码、拆不开时怎么回退到内嵌 JPEG，以及导出的到底是什么；总览在<a href="/raw/">格式指南</a>。</p></div></details>
-<details><summary>现在是免费的吗？</summary><div class="a"><p>目前浏览器预览、编辑器和完整 64 款 <code>.cube</code> 包都是限时免费下载，不需要注册；之后如果改为付费会在页面提前说明。</p></div></details>
+<details><summary>现在是免费的吗？</summary><div class="a"><p>目前浏览器预览和编辑器不需要登录；完整 64 款 <code>.cube</code> 包限时免费，但需要先用免费邮箱账号注册并登录后下载。之后如果改为付费会在页面提前说明。</p></div></details>
 <details><summary>LUT 是什么？内置 LUT 用多大尺寸？</summary><div class="a"><p>LUT 是一张“输入颜色对应输出颜色”的查找表，等于把一条调色固化下来，套用时比重新调一遍滑块更快，也更容易带到别的软件里。内置的 64 款 look 打包成 33×33×33：每个通道 33 级，共 35,937 个节点，相对原始配方是精确的。我们也测过更小的尺寸——17³ 平均误差 0.226 级（满量程 255，最大 20.8），21³ 平均 0.182（最大 11.6），25³ 平均 0.128（最大 11.3）；再往上到 65³ 只是把体积放大几十倍，看不出差别。全部 look 在 <a href="/looks">LUT 目录</a>里。</p></div></details>
 <details><summary>可以导入自己的 .cube 文件吗？</summary><div class="a"><p>可以。3D LUT（<code>LUT_3D_SIZE</code> 2–128）和 1D LUT 都支持，1D 会烘焙到 3D 网格上，带 UTF-8 BOM 的文件也能正常读。文件在本机解析，不经过服务器；导入后出现在“我的 LUT”里，关掉页面再打开还在。</p></div></details>
 <details><summary>双 LUT 和合并功能是干什么用的？</summary><div class="a"><p>两个槽位可以各放一款 look、各自调强度，比如一层偏冷的胶片底子加一层很轻的高光暖色。调好之后，合并会按渲染时的规则 <code>mix(v, lut(v), strength)</code>（每个槽位各算一次）把两层烘焙成一个 33³ LUT，存进“我的 LUT”，并下载成 .cube（35,937 行）；拿到 Premiere、Resolve 或其他支持 .cube 的软件里，看到的就是同一套颜色。</p></div></details>

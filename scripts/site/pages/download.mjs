@@ -56,40 +56,40 @@ export default {
   kind: 'guide',
   priority: 0.9,
   changefreq: 'monthly',
-  updated: '2026-12-19',
+  updated: '2026-12-20',
   image: '/photos/home-desktop.jpg',
   jsonLd: (lang) => [
     articleLd({
       lang,
-      title: lang === 'zh' ? `限时免费下载全部 ${LOOKS.length} 款 LUT（.cube）` : `Download all ${LOOKS.length} LUTs (.cube) — free for a limited time`,
+      title: lang === 'zh' ? `登录后免费下载全部 ${LOOKS.length} 款 LUT（.cube）` : `Download all ${LOOKS.length} LUTs (.cube) — free with a login`,
       description:
         lang === 'zh'
-          ? `全部 ${LOOKS.length} 款内置 look 打包成标准 33³ .cube：电影、胶片、黑白与相机风格。目前限时免费下载，可直接导入 Resolve、Premiere、Photoshop。`
-          : `All ${LOOKS.length} built-in 33³ looks in one .cube pack: cinema, film, B&W and camera-inspired grades. Free for a limited time.`,
+          ? `全部 ${LOOKS.length} 款内置 look 打包成标准 33³ .cube：电影、胶片、黑白与相机风格。限时免费，登录后即可下载；可导入 Resolve、Premiere、Photoshop。`
+          : `All ${LOOKS.length} built-in 33³ looks in one .cube pack: cinema, film, B&W and camera-inspired grades. Free for a limited time; log in with an email to download.`,
       path: lang === 'zh' ? '/download' : '/en/download',
       image: '/photos/home-desktop.jpg',
-      updated: '2026-12-19',
+      updated: '2026-12-20',
       hub: null,
     }),
   ],
   zh: {
-    title: `限时免费下载全部 ${LOOKS.length} 款 LUT（.cube）`,
-    description: `${LOOKS.length} 款原创 33³ LUT 打包：电影、胶片、黑白与相机风格。目前限时免费下载，可直接导入 Resolve、Premiere、Photoshop。`,
-    kicker: '限时免费',
+    title: `登录后免费下载全部 ${LOOKS.length} 款 LUT（.cube）`,
+    description: `${LOOKS.length} 款原创 33³ LUT 打包：电影、胶片、黑白与相机风格。限时免费，用邮箱登录后下载，可导入 Resolve、Premiere、Photoshop。`,
+    kicker: '限时免费 · 登录下载',
     h1: `全部 ${LOOKS.length} 款 look，打包成 .cube`,
-    lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 33³ .cube，一个压缩包。现在是限时免费下载：不注册、不填邮箱，直接拿走，导入 Resolve、Premiere、Photoshop 或任何支持 .cube 的软件。`,
-    body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack>限时免费下载 .zip${packMB ? `（${packMB} MB）` : ''}</a></p>
-<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>限时免费 · 无需注册</span><span data-pack-stat hidden>已有 <b data-stat-pack-count></b> 人下载</span></p>
+    lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 33³ .cube，一个压缩包。目前限时免费，但下载前需要用邮箱注册或登录一个免费账号；登录后即可下载导入 Resolve、Premiere、Photoshop 或任何支持 .cube 的软件。`,
+    body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack data-download-cta data-cta-out="登录后下载 .zip${packMB ? `（${packMB} MB）` : ''}" data-cta-in="下载 .zip${packMB ? `（${packMB} MB）` : ''}">登录 / 注册后下载 .zip${packMB ? `（${packMB} MB）` : ''}</a></p>
+<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>限时免费 · 登录后下载</span><span data-pack-stat hidden>已有 <b data-stat-pack-count></b> 人下载</span></p>
 <div class="service-strip">
   <div class="service-strip-copy">
     <span class="dl-box-kicker">定制服务</span>
     <b>需要专属 look 或商业调色？</b>
-    <p>按参考图和项目需求对接合作的摄影师与调色师；完整 64 款 LUT 包目前限时免费下载。</p>
+    <p>按参考图和项目需求对接合作的摄影师与调色师；完整 64 款 LUT 包目前限时免费、登录后下载。</p>
   </div>
   <a class="btn ghost" href="/services" data-track="service_click">看看定制服务</a>
 </div>
 <p class="note">包里是 <code>cubes/</code> 目录下 ${LOOKS.length} 个 <code>.cube</code> 文件、导入步骤说明和清单文件（每款 look 的 id、中英文名、类别）。解压后不需要安装程序。</p>
-<p class="note">现在下载是限时免费的；之后如果改为付费或调整分发方式，会在页面提前说明，已下载的文件可继续使用。如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。</p>
+<p class="note">现在下载是限时免费的，但需要先用邮箱注册并登录：账号用于记录谁下载了 LUT、限制重复抓取，以及在你勾选时发送上新通知。之后如果改为付费或调整分发方式，会在页面提前说明，已下载的文件可继续使用。如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。</p>
 
 <form class="subscribe-form subscribe-inline" data-subscribe-form data-source="download">
   <label for="download-subscribe">想收到新 look 或定制服务通知？留个邮箱或微信（可选）</label>
@@ -120,7 +120,7 @@ ${lookTable('zh')}
 
 <h2 id="licence">来源与授权</h2>
 <p>这些是本站为「柯达 Portra 400 那种感觉」「哈苏自然」这类需求自己写的原创配方，再用它们生成 LUT。它们<strong>不是</strong>胶片扫描数据，也<strong>不是</strong>厂商发布的 LUT：名字只是对风格的指代，具体给的是一套可复现的调色曲线。</p>
-<p>目前为限时免费提供，可用于个人与商业项目；请不要把本站文件作为自己的 LUT 产品转售或再分发。未来若改为付费或调整分发方式，会在页面提前说明。</p>
+<p>目前限时免费、登录后下载，可用于个人与商业项目；请不要把本站文件作为自己的 LUT 产品转售或再分发。未来若改为付费或调整分发方式，会在页面提前说明。</p>
 <p>厂商 LUT（松下、富士、佳能、尼康、索尼官方发布的 .cube）的条款只允许个人在本机使用，不能随包分发，所以没有放进完整包。想用它们，去 <a href="/get-luts">官方下载入口</a>拿到文件，再导入编辑器即可。</p>
 
 <h2 id="limits">诚实的边界</h2>
@@ -136,30 +136,31 @@ ${lookTable('zh')}
 <p>相关：<a href="/services">定制 LUT 与商业调色服务</a> · <a href="/looks">完整 look 目录</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/raw-in-browser">在浏览器里打开 RAW</a> · <a href="/guides/lut-size">LUT 要做多精细</a> · <a href="/faq">常见问题</a></p>`,
     faq: [
       ['这些 LUT 是官方 LUT 吗？', '不是。它们是本站自己写的配方生成的原创 33³ LUT，风格上参考了胶片与相机的外观；不含胶片扫描数据，也不含任何厂商发布的 LUT 数据。'],
-      ['现在是免费的吗？', '现在是限时免费下载，直接点上面的按钮即可；之后可能改为付费或调整分发方式，会提前在页面说明。'],
+      ['现在是免费的吗？', '现在是限时免费下载，但需要先用邮箱注册并登录（免费），登录后点上面的按钮即可；编辑器预览和套 look 不需要登录。之后可能改为付费或调整分发方式，会提前在页面说明。'],
+      ['为什么下载要登录？', '为了知道谁下载了 LUT、减少重复抓取，并在有新 look 或服务时能通知到你。注册只需邮箱和密码，密码只保存加盐哈希，不保存明文；不勾选更新通知也不会影响下载。'],
       ['可以商用吗？', '目前限时免费期间可用于个人与商业项目，不需要署名；请不要转售或再分发这些文件。'],
       ['怎么导入？', '解压后把 cubes/ 里的 .cube 按上表的路径导入即可；编辑器里也可以直接 drag & drop 一个 .cube，它会被保存在浏览器的「我的 LUT」里。'],
       ['会和网页上的效果一模一样吗？', '在把强度设成 100% 的前提下，LUT 本身一样；但网页在 LUT 之前还有一整套 RAW 显影（16 位线性、sigmoid 显示变换），其他软件里前面那一步不同，画面会有差异。'],
     ],
   },
   en: {
-    title: `Download all ${LOOKS.length} LUTs (.cube) — free for a limited time`,
-    description: `All ${LOOKS.length} built-in 33³ looks in one .cube pack: cinema, film, B&W and camera-inspired grades. Free for a limited time.`,
-    kicker: 'LIMITED-TIME FREE',
+    title: `Download all ${LOOKS.length} LUTs (.cube) — free with a login`,
+    description: `All ${LOOKS.length} built-in 33³ looks in one .cube pack. Free for a limited time; sign in with an email to download for Resolve, Premiere and Photoshop.`,
+    kicker: 'LIMITED-TIME FREE · LOGIN REQUIRED',
     h1: `Every look, as standard .cube files`,
-    lede: `Every look this site can apply is in this pack: ${LOOKS.length} standard 33³ .cube files in one archive. It is free for a limited time: no signup, no email — load them in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
-    body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack>Download the .zip${packMB ? ` (${packMB} MB)` : ''}</a></p>
-<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>Free for a limited time · no signup</span><span data-pack-stat hidden>Downloaded by <b data-stat-pack-count></b> people</span></p>
+    lede: `Every look this site can apply is in this pack: ${LOOKS.length} standard 33³ .cube files in one archive. It is free for a limited time, but downloading needs a free email account: sign up or log in, then load the files in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
+    body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack data-download-cta data-cta-out="Log in to download the .zip${packMB ? ` (${packMB} MB)` : ''}" data-cta-in="Download the .zip${packMB ? ` (${packMB} MB)` : ''}">Log in / sign up to download the .zip${packMB ? ` (${packMB} MB)` : ''}</a></p>
+<p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>Free for a limited time · login required</span><span data-pack-stat hidden>Downloaded by <b data-stat-pack-count></b> people</span></p>
 <div class="service-strip">
   <div class="service-strip-copy">
     <span class="dl-box-kicker">CUSTOM SERVICES</span>
     <b>Need a bespoke look or commercial grading?</b>
-    <p>Matched with partner photographers and colourists around your references and brief; the complete 64-look pack is free for a limited time.</p>
+    <p>Matched with partner photographers and colourists around your references and brief; the complete 64-look pack is free for a limited time (login required).</p>
   </div>
   <a class="btn ghost" href="/services" data-track="service_click">See custom services</a>
 </div>
 <p class="note">The archive contains ${LOOKS.length} <code>.cube</code> files under <code>cubes/</code>, install steps and a manifest; nothing to install after unzipping.</p>
-<p class="note">The download is free for a limited time; if it changes to paid later we will say so on this page first, and already-downloaded files remain usable. If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional.</p>
+<p class="note">The download is free for a limited time, but it needs a free email account: the account keeps track of who downloaded the LUTs, limits repeated scraping and can send update notices if you opt in. If it changes to paid later we will say so on this page first, and already-downloaded files remain usable. If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional.</p>
 
 <form class="subscribe-form subscribe-inline" data-subscribe-form data-source="download">
   <label for="download-subscribe">Want updates on new looks or custom services? Leave an email or WeChat (optional)</label>
@@ -190,7 +191,7 @@ ${lookTable('en')}
 
 <h2 id="licence">Provenance and licence</h2>
 <p>These are original recipes written for this project and baked into LUTs, not film scans and not vendor-published data. The names point at a style — what each file delivers is a reproducible grading curve.</p>
-<p>Available free for a limited time for personal and commercial projects; please do not resell or redistribute the files as your own LUT product. If this changes to a paid pack later, we will state it on this page first.</p>
+<p>Available free for a limited time (login required) for personal and commercial projects; please do not resell or redistribute the files as your own LUT product. If this changes to a paid pack later, we will state it on this page first.</p>
 <p>Vendor LUTs (Panasonic, Fujifilm, Canon, Nikon, Sony) are only licensed for personal local use and cannot be redistributed, so they are not in this pack. Get those from the <a href="/en/get-luts">official download sources</a> and import the file into the editor yourself.</p>
 
 <h2 id="limits">Honest limits</h2>
@@ -206,7 +207,8 @@ ${lookTable('en')}
 <p>Related: <a href="/en/services">custom LUT and commercial grading</a> · <a href="/en/looks">the full look catalogue</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/raw-in-browser">opening a RAW in the browser</a> · <a href="/en/guides/lut-size">how precise a LUT must be</a> · <a href="/en/faq">FAQ</a></p>`,
     faq: [
       ['Are these official camera or film LUTs?', 'No. They are original 33³ LUTs generated from recipes written for this site, inspired by film and camera looks. They contain no film scan and no vendor-published LUT data.'],
-      ['Is it free right now?', 'Yes, for a limited time: use the download button above. If it changes to paid or changes distribution later, this page will say so first.'],
+      ['Is it free right now?', 'Yes, for a limited time, but you need a free email account and to be logged in before downloading with the button above; previewing and applying looks in the editor still needs no login. If it changes to paid or changes distribution later, this page will say so first.'],
+      ['Why do I need to log in to download?', 'So the project can see who downloaded the LUTs, cut down on repeated scraping and reach you about new looks or services. Signing up only needs an email and password; passwords are stored as salted hashes, never in plain text, and leaving the optional updates box unchecked does not affect downloading.'],
       ['Can I use them commercially?', 'During the limited-time free period they can be used for personal and commercial projects without attribution; please do not resell or redistribute the files.'],
       ['How do I import them?', 'Unzip and load the files from cubes/ using the paths in the table above. In the editor itself you can also drop a .cube straight in — it is kept in the browser under My LUTs.'],
       ['Will it look exactly like the website?', 'The LUT itself is identical at 100 % strength, but the website develops the RAW first (16-bit linear, sigmoid display transform). Another app that skips that stage starts from a different image, so the result will differ.'],

@@ -107,7 +107,7 @@
       "name": "站内 look 和厂商 LUT 有什么区别？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "站内 64 款是自研配方生成的 33³ LUT，为显示编码的照片设计，完整包目前限时免费下载；厂商 LUT 是按各自相机 LOG 曲线做的转换表，许可只限本机个人使用。"
+        "text": "站内 64 款是自研配方生成的 33³ LUT，为显示编码的照片设计，完整包目前限时免费、登录后可下载；厂商 LUT 是按各自相机 LOG 曲线做的转换表，许可只限本机个人使用。"
       }
     }
   ]
@@ -242,6 +242,25 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
 .subscribe-form .form-status{margin:8px 0 0}
 .subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-wrap{max-width:460px;margin:10px 0 28px;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-tabs{display:flex;gap:0;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.auth-tab{background:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.auth-tab:hover{color:var(--ink)}
+.auth-tab.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none}
+.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.auth-check input{margin-top:3px;accent-color:var(--accent)}
+.auth-wrap .hint{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.65}
+.auth-oauth{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.auth-oauth[hidden],.auth-oauth-buttons [hidden],.auth-tabs[hidden]{display:none}
+.auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
+.auth-nav button:hover{color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -313,7 +332,7 @@ a.rank-name:hover{color:var(--accent)}
 <body>
 <header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
-  <nav class="site" aria-label="Primary"><a href="/download">下载 LUT</a><a href="/looks">LUT 目录</a><a href="/guides/">指南</a><a href="/services">定制服务</a><a href="/faq">常见问题</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <nav class="site" aria-label="Primary"><a href="/download">下载 LUT</a><a href="/looks">LUT 目录</a><a href="/guides/">指南</a><a href="/services">定制服务</a><a href="/faq">常见问题</a><span class="auth-nav" data-auth-nav><a href="/login">登录</a></span><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
   <a class="lang" href="https://lut.openanthropic.com/en/get-luts" hreflang="en">EN</a>
 </div></header>
 <article class="wrap">
@@ -323,7 +342,7 @@ a.rank-name:hover{color:var(--accent)}
   <p class="lede">松下、富士、佳能、尼康、索尼都免费发布自己的 .cube LUT，但条款只允许你在自己的机器上使用，不能再分发——所以它们不在这个站的仓库里。这里给出官方入口、每支 LUT 期望的 LOG 输入，以及在本机导入使用的完整步骤。</p>
   <p class="crumbs"><span>更新 2026-12-19</span><span>5 分钟</span></p>
 </div>
-<p>本站自带的 64 款 look 是自研配方，完整包目前<a href="/download">限时免费下载</a>。厂商 LUT 是另一回事：它们是按各自相机的 LOG 曲线做的转换表，用对了会让画面非常接近厂商标配，用错了（直接套在 sRGB 照片上）就会过曝、偏色——这不是 LUT 坏了，是输入前提没满足。</p>
+<p>本站自带的 64 款 look 是自研配方，完整包目前<a href="/download">限时免费、登录后可下载</a>。厂商 LUT 是另一回事：它们是按各自相机的 LOG 曲线做的转换表，用对了会让画面非常接近厂商标配，用错了（直接套在 sRGB 照片上）就会过曝、偏色——这不是 LUT 坏了，是输入前提没满足。</p>
 
 <h2 id="sources">官方下载入口</h2>
 <table>

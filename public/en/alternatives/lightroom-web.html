@@ -240,6 +240,25 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .subscribe-row input:focus{outline:2px solid rgba(217,199,163,.45);outline-offset:1px;border-color:var(--accent)}
 .subscribe-form .form-status{margin:8px 0 0}
 .subscribe-inline{margin:4px 0 20px;padding:14px 16px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-wrap{max-width:460px;margin:10px 0 28px;padding:22px;border:1px solid var(--line);background:rgba(242,241,236,.02)}
+.auth-tabs{display:flex;gap:0;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.auth-tab{background:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 14px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.auth-tab:hover{color:var(--ink)}
+.auth-tab.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-form{display:grid;gap:14px}
+.auth-form[hidden]{display:none}
+.auth-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.auth-check input{margin-top:3px;accent-color:var(--accent)}
+.auth-wrap .hint{font-size:12.5px;color:var(--faint);margin:16px 0 0;line-height:1.65}
+.auth-oauth{margin:20px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.auth-oauth[hidden],.auth-oauth-buttons [hidden],.auth-tabs[hidden]{display:none}
+.auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
+.auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
+.auth-nav button:hover{color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -311,7 +330,7 @@ a.rank-name:hover{color:var(--accent)}
 <body>
 <header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
-  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <nav class="site" aria-label="Primary"><a href="/en/download">Download</a><a href="/en/looks">Look catalogue</a><a href="/en/guides/">Guides</a><a href="/en/services">Services</a><a href="/en/faq">FAQ</a><span class="auth-nav" data-auth-nav><a href="/en/login">Log in</a></span><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
   <a class="lang" href="https://lut.openanthropic.com/alternatives/lightroom-web" hreflang="zh-CN">中文</a>
 </div></header>
 <article class="wrap">
@@ -347,7 +366,7 @@ a.rank-name:hover{color:var(--accent)}
   <li><strong>Development</strong>: white balance and exposure operate in linear light; every tone slider places its band from this photo's measured EV percentiles (highlights tighten the measured top, shadows open the measured bottom while locking the black point, whites/blacks move only their measured ends, contrast pivots on the measured median) and the curve is built as a monotone LUT; a RAW also opens with scene-derived auto exposure, and the exposure slider is an offset from it.</li>
   <li><strong>LUTs</strong>: 64 built-in looks with adjustable strength, a second slot for stacking, a merge into one <code>.cube</code>, and local .cube import. The full list is in the <a href="/en/looks">look catalogue</a>.</li>
   <li><strong>Export</strong>: JPEG at 50 / 75 / 100 % of the source long edge; 100 % renders the in-memory full-resolution frame in tiles.</li>
-  <li><strong>Privacy</strong>: no account, no upload, no analytics; the only network requests are app assets and a <code>/api/geo</code> country lookup used to pick the interface language.</li>
+  <li><strong>Privacy</strong>: photos are never uploaded; the editor needs no account, while .cube downloads use a free email login. There are no third-party analytics or ad trackers; only first-party, cookieless visit counts and a <code>/api/geo</code> language hint.</li>
 </ul>
 
 <h2 id="limits">What it explicitly does not do</h2>

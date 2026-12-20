@@ -5,7 +5,7 @@ develop it with a Lightroom-style panel (white balance, tone, presence,
 histogram), then stack one of 64 generated looks on top. Fit-to-frame preview
 with pinch/wheel zoom and drag-to-pan at full resolution, tap-for-clean-view,
 long-press before/after compare, dual-LUT stacking, `.cube` import and
-full-resolution JPEG export — no accounts, no uploads, no server-side rendering.
+full-resolution JPEG export — no photo uploads and no server-side rendering (the editor needs no account; the .cube downloads use a free email login).
 
 **Live demo:** <https://lut.openanthropic.com>
 
@@ -31,8 +31,9 @@ screenshot:
 - **64 original LUT looks** — cinema, film, B&W, Leica, Hasselblad, Kodak,
   Fujifilm, Ricoh, Lumix and more, all generated from the recipes in
   `scripts/looks.mjs` and bundled as one delta-coded 33³ pack (1.34 MB gzipped).
-  The complete 64-look `.cube` pack is free for a limited time; `.cube` files
-  are generated at deploy time and never committed to the repository.
+  The complete 64-look `.cube` pack is free for a limited time but requires a
+  free email account; `.cube` files are generated at deploy time and never
+  committed to the repository.
 - **Inspect at pixel level** — pinch, wheel or double-click to zoom (up to 1600%)
   and drag to pan. The zoom is a rectangle of the full-resolution texture passed
   to the shader, so a zoomed preview shows real sensor pixels rather than an
@@ -348,6 +349,27 @@ npm run test:tone  # tone curve + slider contracts (monotone, photo-anchored ban
 
 Any static file server works too (`python3 -m http.server -d public`), except
 that `/api/geo` will 404 and the UI falls back to `navigator.language`.
+
+## Accounts and downloads
+
+The editor and look previews need no login. Download URLs under `/download/`
+require a session (HttpOnly cookie) created by:
+
+- email + password registration/login at `/login` (`/en/login` for English),
+  stored in D1 `users` with PBKDF2-HMAC-SHA-256 password hashes and hashed
+  session ids in `sessions`;
+- optional OAuth login for GitHub, Google, Microsoft, Apple, Facebook, X and
+  TikTok. Each provider only appears after its credentials are set as Worker
+  secrets; register this callback URL with each provider:
+  `https://lut.openanthropic.com/api/auth/oauth/<provider>/callback`.
+
+OAuth secrets: `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`,
+`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID` /
+`MICROSOFT_CLIENT_SECRET`, `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET`,
+`X_CLIENT_ID` / `X_CLIENT_SECRET`, `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET`,
+and for Apple `APPLE_CLIENT_ID` plus either `APPLE_CLIENT_SECRET` or
+`APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`. Apply the extra D1 tables
+with `wrangler d1 execute lut-studio-db --remote --file scripts/analytics-schema.sql`.
 
 ## Deploy
 

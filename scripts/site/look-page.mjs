@@ -125,12 +125,12 @@ function downloadBox(lang, look) {
   const zh = lang === 'zh';
   return `<div class="dl-box">
   <div class="dl-box-copy">
-    <span class="dl-box-kicker">${zh ? '限时免费' : 'LIMITED-TIME FREE'}</span>
+    <span class="dl-box-kicker">${zh ? '限时免费 · 登录下载' : 'LIMITED-TIME FREE · SIGN IN'}</span>
     <b>${look.id}.cube</b>
-    <span class="dl-box-meta">${zh ? '标准 33³ · 约 0.8 MB · 限时免费下载' : 'Standard 33³ · about 0.8 MB · free for a limited time'}<span class="dl-count" data-look-count="${look.id}" hidden></span></span>
+    <span class="dl-box-meta">${zh ? '标准 33³ · 约 0.8 MB · 限时免费，登录后下载' : 'Standard 33³ · about 0.8 MB · free for a limited time, login required'}<span class="dl-count" data-look-count="${look.id}" hidden></span></span>
   </div>
   <div class="dl-box-actions">
-    <a class="btn" href="/download/cubes/${look.id}.cube" download>${zh ? '下载 .cube' : 'Download .cube'}</a>
+    <a class="btn" href="/download/cubes/${look.id}.cube" download data-download-cta data-cta-out="${zh ? '登录后下载 .cube' : 'Log in to download .cube'}" data-cta-in="${zh ? '下载 .cube' : 'Download .cube'}">${zh ? '登录 / 注册后下载 .cube' : 'Log in / sign up to download .cube'}</a>
     <a class="btn ghost" href="${zh ? '/download' : '/en/download'}">${zh ? '全部 64 款打包' : 'All 64 as one pack'}</a>
   </div>
 </div>
@@ -155,7 +155,7 @@ ${downloadBox('zh', look)}
 <p><a class="btn" href="/?look=${look.id}">${BTN.zh}</a></p>
 <ol>
 <li>上面的按钮会打开编辑器、直接套上这一支（照片在本机处理，不会上传）。</li>
-<li>想要文件：用上面的下载框下载单独的 <code>${look.id}.cube</code>（标准 33³、约 0.8 MB，限时免费），或者一次拿全部 64 款。</li>
+<li>想要文件：用上面的下载框登录后下载单独的 <code>${look.id}.cube</code>（标准 33³、约 0.8 MB，限时免费，需要邮箱账号），或者一次拿全部 64 款。</li>
 <li>放进别的软件：<a href="/guides/install-lut">各软件的确切路径与步骤</a>——Resolve 在 Project Settings → Color Management → Lookup Tables；Premiere 在 Lumetri → Creative → Look；Photoshop 用「颜色查找」调整图层；Lightroom Classic 需要在 Camera Raw 里把 LUT 包成配置文件。</li>
 </ol>
 <h2 id="limits">边界</h2>
@@ -182,7 +182,7 @@ ${downloadBox('en', look)}
 <p><a class="btn" href="/?look=${look.id}">${BTN.en}</a></p>
 <ol>
 <li>The button opens the editor with this look already applied (the photo is processed on your device, never uploaded).</li>
-<li>Want the file: use the download box above for this single <code>${look.id}.cube</code> (standard 33³, about 0.8 MB, free for a limited time), or take all 64 as one pack.</li>
+<li>Want the file: log in and use the download box above for this single <code>${look.id}.cube</code> (standard 33³, about 0.8 MB, free for a limited time; an email account is required), or take all 64 as one pack.</li>
 <li>Elsewhere: <a href="/en/guides/install-lut">the exact path and steps for each app</a> — Resolve → Project Settings → Color Management → Lookup Tables; Premiere → Lumetri → Creative → Look; Photoshop → Color Lookup adjustment layer; Lightroom Classic needs the LUT packaged as a Camera Raw profile.</li>
 </ol>
 <h2 id="limits">The limits</h2>
@@ -205,12 +205,12 @@ export function lookPage(id, copy) {
   const name = (lang) => (lang === 'zh' ? look.name : look.en);
   const kicker = (lang) => (lang === 'zh' ? `${look.catLabel} · LOOK` : `${catEn.toUpperCase()} · LOOK`);
   const title = (lang) =>
-    copy[lang].title || (lang === 'zh' ? `${look.name} LUT：限时免费下载` : `${look.en} LUT: free download (limited time)`);
+    copy[lang].title || (lang === 'zh' ? `${look.name} LUT：登录后免费下载` : `${look.en} LUT: free download with login`);
   const description = (lang) =>
     copy[lang].description ||
     (lang === 'zh'
-      ? `原创 33³ LUT，参考${look.name}风格：可在线预览，限时免费下载 .cube 给 Resolve、PS 用。`
-      : `An original 33³ LUT inspired by ${look.en}: preview it on RAW or JPEG in the browser; download the .cube free for a limited time.`);
+      ? `原创 33³ LUT，参考${look.name}风格：可在线预览，限时免费、登录后下载 .cube 给 Resolve、PS 用。`
+      : `An original 33³ LUT inspired by ${look.en}: preview it on RAW or JPEG in the browser; log in to download the .cube free for a limited time.`);
   const image = `/photos/looks/${id}.jpg`;
   // New batches get their own date; older pages keep the date they were written
   // so the sitemap lastmod and the Article JSON-LD stay honest.
@@ -240,8 +240,8 @@ export function lookPage(id, copy) {
       title: title('zh'),
       description: description('zh'),
       kicker: kicker('zh'),
-      h1: `${look.name}：在浏览器里预览，限时免费下载 .cube`,
-      lede: `${look.tag}。这一页给出它在同一张示例照片上的实际效果、适合的拍摄题材，以及和相邻两款的差别；可以直接在编辑器里套用，也可以限时免费下载这一支 .cube。`,
+      h1: `${look.name}：在浏览器里预览，登录后免费下载 .cube`,
+      lede: `${look.tag}。这一页给出它在同一张示例照片上的实际效果、适合的拍摄题材，以及和相邻两款的差别；可以直接在编辑器里套用（无需登录），也可以用免费邮箱账号登录后限时免费下载这一支 .cube。`,
       body: bodyZh(look, copy.zh),
       faq: copy.zh.faq || [
         ['这是柯达/富士/厂商的官方数据吗？', '不是。这是为本站写的原创配方，风格上参考该型号的外观；不含胶片扫描数据，也不含厂商 LUT 数据。'],
@@ -252,8 +252,8 @@ export function lookPage(id, copy) {
       title: title('en'),
       description: description('en'),
       kicker: kicker('en'),
-      h1: `${look.en}: preview in the browser, download the .cube for free (limited time)`,
-      lede: `This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor or download this single .cube (free for a limited time).`,
+      h1: `${look.en}: preview in the browser, log in to download the .cube`,
+      lede: `This page shows the actual result on one sample photo, what subjects it suits and how it differs from its two nearest looks — apply it in the editor without an account, or log in with a free email account to download this single .cube (free for a limited time).`,
       body: bodyEn(look, copy.en),
       faq: copy.en.faq || [
         ['Is this official Kodak/Fujifilm/vendor data?', 'No. It is an original recipe written for this site, inspired by that model’s look; it contains no film-scan and no vendor-published LUT data.'],
