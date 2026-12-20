@@ -3566,10 +3566,10 @@ function composePrint(photo, lang){
   ctx.strokeRect(side - 0.5, top - 0.5, w + 1, h + 1);
 
   // Bottom caption: one quiet line — LUT name on the left, site URL on the
-  // right. No tiny third label: it was unreadable in the exported video.
+  // right. The LUT name is deliberately modest so dual-LUT names still fit.
   const capTop = top + h;
-  const urlPx = Math.max(16, Math.round(L * 0.018));
-  let titlePx = Math.max(22, Math.round(L * 0.036));
+  const urlPx = Math.max(14, Math.round(L * 0.016));
+  let titlePx = Math.max(18, Math.round(L * 0.026));
   const serif = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif';
   const mono = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
   const title = currentPrintLookName(lang);
@@ -3578,20 +3578,23 @@ function composePrint(photo, lang){
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.font = `400 ${titlePx}px ${serif}`;
-  while (titlePx > 13 && ctx.measureText(title).width > contentW * 0.67){
+  while (titlePx > 12 && ctx.measureText(title).width > contentW * 0.66){
     titlePx *= 0.93;
     ctx.font = `400 ${titlePx}px ${serif}`;
   }
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(1, titlePx * 0.025)}px`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(0.8, titlePx * 0.022)}px`;
   ctx.font = `400 ${titlePx}px ${serif}`;
   ctx.fillStyle = 'rgba(26,23,18,.95)';
   ctx.fillText(title, side, baseline);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(0.8, urlPx * 0.09)}px`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(0.7, urlPx * 0.09)}px`;
   ctx.textAlign = 'right';
   ctx.font = `500 ${urlPx}px ${mono}`;
   ctx.fillStyle = 'rgba(55,50,42,.88)';
-  ctx.fillText('LUT.OPENANTHROPIC.COM', W - side, baseline);
+  const urlText = 'LUT.OPENANTHROPIC.COM';
+  ctx.fillText(urlText, W - side, baseline);
+  const urlWidth = ctx.measureText(urlText).width;
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  c._printLayout = { side, top, bottom, baseline, urlPx, urlX: W - side, urlWidth, urlText };
 
   // A continuous, restrained glossy sheen over the whole sheet (photo + border).
   ctx.save();
@@ -3616,17 +3619,24 @@ function composePrint(photo, lang){
   return c;
 }
 
-const EXPORT_ANIM_INTRO_PHOTO = 1.3;
-const EXPORT_ANIM_INTRO_DEMO = 3.0;
-const EXPORT_ANIM_INTRO_TRANS = 0.45;
-const EXPORT_ANIM_INTRO = EXPORT_ANIM_INTRO_PHOTO + EXPORT_ANIM_INTRO_DEMO + EXPORT_ANIM_INTRO_TRANS;
+const EXPORT_ANIM_PHOTO = 1.3;
+const EXPORT_ANIM_TRANS = 0.45;
+const EXPORT_ANIM_DEMO_SINGLE = 2.8;
+const EXPORT_ANIM_DEMO_DUAL = 4.1;
 const EXPORT_ANIM_PRINT = 4.0;
 const EXPORT_ANIM_PAUSE = 0.3;
 const EXPORT_ANIM_SHAKE = 3.0;
-const EXPORT_ANIM_SETTLE = 0.7;
-const EXPORT_ANIM_ZOOM = 1.1;
-const EXPORT_ANIM_END = 2.0;
-const EXPORT_ANIM_TOTAL = EXPORT_ANIM_INTRO + EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_SETTLE + EXPORT_ANIM_ZOOM + EXPORT_ANIM_END;
+const EXPORT_ANIM_SETTLE = 0.6;
+const EXPORT_ANIM_ZOOM = 1.0;
+const EXPORT_ANIM_TAIL = 2.7;
+const EXPORT_ANIM_PRINT_TOTAL = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_SETTLE + EXPORT_ANIM_ZOOM + EXPORT_ANIM_TAIL;
+
+function exportAnimTiming(meta){
+  const dual = !!(meta && meta.intro && meta.intro.dual);
+  const demoDur = dual ? EXPORT_ANIM_DEMO_DUAL : EXPORT_ANIM_DEMO_SINGLE;
+  const intro = EXPORT_ANIM_PHOTO + demoDur + EXPORT_ANIM_TRANS;
+  return { dual, demoDur, intro, total: intro + EXPORT_ANIM_PRINT_TOTAL };
+}
 
 function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount, printTop, slotY, isPrinting){
   const sx = Math.max(0.86, Math.cos(rotY));
@@ -3715,95 +3725,6 @@ function drawPrinterSlot(ctx, aw, slotY, pw, u, alpha){
   ctx.restore();
 }
 
-function drawExportEndCard(ctx, aw, ah, print, pw, ph, finalCy, tEnd){
-  const base = Math.min(aw, ah);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#08080a';
-  ctx.fillRect(0, 0, aw, ah);
-  const bg = ctx.createRadialGradient(aw * 0.5, ah * 0.46, 0, aw * 0.5, ah * 0.5, Math.max(aw, ah) * 0.75);
-  bg.addColorStop(0, '#1c1c1f');
-  bg.addColorStop(0.55, '#0d0d0f');
-  bg.addColorStop(1, '#070708');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, aw, ah);
-
-  // The zoomed print fades away into the closing card.
-  const fade = Math.max(0, 1 - tEnd / 0.48);
-  if (fade > 0.001){
-    const cover = Math.max(aw / pw, ah / ph) * 1.004;
-    ctx.save();
-    ctx.globalAlpha = fade * fade;
-    drawAnimSheet(ctx, print, aw / 2, finalCy, pw * cover, ph * cover, 0, 0, 0, 0.20, null, null, false);
-    ctx.restore();
-  }
-
-  const ease = (a, b) => {
-    const x = Math.max(0, Math.min(1, (tEnd - a) / (b - a)));
-    return x * x * (3 - 2 * x);
-  };
-  const lineA = ease(0.18, 0.58);
-  const byA = ease(0.38, 0.95);
-  const urlA = ease(0.58, 1.18);
-  const cx = aw / 2, cy = ah * 0.5;
-
-  ctx.save();
-  ctx.globalAlpha = lineA * 0.6;
-  ctx.strokeStyle = '#d9c7a3';
-  ctx.lineWidth = Math.max(1, base * 0.0015);
-  const lineW = base * 0.095 * lineA;
-  ctx.beginPath();
-  ctx.moveTo(cx - lineW / 2, cy - base * 0.082);
-  ctx.lineTo(cx + lineW / 2, cy - base * 0.082);
-  ctx.stroke();
-  ctx.restore();
-
-  const bySize = base * 0.033;
-  ctx.save();
-  ctx.globalAlpha = byA;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(217,199,163,.88)';
-  ctx.font = `italic 400 ${bySize}px Georgia,"Times New Roman","Songti SC",serif`;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${bySize * 0.04}px`;
-  ctx.fillText('Designed by', cx, cy - base * 0.014 + (1 - byA) * base * 0.014);
-  ctx.restore();
-
-  const urlSize = base * 0.052;
-  ctx.save();
-  ctx.globalAlpha = urlA;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(242,241,236,.96)';
-  ctx.font = `400 ${urlSize}px Georgia,"Times New Roman","Songti SC",serif`;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${urlSize * 0.022}px`;
-  ctx.fillText('lut.openanthropic.com', cx, cy + base * 0.057 + (1 - urlA) * base * 0.014);
-  ctx.restore();
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-}
-
-function exportLookSamples(lang){
-  const all = allLooks();
-  if (!all.length) return [t(lang, 'original'), t(lang, 'original'), t(lang, 'original')];
-  if (state.noLook || !state.lutsReady) {
-    return [displayName(all[0], lang), t(lang, 'original'), displayName(all[1] || all[0], lang)];
-  }
-  const idx = Math.max(0, all.findIndex(l => l.id === state.look));
-  const pick = (off) => all[(idx + off + all.length) % all.length];
-  const middle = state.dual.enabled && state.dual.b
-    ? `${displayName(all[idx] || all[0], lang)} + ${displayName(all.find(l => l.id === state.dual.b) || all[idx] || all[0], lang)}`
-    : displayName(all[idx] || all[0], lang);
-  return [displayName(pick(-1), lang), middle, displayName(pick(1), lang)];
-}
-
-function fitCanvasText(ctx, text, maxW){
-  let s = String(text || '');
-  if (ctx.measureText(s).width <= maxW) return s;
-  while (s.length > 1 && ctx.measureText(s + '…').width > maxW) s = s.slice(0, -1);
-  return s + '…';
-}
-
 function drawExportCursor(ctx, x, y, scale, pressed){
   ctx.save();
   ctx.translate(x, y);
@@ -3831,189 +3752,393 @@ function drawClickRipple(ctx, x, y, age, base, accent){
   ctx.restore();
 }
 
-function drawExportIntro(ctx, aw, ah, meta, sec){
+function fitCanvasText(ctx, text, maxW){
+  let out = String(text || '');
+  if (ctx.measureText(out).width <= maxW) return out;
+  while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+  return out + '…';
+}
+
+function smoothStep01(v){
+  const x = Math.max(0, Math.min(1, v));
+  return x * x * (3 - 2 * x);
+}
+
+function easeInOutCubic01(v){
+  const x = Math.max(0, Math.min(1, v));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function drawIntroThumb(ctx, src, x, y, w, h){
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (src){
+    const sa = src.width / src.height;
+    const ta = w / h;
+    let sw = src.width, sh = src.height, sx = 0, sy = 0;
+    if (sa > ta){ sw = src.height * ta; sx = (src.width - sw) / 2; }
+    else { sh = src.width / ta; sy = (src.height - sh) / 2; }
+    ctx.drawImage(src, sx, sy, sw, sh, x, y, w, h);
+  } else {
+    ctx.fillStyle = '#1c1c20';
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.restore();
+}
+
+function drawExportIntro(ctx, aw, ah, meta, sec, timing){
   const base = Math.min(aw, ah);
   const u = base / 100;
+  const lang = meta.lang || state.lang;
+  const intro = meta.intro || {};
   const accent = '#d9c7a3';
-  const photo = meta.photo;
+  const serif = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC",Georgia,serif';
+  const mono = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
+
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#08080a';
   ctx.fillRect(0, 0, aw, ah);
-  const bg = ctx.createRadialGradient(aw * 0.5, ah * 0.42, 0, aw * 0.5, ah * 0.5, Math.max(aw, ah) * 0.78);
-  bg.addColorStop(0, '#242427');
+  const bg = ctx.createRadialGradient(aw * 0.5, ah * 0.40, 0, aw * 0.5, ah * 0.5, Math.max(aw, ah) * 0.78);
+  bg.addColorStop(0, '#232327');
   bg.addColorStop(0.52, '#111113');
   bg.addColorStop(1, '#070708');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, aw, ah);
 
-  // 1) The edited photo as it looks in the editor (no paper border yet).
-  const appear = Math.max(0, Math.min(1, sec / 0.42));
-  const ea = appear * appear * (3 - 2 * appear);
-  const maxW = aw * 0.76, maxH = ah * 0.66;
-  const ps = Math.min(maxW / photo.width, maxH / photo.height);
-  const pw = photo.width * ps, ph = photo.height * ps;
-  const cx = aw / 2, cy = ah * 0.425;
+  const demoStart = EXPORT_ANIM_PHOTO;
+  const tDemo = Math.max(0, sec - demoStart);
+  const clickA = 0.95;
+  const clickDual = 1.72;
+  const clickB = 2.28;
+  const clickExport = timing.dual ? 3.36 : 2.04;
+  const crossDur = 0.48;
+
+  const finalPhoto = intro.final || meta.print;
+  const beforePhoto = intro.before || finalPhoto;
+  const midPhoto = intro.mid || finalPhoto;
+
+  // What the editor shows: original photo first, then the selected LUT changes it.
+  let fromPhoto = finalPhoto, toPhoto = finalPhoto, mix = 0;
+  if (intro.dual){
+    if (tDemo < clickA){ fromPhoto = beforePhoto; toPhoto = beforePhoto; }
+    else if (tDemo < clickA + crossDur){ fromPhoto = beforePhoto; toPhoto = midPhoto; mix = smoothStep01((tDemo - clickA) / crossDur); }
+    else if (tDemo < clickB){ fromPhoto = midPhoto; toPhoto = midPhoto; }
+    else if (tDemo < clickB + crossDur){ fromPhoto = midPhoto; toPhoto = finalPhoto; mix = smoothStep01((tDemo - clickB) / crossDur); }
+    else { fromPhoto = finalPhoto; toPhoto = finalPhoto; }
+  } else if (intro.hasLookChange && intro.before){
+    if (tDemo < clickA){ fromPhoto = beforePhoto; toPhoto = beforePhoto; }
+    else if (tDemo < clickA + crossDur){ fromPhoto = beforePhoto; toPhoto = finalPhoto; mix = smoothStep01((tDemo - clickA) / crossDur); }
+    else { fromPhoto = finalPhoto; toPhoto = finalPhoto; }
+  }
+
+  const appear = smoothStep01(sec / 0.42);
+  const maxW = aw * 0.78, maxH = ah * 0.60;
+  const ps = Math.min(maxW / finalPhoto.width, maxH / finalPhoto.height);
+  const pw = finalPhoto.width * ps, ph = finalPhoto.height * ps;
+  const cx = aw / 2, cy = ah * 0.345 + (1 - appear) * ah * 0.016;
   ctx.save();
-  ctx.globalAlpha = ea;
-  ctx.translate(cx, cy + (1 - ea) * ah * 0.018);
-  const sc = 0.975 + 0.025 * ea;
-  ctx.scale(sc, sc);
+  ctx.globalAlpha = appear;
+  ctx.translate(cx, cy);
+  const pScale = 0.975 + 0.025 * appear;
+  ctx.scale(pScale, pScale);
   ctx.shadowColor = 'rgba(0,0,0,.55)';
   ctx.shadowBlur = base * 0.055;
   ctx.shadowOffsetY = base * 0.022;
-  ctx.drawImage(photo, -pw / 2, -ph / 2, pw, ph);
+  ctx.drawImage(fromPhoto, -pw / 2, -ph / 2, pw, ph);
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.strokeStyle = 'rgba(255,255,255,.16)';
+  if (mix > 0.001){
+    ctx.globalAlpha = appear * mix;
+    ctx.drawImage(toPhoto, -pw / 2, -ph / 2, pw, ph);
+    ctx.globalAlpha = appear;
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.15)';
   ctx.lineWidth = Math.max(1, base * 0.0012);
   ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
   ctx.restore();
 
-  // 2) Minimal website UI demo: pick a LUT chip, then click Export.
-  const demoStart = EXPORT_ANIM_INTRO_PHOTO;
-  const uiAlphaIn = Math.max(0, Math.min(1, (sec - (demoStart + 0.05)) / 0.38));
-  if (uiAlphaIn <= 0) return;
-  const uiEase = uiAlphaIn * uiAlphaIn * (3 - 2 * uiAlphaIn);
-  const tDemo = sec - demoStart; // 0 .. 3.0
-  const chipClick = 1.18;
-  const exportClick = 2.02;
-  const panelW = aw * 0.86;
-  const panelH = Math.max(104, Math.min(176, ah * 0.175));
-  const panelX = (aw - panelW) / 2;
-  const panelY = ah - panelH - Math.max(18, ah * 0.035) + (1 - uiEase) * ah * 0.025;
-  const panelPad = panelH * 0.18;
+  const uiEase = smoothStep01((sec - (demoStart + 0.05)) / 0.4);
+  if (uiEase <= 0) return;
+
+  // Bottom dark gradient like the real editor chrome.
+  const gradTop = ah * 0.52;
+  const grad = ctx.createLinearGradient(0, gradTop, 0, ah);
+  grad.addColorStop(0, 'rgba(6,6,7,0)');
+  grad.addColorStop(0.38, 'rgba(6,6,7,.72)');
+  grad.addColorStop(0.62, 'rgba(5,5,6,.93)');
+  grad.addColorStop(1, 'rgba(4,4,5,.98)');
   ctx.save();
   ctx.globalAlpha = uiEase;
-  // panel
-  ctx.fillStyle = 'rgba(13,13,16,.90)';
-  ctx.fillRect(panelX, panelY, panelW, panelH);
-  ctx.strokeStyle = 'rgba(255,255,255,.15)';
-  ctx.lineWidth = Math.max(1, base * 0.0012);
-  ctx.strokeRect(panelX + 0.5, panelY + 0.5, panelW - 1, panelH - 1);
-  const labelSize = Math.max(8, panelH * 0.082);
-  const chipSize = Math.max(11, panelH * 0.135);
-  const btnSize = Math.max(10, panelH * 0.12);
-  const mono = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, gradTop, aw, ah - gradTop);
+
+  const marginX = aw * 0.058;
+  const toolbarY = ah - ah * 0.052;
+  const toolFont = Math.max(8, Math.min(14, base * 0.015));
+  const exportFont = toolFont * 1.05;
+
+  // Layout rows: categories / filmstrip / toolbar.
+  const strip = (intro.strip && intro.strip.length) ? intro.strip : [{ id: '__none', name: t(lang, 'original'), canvas: null }];
+  const n = strip.length;
+  const gap = Math.max(6, base * 0.012);
+  const maxStripW = aw - marginX * 2;
+  let chipW = Math.max(58, Math.min(base * 0.145, aw * 0.13));
+  if (chipW * n + gap * (n - 1) > maxStripW) chipW = Math.max(42, (maxStripW - gap * (n - 1)) / n);
+  const thumbH = chipW * 0.66;
+  const nameFont = Math.max(7, Math.min(12, base * 0.0115));
+  const catFont = Math.max(7, Math.min(11, base * 0.0105));
+  const nameBaseline = toolbarY - ah * 0.042;
+  const thumbTop = nameBaseline - nameFont * 1.8 - thumbH;
+  const thumbBottom = thumbTop + thumbH;
+  const catY = thumbTop - ah * 0.038;
+
+  // Category row.
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${catFont * 0.1}px`;
+  ctx.font = `500 ${catFont}px ${mono}`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${labelSize * 0.16}px`;
-  ctx.font = `500 ${labelSize}px ${mono}`;
-  ctx.fillStyle = 'rgba(242,241,236,.45)';
-  ctx.fillText(meta.lang === 'en' ? 'LUT LOOK' : 'LUT 预设', panelX + panelPad, panelY + panelH * 0.22);
+  const cats = lang === 'en' ? ['ALL', 'CINEMA', 'FILM', 'B&W', 'WARM', 'VINTAGE'] : ['全部', '电影', '胶片', '黑白', '冷暖', '复古'];
+  let catX = marginX;
+  for (let i = 0; i < cats.length; i++){
+    ctx.fillStyle = i === 0 ? 'rgba(242,241,236,.92)' : 'rgba(242,241,236,.46)';
+    ctx.fillText(cats[i], catX, catY);
+    const cw = ctx.measureText(cats[i]).width;
+    if (i === 0){
+      ctx.fillStyle = accent;
+      ctx.fillRect(catX, catY + catFont * 1.15, cw, Math.max(1, base * 0.0015));
+    }
+    catX += cw + catFont * 1.25;
+  }
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
-  // chips
-  const names = meta.lookNames || [t(meta.lang, 'original'), t(meta.lang, 'original'), t(meta.lang, 'original')];
-  const chipH = panelH * 0.32;
-  const chipGap = panelH * 0.07;
-  const btnW = Math.max(104, panelW * 0.20);
-  const btnH = panelH * 0.36;
-  const btnX = panelX + panelW - panelPad - btnW;
-  const btnY = panelY + panelH - panelPad - btnH;
-  const chipsRight = btnX - panelH * 0.16;
-  const chipsLeft = panelX + panelPad;
-  let chipFont = `500 ${chipSize}px ${mono}`;
-  ctx.font = chipFont;
-  let chipWidths = names.map(n => Math.min(Math.max(panelH * 0.55, ctx.measureText(n).width + panelH * 0.26), panelH * 1.55));
-  let totalChipW = chipWidths.reduce((a, b) => a + b, 0) + chipGap * (names.length - 1);
-  const avail = chipsRight - chipsLeft;
-  if (totalChipW > avail){
-    const k = avail / totalChipW;
-    chipWidths = chipWidths.map(w => Math.max(panelH * 0.35, w * k));
-    totalChipW = chipWidths.reduce((a, b) => a + b, 0) + chipGap * (names.length - 1);
-  }
-  const chipY = btnY + (btnH - chipH) / 2;
-  let chipX = chipsLeft;
-  const chipCenters = [];
-  for (let i = 0; i < names.length; i++){
-    const cw = chipWidths[i];
-    const selected = i === 1;
-    const selPulse = selected && tDemo >= chipClick ? Math.max(0, 1 - (tDemo - chipClick) / 0.4) : 0;
-    const scale = selected && tDemo >= chipClick ? 1 + selPulse * 0.035 : 1;
-    const ccx = chipX + cw / 2, ccy = chipY + chipH / 2;
-    chipCenters.push({ x: ccx, y: ccy });
+  // Filmstrip with real look thumbnails.
+  const chipCenters = {};
+  for (let i = 0; i < n; i++){
+    const item = strip[i];
+    const ix = marginX + i * (chipW + gap);
+    const selA = tDemo >= clickA && intro.lookA && item.id === intro.lookA.id;
+    const selB = timing.dual && tDemo >= clickB && intro.lookB && item.id === intro.lookB.id;
+    const selected = !!(selA || selB);
+    const pulse = selected ? Math.max(0, 1 - Math.abs(tDemo - (selB ? clickB : clickA)) / 0.35) : 0;
     ctx.save();
-    ctx.translate(ccx, ccy); ctx.scale(scale, scale); ctx.translate(-ccx, -ccy);
-    ctx.fillStyle = selected ? 'rgba(217,199,163,.16)' : 'rgba(255,255,255,.025)';
-    ctx.fillRect(chipX, chipY, cw, chipH);
-    ctx.strokeStyle = selected ? accent : 'rgba(255,255,255,.16)';
-    ctx.lineWidth = Math.max(1, base * (selected ? 0.0018 : 0.0012));
-    ctx.strokeRect(chipX + 0.5, chipY + 0.5, cw - 1, chipH - 1);
-    ctx.font = chipFont;
+    const ccx = ix + chipW / 2, ccy = thumbTop + thumbH / 2;
+    const sc = 1 + pulse * 0.035;
+    ctx.translate(ccx, ccy); ctx.scale(sc, sc); ctx.translate(-ccx, -ccy);
+    // thumb
+    drawIntroThumb(ctx, item.canvas || null, ix, thumbTop, chipW, thumbH);
+    ctx.strokeStyle = selected ? accent : 'rgba(255,255,255,.13)';
+    ctx.lineWidth = Math.max(1, base * (selected ? 0.0026 : 0.0012));
+    ctx.strokeRect(ix + 0.5, thumbTop + 0.5, chipW - 1, thumbH - 1);
+    if (selected){
+      ctx.strokeStyle = 'rgba(217,199,163,.25)';
+      ctx.lineWidth = Math.max(1, base * 0.001);
+      ctx.strokeRect(ix - base * 0.0035, thumbTop - base * 0.0035, chipW + base * 0.007, thumbH + base * 0.007);
+    }
+    // names
+    ctx.font = `500 ${nameFont}px ${mono}`;
     ctx.textAlign = 'center';
-    ctx.fillStyle = selected ? '#f6f3ec' : 'rgba(242,241,236,.62)';
-    ctx.fillText(fitCanvasText(ctx, names[i], cw - panelH * 0.18), ccx, ccy + chipSize * 0.03);
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = selected ? 'rgba(242,241,236,.96)' : 'rgba(242,241,236,.52)';
+    ctx.fillText(fitCanvasText(ctx, item.name, chipW + gap * 0.7), ccx, nameBaseline);
+    // dual slot badges
+    if (timing.dual && (selA || selB)){
+      const badge = selected ? (selB ? 'B' : 'A') : '';
+      const br = Math.max(7, base * 0.012);
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(ix + br * 1.1, thumbTop + br * 1.1, br, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#161411';
+      ctx.font = `600 ${br * 1.25}px ${mono}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(badge, ix + br * 1.1, thumbTop + br * 1.2);
+    }
     ctx.restore();
-    chipX += cw + chipGap;
+    chipCenters[item.id] = { x: ccx, y: thumbTop + thumbH * 0.55 };
   }
 
-  // export button
-  const pressed = tDemo >= exportClick && tDemo < exportClick + 0.18;
-  const btnScale = pressed ? 0.965 : 1;
-  const bcx = btnX + btnW / 2, bcy = btnY + btnH / 2;
+  // Toolbar row.
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  const tools = lang === 'en'
+    ? ['Open photo', '100%', 'Dual LUT', 'Colour', 'Merge LUT', 'Import LUT']
+    : ['打开照片', '100%', '双 LUT', '色彩', '合并 LUT', '导入 LUT'];
+  ctx.font = `500 ${toolFont}px ${mono}`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${toolFont * 0.08}px`;
+  let toolX = marginX;
+  let dualCenter = { x: marginX, y: toolbarY };
+  for (let i = 0; i < tools.length; i++){
+    const tActive = i === 2 && timing.dual && tDemo >= clickDual;
+    ctx.fillStyle = tActive ? accent : 'rgba(242,241,236,.62)';
+    ctx.fillText(tools[i], toolX, toolbarY);
+    const w = ctx.measureText(tools[i]).width;
+    if (i === 0){
+      ctx.strokeStyle = 'rgba(242,241,236,.28)';
+      ctx.lineWidth = Math.max(1, base * 0.0012);
+      ctx.strokeRect(toolX - toolFont * 0.75, toolbarY - toolFont * 1.15, w + toolFont * 1.5, toolFont * 2.25);
+    }
+    if (i === 2){
+      dualCenter = { x: toolX + w / 2, y: toolbarY };
+      const sq = toolFont * 0.85;
+      ctx.strokeStyle = tActive ? accent : 'rgba(242,241,236,.35)';
+      ctx.lineWidth = Math.max(1, base * 0.0012);
+      ctx.strokeRect(toolX - toolFont * 1.85, toolbarY - sq / 2, sq, sq);
+      if (tActive){
+        ctx.fillStyle = accent;
+        ctx.fillRect(toolX - toolFont * 1.85 + sq * 0.24, toolbarY - sq * 0.26, sq * 0.52, sq * 0.52);
+      }
+    }
+    toolX += w + toolFont * 2.2;
+  }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${exportFont * 0.1}px`;
+  ctx.font = `500 ${exportFont}px ${mono}`;
+  const exportLabel = lang === 'en' ? 'Export ↗' : '导出 ↗';
+  const exportW = ctx.measureText(exportLabel).width;
+  const exportRight = aw - marginX;
+  const exportX = exportRight - exportW;
+  const exportPressed = tDemo >= clickExport && tDemo < clickExport + 0.18;
   ctx.save();
-  ctx.translate(bcx, bcy); ctx.scale(btnScale, btnScale); ctx.translate(-bcx, -bcy);
-  ctx.fillStyle = accent;
-  ctx.fillRect(btnX, btnY, btnW, btnH);
-  ctx.fillStyle = '#151412';
-  ctx.font = `500 ${btnSize}px ${mono}`;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${btnSize * 0.12}px`;
-  ctx.textAlign = 'center';
-  const btnLabel = meta.lang === 'en' ? 'EXPORT PHOTO ↗' : '导出照片 ↗';
-  ctx.fillText(fitCanvasText(ctx, btnLabel, btnW - panelH * 0.22), bcx, bcy + btnSize * 0.04);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  const exCx = exportX + exportW / 2, exCy = toolbarY;
+  const exSc = exportPressed ? 0.95 : 1;
+  ctx.translate(exCx, exCy); ctx.scale(exSc, exSc); ctx.translate(-exCx, -exCy);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = tDemo >= clickExport ? accent : 'rgba(242,241,236,.94)';
+  ctx.fillText(exportLabel, exportX, toolbarY);
+  ctx.strokeStyle = tDemo >= clickExport ? accent : 'rgba(242,241,236,.42)';
+  ctx.lineWidth = Math.max(1, base * 0.0012);
+  ctx.beginPath(); ctx.moveTo(exportX, toolbarY + exportFont * 0.92); ctx.lineTo(exportX + exportW, toolbarY + exportFont * 0.92); ctx.stroke();
   ctx.restore();
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
-  // selection message after clicking a look
-  const selAlpha = Math.max(0, Math.min(1, (tDemo - chipClick) / 0.25));
-  if (selAlpha > 0 && tDemo < exportClick + 0.15){
-    ctx.save();
-    ctx.globalAlpha = uiEase * selAlpha;
-    ctx.fillStyle = 'rgba(217,199,163,.9)';
-    ctx.font = `italic 400 ${Math.max(10, panelH * 0.105)}px Georgia,"Times New Roman",serif`;
-    ctx.textAlign = 'left';
-    ctx.fillText(meta.lang === 'en' ? 'Look selected' : '已选中风格', panelX + panelPad, panelY + panelH * 0.42);
-    ctx.restore();
-  }
-
-  // cursor path: enter -> chip -> export button
-  const easeMove = (p) => { const x = Math.max(0, Math.min(1, p)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-  let curX, curY, pressedCur;
-  const startX = aw * 0.73, startY = ah * 0.84;
-  const chipI = chipCenters[1] || { x: chipsLeft, y: chipY + chipH / 2 };
-  const btnCenter = { x: btnX + btnW * 0.62, y: btnY + btnH * 0.55 };
-  if (tDemo < 0.32){
-    curX = startX; curY = startY; pressedCur = false;
-  } else if (tDemo < chipClick){
-    const p = easeMove((tDemo - 0.32) / (chipClick - 0.32));
-    curX = startX + (chipI.x - startX) * p;
-    curY = startY + (chipI.y - startY) * p;
-    pressedCur = false;
-  } else if (tDemo < chipClick + 0.24){
-    curX = chipI.x; curY = chipI.y; pressedCur = true;
-  } else if (tDemo < exportClick){
-    const p = easeMove((tDemo - (chipClick + 0.24)) / (exportClick - (chipClick + 0.24)));
-    curX = chipI.x + (btnCenter.x - chipI.x) * p;
-    curY = chipI.y + (btnCenter.y - chipI.y) * p;
-    pressedCur = false;
+  // Cursor path.
+  const chipA = (intro.lookA && chipCenters[intro.lookA.id]) || { x: marginX + chipW / 2, y: thumbTop + thumbH / 2 };
+  const chipB = (intro.lookB && chipCenters[intro.lookB.id]) || chipA;
+  const exportCenter = { x: exportX + exportW * 0.7, y: toolbarY };
+  const startPos = { x: aw * 0.78, y: ah * 0.76 };
+  let curX = startPos.x, curY = startPos.y, pressedCur = false;
+  const move = (a, b, p) => ({
+    x: a.x + (b.x - a.x) * easeInOutCubic01(p),
+    y: a.y + (b.y - a.y) * easeInOutCubic01(p),
+  });
+  if (!timing.dual){
+    if (tDemo < 0.32){ /* start */ }
+    else if (tDemo < clickA){ const p = move(startPos, chipA, (tDemo - 0.32) / (clickA - 0.32)); curX = p.x; curY = p.y; }
+    else if (tDemo < clickA + 0.22){ curX = chipA.x; curY = chipA.y; pressedCur = true; }
+    else if (tDemo < clickExport){ const p = move(chipA, exportCenter, (tDemo - (clickA + 0.22)) / (clickExport - (clickA + 0.22))); curX = p.x; curY = p.y; }
+    else { curX = exportCenter.x; curY = exportCenter.y; pressedCur = tDemo < clickExport + 0.18; }
   } else {
-    curX = btnCenter.x; curY = btnCenter.y; pressedCur = tDemo < exportClick + 0.18;
+    if (tDemo < 0.32){ /* start */ }
+    else if (tDemo < clickA){ const p = move(startPos, chipA, (tDemo - 0.32) / (clickA - 0.32)); curX = p.x; curY = p.y; }
+    else if (tDemo < clickA + 0.22){ curX = chipA.x; curY = chipA.y; pressedCur = true; }
+    else if (tDemo < clickDual){ const p = move(chipA, dualCenter, (tDemo - (clickA + 0.22)) / (clickDual - (clickA + 0.22))); curX = p.x; curY = p.y; }
+    else if (tDemo < clickDual + 0.18){ curX = dualCenter.x; curY = dualCenter.y; pressedCur = true; }
+    else if (tDemo < clickB){ const p = move(dualCenter, chipB, (tDemo - (clickDual + 0.18)) / (clickB - (clickDual + 0.18))); curX = p.x; curY = p.y; }
+    else if (tDemo < clickB + 0.22){ curX = chipB.x; curY = chipB.y; pressedCur = true; }
+    else if (tDemo < clickExport){ const p = move(chipB, exportCenter, (tDemo - (clickB + 0.22)) / (clickExport - (clickB + 0.22))); curX = p.x; curY = p.y; }
+    else { curX = exportCenter.x; curY = exportCenter.y; pressedCur = tDemo < clickExport + 0.18; }
   }
-  drawClickRipple(ctx, chipI.x, chipI.y, tDemo - chipClick, base, accent);
-  drawClickRipple(ctx, btnCenter.x, btnCenter.y, tDemo - exportClick, base, accent);
-  ctx.globalAlpha = 1;
+  drawClickRipple(ctx, chipA.x, chipA.y, tDemo - clickA, base, accent);
+  if (timing.dual){
+    drawClickRipple(ctx, dualCenter.x, dualCenter.y, tDemo - clickDual, base, accent);
+    drawClickRipple(ctx, chipB.x, chipB.y, tDemo - clickB, base, accent);
+  }
+  drawClickRipple(ctx, exportCenter.x, exportCenter.y, tDemo - clickExport, base, accent);
   drawExportCursor(ctx, curX, curY, Math.max(0.95, base / 864 * 1.2), pressedCur);
   ctx.restore();
 
-  // 3) Fade to the printer stage at the end of the intro.
-  const transStart = EXPORT_ANIM_INTRO - EXPORT_ANIM_INTRO_TRANS;
+  // Fade to the printer stage at the end of the intro.
+  const transStart = timing.intro - EXPORT_ANIM_TRANS;
   if (sec > transStart){
-    const tp = Math.max(0, Math.min(1, (sec - transStart) / EXPORT_ANIM_INTRO_TRANS));
+    const tp = Math.max(0, Math.min(1, (sec - transStart) / EXPORT_ANIM_TRANS));
     ctx.save();
-    ctx.globalAlpha = tp * tp * (3 - 2 * tp);
+    ctx.globalAlpha = smoothStep01(tp);
     ctx.fillStyle = '#08080a';
     ctx.fillRect(0, 0, aw, ah);
+    ctx.restore();
+  }
+}
+
+function drawZoomedPrintNote(ctx, aw, ah, print, pw, ph, finalCy, tt){
+  const base = Math.min(aw, ah);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#08080a';
+  ctx.fillRect(0, 0, aw, ah);
+  const cover = Math.max(aw / pw, ah / ph) * 1.002;
+  drawAnimSheet(ctx, print, aw / 2, finalCy, pw * cover, ph * cover, 0, 0, 0, 0.21, null, null, false);
+
+  const lay = print._printLayout;
+  if (!lay) return;
+  const sheetW = pw * cover, sheetH = ph * cover;
+  const sheetX = aw / 2 - sheetW / 2, sheetY = finalCy - sheetH / 2;
+  const s = sheetW / print.width;
+  const urlRightX = sheetX + lay.urlX * s;
+  const urlLeftX = sheetX + (lay.urlX - lay.urlWidth) * s;
+  const urlBaseY = sheetY + lay.baseline * s;
+  const urlPxS = lay.urlPx * s;
+
+  const textP = smoothStep01((tt - 0.25) / 0.85);
+  const lineP = smoothStep01((tt - 1.0) / 0.75);
+  const ink = 'rgba(38,33,27,.94)';
+
+  // Handwritten "Designed by" just before the printed URL.
+  if (textP > 0.001){
+    const noteSize = urlPxS * 1.45;
+    const noteFont = `italic 400 ${noteSize}px "Bradley Hand","Noteworthy","Marker Felt","Segoe Print","Comic Sans MS",cursive,Georgia,serif`;
+    ctx.save();
+    ctx.font = noteFont;
+    const noteText = 'Designed by';
+    const noteW = ctx.measureText(noteText).width;
+    const noteRight = urlLeftX - urlPxS * 0.65;
+    const noteLeft = noteRight - noteW;
+    const noteBaseY = urlBaseY + urlPxS * 0.04;
+    ctx.beginPath();
+    ctx.rect(noteLeft - noteSize * 0.35, noteBaseY - noteSize * 1.45, (noteW + noteSize * 0.7) * textP, noteSize * 2.3);
+    ctx.clip();
+    ctx.translate(noteLeft, noteBaseY);
+    ctx.rotate(-1.4 * Math.PI / 180);
+    ctx.translate(-noteLeft, -noteBaseY);
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(noteText, noteLeft, noteBaseY);
+    ctx.restore();
+  }
+
+  // Hand-drawn underline beneath the URL.
+  if (lineP > 0.001){
+    const x0 = urlLeftX + urlPxS * 0.03;
+    const x1 = urlRightX + urlPxS * 0.26;
+    const yBase = urlBaseY + urlPxS * 0.42;
+    const steps = 32;
+    const count = Math.max(2, Math.round(steps * lineP));
+    ctx.save();
+    ctx.strokeStyle = 'rgba(38,33,27,.90)';
+    ctx.lineWidth = Math.max(1.5, urlPxS * 0.085);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= count; i++){
+      const p = i / steps;
+      const x = x0 + (x1 - x0) * p;
+      const wobble = Math.sin(p * Math.PI * 3.1) * urlPxS * 0.032
+        + Math.sin(p * Math.PI * 1.5 + 0.6) * urlPxS * 0.020
+        - Math.sin(p * Math.PI) * urlPxS * 0.026;
+      const y = yBase + wobble + (p - 0.5) * urlPxS * 0.045;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // A lighter second pass gives the line a fountain-pen overlap.
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = Math.max(1, urlPxS * 0.045);
+    ctx.beginPath();
+    for (let i = 0; i <= count; i++){
+      const p = i / steps;
+      const x = x0 + (x1 - x0) * (p * 0.94 + 0.02);
+      const y = yBase + urlPxS * 0.035 + Math.sin(p * Math.PI * 2.4 + 1.1) * urlPxS * 0.025 - Math.sin(p * Math.PI) * urlPxS * 0.022;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -4038,7 +4163,6 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
   const finalCy = ah * 0.505;
   const pyTop = finalCy - ph / 2;
   const slotY = Math.max(ah * 0.045, pyTop * 0.5);
-  const serif = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC",Georgia,serif';
 
   const activePrint = t < EXPORT_ANIM_PRINT;
   if (activePrint){
@@ -4053,15 +4177,15 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
   }
 
   const zoomStart = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_SETTLE;
-  const endStart = zoomStart + EXPORT_ANIM_ZOOM;
-  if (t >= endStart){
-    drawExportEndCard(ctx, aw, ah, print, pw, ph, finalCy, t - endStart);
+  const zoomEnd = zoomStart + EXPORT_ANIM_ZOOM;
+  if (t >= zoomEnd){
+    drawZoomedPrintNote(ctx, aw, ah, print, pw, ph, finalCy, t - zoomEnd);
     return;
   }
   if (t >= zoomStart){
     const zp = Math.max(0, Math.min(1, (t - zoomStart) / EXPORT_ANIM_ZOOM));
-    const ze = zp < 0.5 ? 4 * zp * zp * zp : 1 - Math.pow(-2 * zp + 2, 3) / 2;
-    const cover = Math.max(aw / pw, ah / ph) * 1.004;
+    const ze = easeInOutCubic01(zp);
+    const cover = Math.max(aw / pw, ah / ph) * 1.002;
     const scale = 1 + (cover - 1) * ze;
     drawAnimSheet(ctx, print, aw / 2, finalCy, pw * scale, ph * scale, 0, 0, 0, 0.19 + ze * 0.04, null, null, false);
     return;
@@ -4083,11 +4207,148 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
 }
 
 function drawExportAnimationFrame(ctx, aw, ah, meta, sec){
-  if (sec < EXPORT_ANIM_INTRO){
-    drawExportIntro(ctx, aw, ah, meta, sec);
+  const timing = exportAnimTiming(meta);
+  if (sec < timing.intro){
+    drawExportIntro(ctx, aw, ah, meta, sec, timing);
     return;
   }
-  drawPrintAnimationFrame(ctx, aw, ah, meta.print, sec - EXPORT_ANIM_INTRO);
+  drawPrintAnimationFrame(ctx, aw, ah, meta.print, sec - timing.intro);
+}
+
+function renderExportStackPreview(stack, adj, w, h){
+  try {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    renderer.render(stack, adj, w, h, 'cover', null);
+    c.getContext('2d', { alpha: false }).drawImage(renderer.canvas, 0, 0);
+    return c;
+  } catch (err) {
+    console.warn('intro preview render failed', err);
+    return null;
+  }
+}
+
+function collectFilmThumbs(){
+  const map = new Map();
+  if (!el.film) return map;
+  el.film.querySelectorAll('.chip').forEach(chip => {
+    const id = chip.dataset.id;
+    const cv = chip.querySelector('canvas');
+    if (id && id !== '__none' && cv && cv.width) map.set(id, cv);
+  });
+  return map;
+}
+
+function buildExportIntroInfo(photoOut, w, h, lang, reduced, wantVideo){
+  const all = allLooks();
+  const tLang = state.lang;
+  const noLook = state.noLook || !state.lutsReady;
+  const isDual = !noLook && state.dual.enabled && !!state.dual.b && state.dual.b !== state.look;
+  const info = {
+    before: photoOut, mid: null, final: photoOut, dual: false,
+    hasLookChange: false, lookA: null, lookB: null, strip: [], lang,
+  };
+  const thumbs = collectFilmThumbs();
+  const makeItem = (look) => {
+    if (!look) return null;
+    if (look.id === '__none') return { id: '__none', name: t(tLang, 'original'), canvas: null };
+    return { id: look.id, name: displayName(look, tLang), canvas: thumbs.get(look.id) || null };
+  };
+  if (noLook) {
+    info.lookA = { id: '__none', name: t(tLang, 'original') };
+    info.strip = [info.lookA, ...all.slice(0, 4).map(l => ({ id: l.id, name: displayName(l, tLang), canvas: thumbs.get(l.id) || null }))];
+    return info;
+  }
+  const lookA = all.find(l => l.id === state.look) || all[0];
+  if (!lookA) return info;
+  info.lookA = makeItem(lookA);
+  info.lookB = isDual ? makeItem(all.find(l => l.id === state.dual.b)) : null;
+  // Strip: neighbours of A plus B when dual.
+  const idx = Math.max(0, all.findIndex(l => l.id === lookA.id));
+  const pick = (off) => all[(idx + off + all.length) % all.length];
+  let ids = isDual ? [pick(-1), pick(0), pick(1)] : [pick(-2), pick(-1), pick(0), pick(1), pick(2)];
+  if (isDual && info.lookB && !ids.some(l => l.id === info.lookB.id)) ids.push(all.find(l => l.id === info.lookB.id));
+  const seen = new Set();
+  info.strip = ids.filter(Boolean).filter(l => { if (seen.has(l.id)) return false; seen.add(l.id); return true; })
+    .map(l => makeItem(l));
+  if (isDual && info.lookB && !info.strip.some(x => x.id === info.lookB.id)) info.strip.push(info.lookB);
+  info.dual = !!(isDual && info.lookB);
+  if (reduced && !wantVideo){
+    info.before = photoOut; info.mid = photoOut;
+    return info;
+  }
+  const maxPreview = 1280;
+  const sc = Math.min(1, maxPreview / Math.max(w, h));
+  const pw = Math.max(2, Math.round(w * sc)), ph = Math.max(2, Math.round(h * sc));
+  const adj = adjFor();
+  const before = renderExportStackPreview([], adj, pw, ph);
+  if (before) { info.before = before; info.hasLookChange = true; }
+  if (info.dual) {
+    const parsedA = lutData(lookA.id);
+    const mid = parsedA ? renderExportStackPreview([{ id: lookA.id, parsed: parsedA, strength: state.strength }], adj, pw, ph) : null;
+    if (mid) info.mid = mid;
+    else { info.dual = false; info.lookB = null; }
+  }
+  try { renderer.setSource(source); } catch (e) {}
+  return info;
+}
+
+// MediaRecorder's fragmented MP4 leaves mvhd/tkhd duration at 0, which makes
+// some file managers/players show a bogus short length. Patch only the movie
+// and track header durations (touch mdhd and AVFoundation counts the fragments
+// twice). Works in place, so no offsets or fragments are changed.
+async function fixMp4Duration(blob, durationSec){
+  try {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    const typeAt = (i) => String.fromCharCode(buf[i + 4], buf[i + 5], buf[i + 6], buf[i + 7]);
+    const boxes = (start, end, cb) => {
+      let i = start;
+      while (i + 8 <= end){
+        let size = dv.getUint32(i);
+        const type = typeAt(i);
+        let hdr = 8;
+        if (size === 1){ size = dv.getUint32(i + 12); hdr = 16; }
+        else if (size === 0) size = end - i;
+        if (size < 8 || i + size > end) break;
+        cb(type, i + hdr, i + size);
+        i += size;
+      }
+    };
+    let moovStart = -1, moovEnd = -1;
+    boxes(0, buf.length, (type, payload, end) => {
+      if (type === 'moov' && moovStart < 0){ moovStart = payload; moovEnd = end; }
+    });
+    if (moovStart < 0) return blob;
+    let movieTs = 1000;
+    const setDur64 = (off, ts) => {
+      const dur = Math.max(0, Math.round(durationSec * ts));
+      dv.setUint32(off, Math.floor(dur / 4294967296));
+      dv.setUint32(off + 4, dur >>> 0);
+    };
+    boxes(moovStart, moovEnd, (type, payload) => {
+      if (type !== 'mvhd') return;
+      if (buf[payload] === 1){
+        movieTs = dv.getUint32(payload + 20) || 1000;
+        setDur64(payload + 24, movieTs);
+      } else {
+        movieTs = dv.getUint32(payload + 12) || 1000;
+        dv.setUint32(payload + 16, Math.round(durationSec * movieTs));
+      }
+    });
+    boxes(moovStart, moovEnd, (type, payload, end) => {
+      if (type !== 'trak') return;
+      boxes(payload, end, (t2, p2) => {
+        if (t2 !== 'tkhd') return;
+        if (buf[p2] === 1) setDur64(p2 + 28, movieTs);
+        else dv.setUint32(p2 + 20, Math.round(durationSec * movieTs));
+      });
+    });
+    return new Blob([buf.buffer], { type: blob.type });
+  } catch (err) {
+    console.warn('mp4 duration patch failed', err);
+    return blob;
+  }
 }
 
 function downloadExportBlob(blob, filename){
@@ -4098,7 +4359,7 @@ function downloadExportBlob(blob, filename){
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function playExportAnimation(printCanvas, { recordVideo = false, photoCanvas = null, lookNames = [], lang = state.lang } = {}){
+function playExportAnimation(printCanvas, { recordVideo = false, intro = null, lang = state.lang } = {}){
   return new Promise((resolve) => {
     const overlay = el.exportAnim, canvas = el.exportAnimCanvas, status = el.exportAnimStatus, skip = el.exportAnimSkip;
     if (!overlay || !canvas){ resolve({ videoBlob: null, videoMime: '' }); return; }
@@ -4116,7 +4377,13 @@ function playExportAnimation(printCanvas, { recordVideo = false, photoCanvas = n
     overlay.hidden = false;
 
     const ctx = canvas.getContext('2d', { alpha: false });
-    const animMeta = { print: printCanvas, photo: photoCanvas || printCanvas, lookNames, lang };
+    const animMeta = {
+      print: printCanvas,
+      intro: intro || { final: printCanvas, before: printCanvas, mid: null, dual: false, hasLookChange: false, strip: [], lang },
+      lang,
+    };
+    const timing = exportAnimTiming(animMeta);
+    const total = timing.total;
     let recorder = null, chunks = [], mime = '', videoBlob = null, resolveVideo = null;
     let videoReady = null;
     if (recordVideo && typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function'){
@@ -4129,8 +4396,13 @@ function playExportAnimation(printCanvas, { recordVideo = false, photoCanvas = n
         videoReady = new Promise(r => { resolveVideo = r; });
         recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
         recorder.onstop = () => {
-          videoBlob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
-          if (resolveVideo) resolveVideo();
+          const raw = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
+          const finishVideo = (b) => { videoBlob = b; if (resolveVideo) resolveVideo(); };
+          if (/mp4/i.test(mime || raw.type || '')){
+            fixMp4Duration(raw, total).then(finishVideo).catch(() => finishVideo(raw));
+          } else {
+            finishVideo(raw);
+          }
         };
         recorder.start(100);
       } catch (err){
@@ -4142,11 +4414,11 @@ function playExportAnimation(printCanvas, { recordVideo = false, photoCanvas = n
     const start = performance.now();
     let raf = 0, done = false, lastLabel = '';
     const draw = (sec) => {
-      const st = Math.max(0, Math.min(EXPORT_ANIM_TOTAL, sec));
+      const st = Math.max(0, Math.min(total, sec));
       drawExportAnimationFrame(ctx, aw, ah, animMeta, st);
-      const label = st < EXPORT_ANIM_INTRO ? t(state.lang, 'animDemo')
-        : st < EXPORT_ANIM_INTRO + EXPORT_ANIM_PRINT ? t(state.lang, 'animPrinting')
-        : st < EXPORT_ANIM_INTRO + EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE ? t(state.lang, 'animShaking')
+      const label = st < timing.intro ? t(state.lang, 'animDemo')
+        : st < timing.intro + EXPORT_ANIM_PRINT ? t(state.lang, 'animPrinting')
+        : st < timing.intro + EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE ? t(state.lang, 'animShaking')
         : t(state.lang, 'animFinishing');
       if (status && label !== lastLabel){ status.textContent = label; lastLabel = label; }
     };
@@ -4154,7 +4426,7 @@ function playExportAnimation(printCanvas, { recordVideo = false, photoCanvas = n
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
-      draw(EXPORT_ANIM_TOTAL);
+      draw(total);
       if (recorder){
         try {
           await new Promise(r => setTimeout(r, 160));
@@ -4171,7 +4443,7 @@ function playExportAnimation(printCanvas, { recordVideo = false, photoCanvas = n
       if (done) return;
       const elapsed = (now - start) / 1000;
       draw(elapsed);
-      if (elapsed >= EXPORT_ANIM_TOTAL){ finish(); return; }
+      if (elapsed >= total){ finish(); return; }
       raf = requestAnimationFrame(loop);
     };
     draw(0);
@@ -4263,6 +4535,8 @@ async function exportImage(quality){
     renderer.setSource(source);
     const withBorder = el.exportBorder ? el.exportBorder.checked : true;
     const wantVideo = !!(el.exportVideo && el.exportVideo.checked);
+    const reducedEarly = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const introInfo = buildExportIntroInfo(out, w, h, state.lang, reducedEarly, wantVideo);
     const finalCanvas = withBorder ? composePrint(out, state.lang) : out;
     const fw = finalCanvas.width, fh = finalCanvas.height;
     busyUpdate({ step: 1, progress: 0.94, sub: `${fw} × ${fh}` });
@@ -4275,8 +4549,7 @@ async function exportImage(quality){
       try {
         videoResult = await playExportAnimation(finalCanvas, {
           recordVideo: wantVideo,
-          photoCanvas: out,
-          lookNames: exportLookSamples(state.lang),
+          intro: introInfo,
           lang: state.lang,
         });
       }
