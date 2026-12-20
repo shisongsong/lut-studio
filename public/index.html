@@ -321,6 +321,19 @@ a.tbtn{text-decoration:none}
 .export-sub{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
 .export-confirm{width:100%;height:42px;background:var(--ink);color:#141414;font-family:var(--mono);font-size:10px;letter-spacing:.1em}
 .export-note{margin:14px 0 0;font-size:9px;line-height:1.6;color:var(--faint)}
+.export-opts{display:grid;gap:8px;margin:0 0 14px}
+.export-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid rgba(255,255,255,.12);color:var(--muted);cursor:pointer;font-size:12px;line-height:1.4}
+.export-opt input{appearance:none;-webkit-appearance:none;width:15px;height:15px;border:1px solid rgba(255,255,255,.38);margin:1px 0 0;flex:none;display:grid;place-items:center;background:0;cursor:pointer}
+.export-opt input:checked{background:var(--ink);border-color:var(--ink)}
+.export-opt input:checked::after{content:"";width:7px;height:4px;border-left:1.5px solid #141414;border-bottom:1.5px solid #141414;transform:rotate(-45deg) translateY(-1px)}
+.export-opt input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.export-opt b{display:block;font-weight:400;color:var(--ink)}
+.export-opt small{display:block;font-size:10px;color:var(--faint);margin-top:3px;line-height:1.45}
+.export-anim{position:fixed;inset:0;z-index:90;background:#08080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.export-anim canvas{display:block;max-width:min(94vw,1080px);max-height:78vh;width:auto;height:auto;box-shadow:0 30px 100px rgba(0,0,0,.6)}
+.export-anim-bar{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.export-anim-skip{background:0;border:1px solid rgba(242,241,236,.32);color:var(--ink);font:inherit;letter-spacing:inherit;text-transform:inherit;padding:7px 12px;cursor:pointer}
+.export-anim-skip:hover{border-color:var(--accent);color:var(--accent)}
 .import-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
 .import-links span{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--faint)}
 .import-links a{font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(242,241,236,.25)}
@@ -564,9 +577,17 @@ html.unsupported-browser .browser-fallback{display:block!important}
       <button data-quality="75"><span>75%</span><b id="q75Dims"></b></button>
       <button data-quality="100"><span>100%</span><b id="q100Dims"></b></button>
     </div>
+    <div class="export-opts">
+      <label class="export-opt"><input type="checkbox" id="exportBorder" checked><span><b id="exportBorderLabel">相纸边框 + LUT 名称</b><small id="exportBorderHint">光面相纸，底部印 LUT 名称与网址</small></span></label>
+      <label class="export-opt"><input type="checkbox" id="exportVideo"><span><b id="exportVideoLabel">同时下载动画视频</b><small id="exportVideoHint">打印出纸 · 晃动 · 相纸反光（约 8.5 秒）</small></span></label>
+    </div>
     <button class="export-confirm" id="exportConfirm">导出 JPEG</button>
-    <p class="export-note">照片只在本机渲染，导出不经过服务器。</p>
+    <p class="export-note">照片只在本机渲染；边框、动画和视频也在本机生成，不经过服务器。</p>
   </div>
+</div>
+<div class="export-anim" id="exportAnim" hidden role="dialog" aria-modal="true" aria-label="导出动画">
+  <canvas id="exportAnimCanvas"></canvas>
+  <div class="export-anim-bar"><span id="exportAnimStatus"></span><button type="button" class="export-anim-skip" id="exportAnimSkip">跳过动画</button></div>
 </div>
 
 <aside class="devpanel" id="devPanel" hidden aria-label="色调 / Develop">
@@ -757,6 +778,8 @@ const el = {
   importSheet: $('#importSheet'), importClose: $('#importClose'), importPick: $('#importPick'),
   profileSheet: $('#profileSheet'), profileTitle: $('#profileTitle'), profileStatus: $('#profileStatus'), profileList: $('#profileList'), profileNote: $('#profileNote'), profileClose: $('#profileClose'),
   exportSheet: $('#exportSheet'), exportClose: $('#exportClose'), qualityList: $('#qualityList'), exportConfirm: $('#exportConfirm'),
+  exportBorder: $('#exportBorder'), exportVideo: $('#exportVideo'), exportBorderLabel: $('#exportBorderLabel'), exportBorderHint: $('#exportBorderHint'), exportVideoLabel: $('#exportVideoLabel'), exportVideoHint: $('#exportVideoHint'),
+  exportAnim: $('#exportAnim'), exportAnimCanvas: $('#exportAnimCanvas'), exportAnimStatus: $('#exportAnimStatus'), exportAnimSkip: $('#exportAnimSkip'),
   q50Dims: $('#q50Dims'), q75Dims: $('#q75Dims'), q100Dims: $('#q100Dims'),
 };
 const state = {
@@ -3386,6 +3409,11 @@ function applyLang(lang, { persist = true } = {}){
   el.exportSheet.querySelector('.export-sub').textContent = t(lang, 'exportSub');
   el.exportConfirm.textContent = t(lang, 'exportBtn');
   el.exportSheet.querySelector('.export-note').textContent = t(lang, 'exportNote');
+  if (el.exportBorderLabel) el.exportBorderLabel.textContent = t(lang, 'exportBorderLabel');
+  if (el.exportBorderHint) el.exportBorderHint.textContent = t(lang, 'exportBorderHint');
+  if (el.exportVideoLabel) el.exportVideoLabel.textContent = t(lang, 'exportVideoLabel');
+  if (el.exportVideoHint) el.exportVideoHint.textContent = t(lang, 'exportVideoHint');
+  if (el.exportAnimSkip) el.exportAnimSkip.textContent = t(lang, 'animSkip');
   setLookText();
   updateSlotUI();
   // A language switch changes chip *labels*, not the strip itself. Rebuilding
@@ -3416,6 +3444,8 @@ function applyLang(lang, { persist = true } = {}){
 function openExport(){
   updateQualityDims();
   selectQuality(100);
+  if (el.exportBorder) el.exportBorder.checked = localStorage.getItem('lut.exportBorder') !== '0';
+  if (el.exportVideo) el.exportVideo.checked = localStorage.getItem('lut.exportVideo') === '1';
   el.exportSheet.hidden = false;
 }
 
@@ -3432,6 +3462,386 @@ function updateQualityDims(){
 function selectQuality(q){
   state.quality = q;
   el.qualityList.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.quality) === q));
+}
+
+/* ------------------------------------------------------------------------- *
+ * Photo-paper border + glossy print + export animation
+ * ------------------------------------------------------------------------- */
+let paperTileCache = null;
+
+function paperTileCanvas(){
+  if (paperTileCache) return paperTileCache;
+  const S = 256;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d');
+  const img = x.createImageData(S, S);
+  const d = img.data;
+  let seed = 918273645;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < S * S; i++){
+    const n = (rnd() + rnd() + rnd() + rnd() - 2) / 2;
+    const v = Math.max(0, Math.min(255, 128 + n * 42));
+    d[i * 4] = v; d[i * 4 + 1] = v; d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  // A few very faint pebble / coating flecks so the sheen has something to catch.
+  x.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < 110; k++){
+    const px = rnd() * S, py = rnd() * S, len = 2 + rnd() * 9, ang = rnd() * Math.PI;
+    const light = rnd() > 0.5;
+    x.strokeStyle = light ? `rgba(255,255,255,${0.025 + rnd() * 0.05})` : `rgba(0,0,0,${0.018 + rnd() * 0.035})`;
+    x.lineWidth = 0.6 + rnd() * 0.8;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); x.stroke();
+  }
+  paperTileCache = c;
+  return c;
+}
+
+function currentPrintLookName(lang){
+  if (state.noLook || !state.lutsReady) return t(lang, 'original');
+  const all = allLooks();
+  const a = all.find(l => l.id === state.look) || all[0];
+  if (!a) return t(lang, 'original');
+  const aName = displayName(a, lang);
+  if (state.dual.enabled && state.dual.b){
+    const b = all.find(l => l.id === state.dual.b);
+    if (b) return `${aName} + ${displayName(b, lang)}`;
+  }
+  return aName;
+}
+
+function composePrint(photo, lang){
+  const w = photo.width, h = photo.height;
+  const L = Math.max(w, h);
+  const side = Math.max(10, Math.round(L * 0.032));
+  const top = side;
+  const bottom = Math.max(52, Math.round(L * 0.15));
+  const W = w + side * 2, H = h + top + bottom;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // Warm glossy RC / baryta-style paper base.
+  const base = ctx.createLinearGradient(0, 0, W, H);
+  base.addColorStop(0, '#fbf9f4');
+  base.addColorStop(0.45, '#f1eee6');
+  base.addColorStop(1, '#e4dfd4');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, W, H);
+
+  let glow = ctx.createRadialGradient(W * 0.2, H * 0.12, 0, W * 0.2, H * 0.12, Math.max(W, H) * 0.8);
+  glow.addColorStop(0, 'rgba(255,255,255,.42)');
+  glow.addColorStop(0.55, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  glow = ctx.createRadialGradient(W * 0.88, H * 0.94, 0, W * 0.88, H * 0.94, Math.max(W, H) * 0.9);
+  glow.addColorStop(0, 'rgba(115,98,76,.10)');
+  glow.addColorStop(0.6, 'rgba(115,98,76,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+
+  // Fine paper texture, scaled so it stays subtle on full-resolution exports.
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = 0.15;
+  const pat = ctx.createPattern(paperTileCanvas(), 'repeat');
+  if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined'){
+    const sc = Math.max(1, L / 3000);
+    pat.setTransform(new DOMMatrix().scale(sc));
+  }
+  if (pat){ ctx.fillStyle = pat; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+
+  // The printed image sits directly on the paper with a restrained edge line.
+  ctx.save();
+  ctx.shadowColor = 'rgba(25,20,14,.14)';
+  ctx.shadowBlur = L * 0.006;
+  ctx.shadowOffsetY = L * 0.0015;
+  ctx.drawImage(photo, side, top);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.30)';
+  ctx.lineWidth = Math.max(1, L * 0.0004);
+  ctx.strokeRect(side + 0.5, top + 0.5, w - 1, h - 1);
+  ctx.strokeStyle = 'rgba(25,20,14,.14)';
+  ctx.lineWidth = Math.max(1, L * 0.0006);
+  ctx.strokeRect(side - 0.5, top - 0.5, w + 1, h + 1);
+
+  // Bottom caption: LUT name on the left, site URL on the right.
+  const capTop = top + h;
+  const kickerPx = Math.max(9, Math.round(L * 0.0085));
+  const urlPx = Math.max(10, Math.round(L * 0.0105));
+  let titlePx = Math.max(19, Math.round(L * 0.031));
+  const serif = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif';
+  const mono = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
+  const title = currentPrintLookName(lang);
+  const contentW = W - side * 2;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.font = `400 ${titlePx}px ${serif}`;
+  while (titlePx > 12 && ctx.measureText(title).width > contentW * 0.70){
+    titlePx *= 0.93;
+    ctx.font = `400 ${titlePx}px ${serif}`;
+  }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(1, kickerPx * 0.13)}px`;
+  ctx.font = `500 ${kickerPx}px ${mono}`;
+  ctx.fillStyle = 'rgba(90,83,72,.84)';
+  ctx.fillText('LUT ARCHIVE  ·  33³', side, capTop + bottom * 0.36);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(1, titlePx * 0.035)}px`;
+  ctx.font = `400 ${titlePx}px ${serif}`;
+  ctx.fillStyle = 'rgba(30,27,22,.93)';
+  ctx.fillText(title, side, capTop + bottom * 0.68);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(0.5, urlPx * 0.08)}px`;
+  ctx.textAlign = 'right';
+  ctx.font = `500 ${urlPx}px ${mono}`;
+  ctx.fillStyle = 'rgba(80,74,63,.82)';
+  ctx.fillText('lut.openanthropic.com', W - side, capTop + bottom * 0.67);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+  // A continuous, restrained glossy sheen over the whole sheet (photo + border).
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const sheen = ctx.createLinearGradient(0, 0, W * 0.82, H * 0.95);
+  sheen.addColorStop(0, 'rgba(255,252,244,.20)');
+  sheen.addColorStop(0.22, 'rgba(255,252,244,0)');
+  sheen.addColorStop(0.52, 'rgba(255,250,238,.13)');
+  sheen.addColorStop(0.72, 'rgba(255,255,255,0)');
+  sheen.addColorStop(1, 'rgba(255,245,225,.08)');
+  ctx.fillStyle = sheen; ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  // Thin bright cut edge so it reads as a sheet of photo paper on dark ground.
+  const lw = Math.max(1, L * 0.0009);
+  ctx.strokeStyle = 'rgba(255,255,255,.52)';
+  ctx.lineWidth = lw;
+  ctx.strokeRect(lw / 2, lw / 2, W - lw, H - lw);
+  ctx.strokeStyle = 'rgba(60,52,40,.16)';
+  ctx.lineWidth = lw * 0.8;
+  ctx.strokeRect(W - lw / 2, H - lw / 2, lw, lw);
+  return c;
+}
+
+const EXPORT_ANIM_PRINT = 4.0;
+const EXPORT_ANIM_PAUSE = 0.3;
+const EXPORT_ANIM_SHAKE = 3.0;
+const EXPORT_ANIM_HOLD = 1.2;
+const EXPORT_ANIM_TOTAL = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_HOLD;
+
+function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount, printTop, slotY, isPrinting){
+  const sx = Math.max(0.86, Math.cos(rotY));
+  const sy = Math.max(0.86, Math.cos(rotX));
+  ctx.save();
+  if (isPrinting && slotY != null){
+    ctx.beginPath();
+    ctx.rect(0, slotY, ctx.canvas.width, ctx.canvas.height - slotY);
+    ctx.clip();
+  }
+  ctx.translate(cx, cy);
+  ctx.rotate(rotZ);
+  ctx.transform(sx, Math.sin(rotX) * 0.055, Math.sin(rotY) * 0.055, sy, 0, 0);
+  ctx.shadowColor = 'rgba(0,0,0,.62)';
+  ctx.shadowBlur = Math.max(20, ph * 0.06) * (1 + Math.abs(rotZ) * 2);
+  ctx.shadowOffsetX = Math.sin(rotY) * ph * 0.28;
+  ctx.shadowOffsetY = ph * 0.055 - Math.sin(rotX) * ph * 0.18;
+  ctx.drawImage(print, -pw / 2, -ph / 2, pw, ph);
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+
+  ctx.beginPath(); ctx.rect(-pw / 2, -ph / 2, pw, ph); ctx.clip();
+  const highlightX = Math.max(0.12, Math.min(0.88, 0.44 + rotY * 1.15 + rotZ * 0.7));
+  const grad = ctx.createLinearGradient(-pw / 2, -ph / 2, pw / 2, ph / 2);
+  const stops = [
+    [0, 0],
+    [Math.max(0, highlightX - 0.24), 0],
+    [highlightX, sheenAmount],
+    [Math.min(1, highlightX + 0.24), 0],
+    [1, 0],
+  ];
+  for (const [pos, alpha] of stops) grad.addColorStop(pos, `rgba(255,252,244,${alpha})`);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = grad; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+
+  const s2 = Math.max(0.1, Math.min(0.9, 0.28 - rotY * 0.6 + rotX * 0.4));
+  const grad2 = ctx.createLinearGradient(-pw / 2, ph / 2, pw / 2, -ph / 2);
+  grad2.addColorStop(Math.max(0, s2 - 0.16), 'rgba(255,245,225,0)');
+  grad2.addColorStop(s2, `rgba(255,246,228,${sheenAmount * 0.45})`);
+  grad2.addColorStop(Math.min(1, s2 + 0.16), 'rgba(255,245,225,0)');
+  ctx.fillStyle = grad2; ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = 'rgba(255,255,255,.26)';
+  ctx.lineWidth = Math.max(1, pw * 0.0012);
+  ctx.strokeRect(-pw / 2 + 1, -ph / 2 + 1, pw - 2, ph - 2);
+  if (isPrinting && slotY != null){
+    // A soft moving print head highlight just above the slot.
+    ctx.globalCompositeOperation = 'screen';
+    const band = ctx.createLinearGradient(0, ph / 2 - ph * 0.05, 0, ph / 2 + 2);
+    band.addColorStop(0, 'rgba(255,250,240,0)');
+    band.addColorStop(0.8, 'rgba(255,250,240,.20)');
+    band.addColorStop(1, 'rgba(255,250,240,.42)');
+    ctx.fillStyle = band;
+    ctx.fillRect(-pw / 2, ph / 2 - ph * 0.05, pw, ph * 0.05 + 2);
+  }
+  ctx.restore();
+}
+
+function drawPrinterSlot(ctx, aw, slotY, pw, u, alpha){
+  if (alpha <= 0.01) return;
+  const sw = Math.min(aw * 0.96, pw * 1.18);
+  const x0 = (aw - sw) / 2;
+  const h = Math.max(9, u * 1.05);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = 'rgba(0,0,0,.72)';
+  ctx.shadowBlur = u * 2.6;
+  ctx.shadowOffsetY = u * 0.8;
+  const g = ctx.createLinearGradient(0, slotY - h / 2, 0, slotY + h / 2);
+  g.addColorStop(0, '#303035');
+  g.addColorStop(0.42, '#111114');
+  g.addColorStop(0.56, '#040405');
+  g.addColorStop(1, '#1c1c20');
+  ctx.fillStyle = g;
+  ctx.fillRect(x0, slotY - h / 2, sw, h);
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.fillStyle = 'rgba(255,255,255,.24)';
+  ctx.fillRect(x0, slotY - h / 2, sw, Math.max(1, u * 0.09));
+  ctx.fillStyle = 'rgba(0,0,0,.72)';
+  ctx.fillRect(x0, slotY + h / 2 - Math.max(1, u * 0.11), sw, Math.max(1, u * 0.11));
+  const glow = ctx.createLinearGradient(x0, 0, x0 + sw, 0);
+  glow.addColorStop(0, 'rgba(255,250,240,0)');
+  glow.addColorStop(0.5, 'rgba(255,250,240,.48)');
+  glow.addColorStop(1, 'rgba(255,250,240,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x0, slotY - Math.max(1, u * 0.07), sw, Math.max(1, u * 0.14));
+  ctx.restore();
+}
+
+function drawPrintAnimationFrame(ctx, aw, ah, print, t){
+  const u = Math.min(aw, ah) / 100;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#08080a';
+  ctx.fillRect(0, 0, aw, ah);
+  const bg = ctx.createRadialGradient(aw * 0.5, ah * 0.44, 0, aw * 0.5, ah * 0.5, Math.max(aw, ah) * 0.78);
+  bg.addColorStop(0, '#252528');
+  bg.addColorStop(0.5, '#111113');
+  bg.addColorStop(1, '#070708');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, aw, ah);
+
+  const aspect = print.width / print.height;
+  let pw = aw * 0.74, ph = pw / aspect;
+  if (ph > ah * 0.76){ ph = ah * 0.76; pw = ph * aspect; }
+  const finalCy = ah * 0.505;
+  const pyTop = finalCy - ph / 2;
+  const slotY = Math.max(ah * 0.045, pyTop * 0.5);
+  const serif = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC",Georgia,serif';
+
+  const activePrint = t < EXPORT_ANIM_PRINT;
+  if (activePrint){
+    const p = Math.max(0, Math.min(1, t / EXPORT_ANIM_PRINT));
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const top = (slotY - ph) + (pyTop - (slotY - ph)) * e;
+    const jitterX = Math.sin(t * 96) * u * 0.055 + Math.sin(t * 41) * u * 0.035;
+    const jitterY = Math.sin(t * 63) * u * 0.035;
+    drawAnimSheet(ctx, print, aw / 2 + jitterX, top + ph / 2 + jitterY, pw, ph, 0, 0, 0, 0.17, top, slotY, true);
+    drawPrinterSlot(ctx, aw, slotY, pw, u, 1);
+    return;
+  }
+
+  let rotZ = 0, rotX = 0, rotY = 0, env = 0;
+  const tw = t - EXPORT_ANIM_PRINT - EXPORT_ANIM_PAUSE;
+  if (tw > 0 && tw < EXPORT_ANIM_SHAKE){
+    env = Math.min(1, tw / 0.28) * Math.pow(Math.max(0, 1 - tw / EXPORT_ANIM_SHAKE), 1.45);
+    rotZ = (1.35 * Math.PI / 180) * env * Math.sin(2 * Math.PI * 1.15 * tw + 0.4);
+    rotX = (2.2 * Math.PI / 180) * env * Math.sin(2 * Math.PI * 0.95 * tw + 1.1);
+    rotY = (2.6 * Math.PI / 180) * env * Math.sin(2 * Math.PI * 0.78 * tw + 0.2);
+  }
+  const lift = -ah * 0.012 * env;
+  const sheen = 0.19 + (env * 0.26);
+  const slotAlpha = Math.max(0, 1 - Math.max(0, t - EXPORT_ANIM_PRINT) / 0.55);
+  drawAnimSheet(ctx, print, aw / 2, finalCy + lift, pw, ph, rotZ, rotX, rotY, sheen, null, null, false);
+  drawPrinterSlot(ctx, aw, slotY, pw, u, slotAlpha);
+}
+
+function downloadExportBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function playExportAnimation(printCanvas, { recordVideo = false } = {}){
+  return new Promise((resolve) => {
+    const overlay = el.exportAnim, canvas = el.exportAnimCanvas, status = el.exportAnimStatus, skip = el.exportAnimSkip;
+    if (!overlay || !canvas){ resolve({ videoBlob: null, videoMime: '' }); return; }
+    const aspect = printCanvas.width / printCanvas.height;
+    let aw, ah;
+    if (printCanvas.width >= printCanvas.height){ aw = 1080; ah = Math.round(aw / aspect); }
+    else { ah = 1080; aw = Math.round(ah * aspect); }
+    aw = Math.max(2, Math.round(aw / 2) * 2);
+    ah = Math.max(2, Math.round(ah / 2) * 2);
+    canvas.width = aw; canvas.height = ah;
+    canvas.style.width = `${aw}px`; canvas.style.height = `${ah}px`;
+    overlay.hidden = false;
+
+    const ctx = canvas.getContext('2d', { alpha: false });
+    let recorder = null, chunks = [], mime = '', videoBlob = null, resolveVideo = null;
+    let videoReady = null;
+    if (recordVideo && typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function'){
+      try {
+        const stream = canvas.captureStream(30);
+        const types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        mime = types.find(tp => typeof MediaRecorder.isTypeSupported !== 'function' || MediaRecorder.isTypeSupported(tp)) || '';
+        recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : undefined);
+        if (!mime) mime = recorder.mimeType || 'video/webm';
+        videoReady = new Promise(r => { resolveVideo = r; });
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        recorder.onstop = () => {
+          videoBlob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
+          if (resolveVideo) resolveVideo();
+        };
+        recorder.start(100);
+      } catch (err){
+        console.warn('video recording unavailable', err);
+        recorder = null; videoReady = null;
+      }
+    }
+
+    const start = performance.now();
+    let raf = 0, done = false, lastLabel = '';
+    const draw = (sec) => {
+      drawPrintAnimationFrame(ctx, aw, ah, printCanvas, Math.max(0, Math.min(EXPORT_ANIM_TOTAL, sec)));
+      const label = sec < EXPORT_ANIM_PRINT ? t(state.lang, 'animPrinting')
+        : sec < EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE ? t(state.lang, 'animShaking')
+        : t(state.lang, 'animFinishing');
+      if (status && label !== lastLabel){ status.textContent = label; lastLabel = label; }
+    };
+    const finish = async () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      draw(EXPORT_ANIM_TOTAL);
+      if (recorder){
+        try {
+          await new Promise(r => setTimeout(r, 160));
+          if (recorder.state !== 'inactive') recorder.stop();
+          await Promise.race([videoReady, new Promise(r => setTimeout(r, 1500))]);
+        } catch (err){ console.warn('video stop failed', err); }
+      }
+      overlay.hidden = true;
+      if (skip) skip.onclick = null;
+      resolve({ videoBlob, videoMime: (mime || '').split(';')[0] });
+    };
+    if (skip) skip.onclick = () => { finish(); };
+    const loop = (now) => {
+      if (done) return;
+      const elapsed = (now - start) / 1000;
+      draw(elapsed);
+      if (elapsed >= EXPORT_ANIM_TOTAL){ finish(); return; }
+      raf = requestAnimationFrame(loop);
+    };
+    draw(0);
+    raf = requestAnimationFrame(loop);
+  });
 }
 
 async function exportImage(quality){
@@ -3516,17 +3926,32 @@ async function exportImage(quality){
       }
     }
     renderer.setSource(source);
-    busyUpdate({ step: 1, progress: 0.94, sub: `${w} × ${h}` });
-    const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', quality >= 100 ? 0.98 : quality >= 75 ? 0.95 : 0.9));
+    const withBorder = el.exportBorder ? el.exportBorder.checked : true;
+    const wantVideo = !!(el.exportVideo && el.exportVideo.checked);
+    const finalCanvas = withBorder ? composePrint(out, state.lang) : out;
+    const fw = finalCanvas.width, fh = finalCanvas.height;
+    busyUpdate({ step: 1, progress: 0.94, sub: `${fw} × ${fh}` });
+    const blob = await new Promise(r => finalCanvas.toBlob(r, 'image/jpeg', quality >= 100 ? 0.98 : quality >= 75 ? 0.95 : 0.9));
     busyUpdate({ progress: 1 });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    busyHide();
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let videoResult = null;
+    if (!reduced || wantVideo){
+      try { videoResult = await playExportAnimation(finalCanvas, { recordVideo: wantVideo }); }
+      catch (err){
+        console.warn('export animation failed', err);
+        if (el.exportAnim) el.exportAnim.hidden = true;
+      }
+    }
     const tag = state.noLook ? 'developed' : `${state.dual.enabled ? 'dual-' : ''}${state.look}`;
-    a.download = `lut-archive-${tag}-${quality}pct-${Date.now()}.jpg`;
-    track('export', { w, h, q: quality, mb: Math.round((blob.size || 0) / 1048576) });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    toast(`${t(state.lang, 'exportDone')} ${w}×${h} · ${(blob.size / 1024 / 1024).toFixed(1)} MB`);
+    const base = `lut-archive-${tag}-${quality}pct-${Date.now()}`;
+    downloadExportBlob(blob, `${base}.jpg`);
+    if (videoResult && videoResult.videoBlob){
+      const isMp4 = /mp4/i.test(videoResult.videoMime || videoResult.videoBlob.type || '');
+      downloadExportBlob(videoResult.videoBlob, `${base}.${isMp4 ? 'mp4' : 'webm'}`);
+    }
+    track('export', { w: fw, h: fh, q: quality, mb: Math.round((blob.size || 0) / 1048576), border: withBorder ? 1 : 0, video: videoResult && videoResult.videoBlob ? 1 : 0 });
+    toast(`${t(state.lang, 'exportDone')} ${fw}×${fh} · ${(blob.size / 1024 / 1024).toFixed(1)} MB`);
     render({ instant: true });
   } catch (err) {
     console.warn('export failed', err);
@@ -3849,6 +4274,12 @@ function bind(){
     const b = e.target.closest('button');
     if (!b) return;
     selectQuality(Number(b.dataset.quality));
+  });
+  if (el.exportBorder) el.exportBorder.addEventListener('change', () => {
+    try { localStorage.setItem('lut.exportBorder', el.exportBorder.checked ? '1' : '0'); } catch (e) {}
+  });
+  if (el.exportVideo) el.exportVideo.addEventListener('change', () => {
+    try { localStorage.setItem('lut.exportVideo', el.exportVideo.checked ? '1' : '0'); } catch (e) {}
   });
   el.exportConfirm.addEventListener('click', async () => {
     const q = state.quality;
