@@ -249,10 +249,20 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
 .auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
 .auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
-.auth-nav{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.auth-nav .auth-email{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:none;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.auth-nav button{background:0;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:rgba(242,241,236,.78);cursor:pointer}
-.auth-nav button:hover{color:var(--accent)}
+.head-actions{display:flex;align-items:center;gap:10px;position:relative}
+.account-menu{position:relative;display:flex;align-items:center}
+.account-btn{width:29px;height:29px;display:grid;place-items:center;padding:0;border:1px solid var(--line);background:0;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s}
+.account-btn:hover,.account-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.account-btn svg{width:14px;height:14px;display:block}
+.account-pop{position:absolute;right:0;top:calc(100% + 9px);width:min(270px,calc(100vw - 32px));padding:16px;border:1px solid rgba(242,241,236,.22);background:#111112;color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:30;text-align:left}
+.account-pop[hidden]{display:none}
+.account-pop .account-kicker{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+.account-pop .account-email{font-size:13px;line-height:1.5;color:var(--ink);word-break:break-all;margin:0 0 14px}
+.account-pop .account-note{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 14px}
+.account-pop .account-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.account-pop .account-actions .btn{padding:8px 13px;font-size:9px}
+.account-pop .account-logout{background:0;border:1px solid rgba(242,241,236,.35);color:var(--ink);font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;padding:8px 13px;cursor:pointer}
+.account-pop .account-logout:hover{border-color:var(--accent);color:var(--accent)}
 
 /* Inline links in article prose must read as links at a glance, not as body text. */
 article p a:not(.btn):not(.card):not(.look-dl):not(.rank-name):not(.support-link),
@@ -324,8 +334,20 @@ a.rank-name:hover{color:var(--accent)}
 <body>
 <header class="site"><div class="bar">
   <a class="brand" href="/"><span class="dot"></span>LUT ARCHIVE</a>
-  <nav class="site" aria-label="Primary"><a href="/download">下载 LUT</a><a href="/looks">LUT 目录</a><a href="/guides/">指南</a><a href="/services">定制服务</a><a href="/faq">常见问题</a><span class="auth-nav" data-auth-nav><a href="/login">登录</a></span><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
-  <a class="lang" href="https://lut.openanthropic.com/en/looks/kodak-portra-160" hreflang="en">EN</a>
+  <nav class="site" aria-label="Primary"><a href="/download">下载 LUT</a><a href="/looks">LUT 目录</a><a href="/guides/">指南</a><a href="/services">定制服务</a><a href="/faq">常见问题</a><a href="https://github.com/shisongsong/lut-studio" rel="noopener">GitHub</a></nav>
+  <div class="head-actions">
+    <div class="account-menu" data-auth-nav>
+      <button type="button" class="account-btn" data-auth-toggle aria-haspopup="true" aria-expanded="false" aria-label="账号">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"></circle><path d="M5 20c.7-3.6 3.4-5.5 7-5.5s6.3 1.9 7 5.5"></path></svg>
+      </button>
+      <div class="account-pop" data-auth-pop hidden>
+        <p class="account-kicker">账号</p>
+        <p class="account-email">未登录</p>
+        <div class="account-actions"><a class="btn" href="/login">登录 / 注册</a></div>
+      </div>
+    </div>
+    <a class="lang" href="https://lut.openanthropic.com/en/looks/kodak-portra-160" hreflang="en">EN</a>
+  </div>
 </div></header>
 <article class="wrap">
 <div class="wrap">

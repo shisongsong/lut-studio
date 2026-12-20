@@ -284,27 +284,69 @@
     } catch (e) { return ''; }
   }
 
+  function closeAccountPop() {
+    var nav = document.querySelector('[data-auth-nav]');
+    if (!nav) return;
+    var pop = nav.querySelector('[data-auth-pop]');
+    var toggle = nav.querySelector('[data-auth-toggle]');
+    if (pop) pop.hidden = true;
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  }
+
   function updateAuthNav() {
     var nav = document.querySelector('[data-auth-nav]');
     if (!nav) return;
-    nav.textContent = '';
+    var pop = nav.querySelector('[data-auth-pop]');
+    var toggle = nav.querySelector('[data-auth-toggle]');
+    if (!pop) return;
+    pop.textContent = '';
+    var kicker = document.createElement('p');
+    kicker.className = 'account-kicker';
+    kicker.textContent = isZh() ? '账号' : 'ACCOUNT';
+    pop.appendChild(kicker);
     if (authState.user) {
-      var email = document.createElement('span');
-      email.className = 'auth-email';
+      var email = document.createElement('p');
+      email.className = 'account-email';
       email.textContent = authState.user.email;
       email.title = authState.user.email;
+      pop.appendChild(email);
+      var note = document.createElement('p');
+      note.className = 'account-note';
+      note.textContent = isZh() ? '已登录，可下载全部 .cube 文件。' : 'Signed in — all .cube downloads are unlocked.';
+      pop.appendChild(note);
+      var actions = document.createElement('div');
+      actions.className = 'account-actions';
       var out = document.createElement('button');
       out.type = 'button';
+      out.className = 'account-logout';
       out.setAttribute('data-auth-logout', '');
-      out.textContent = isZh() ? '退出' : 'Log out';
-      nav.appendChild(email);
-      nav.appendChild(out);
+      out.textContent = isZh() ? '退出登录' : 'Log out';
+      actions.appendChild(out);
+      pop.appendChild(actions);
+      if (toggle) {
+        toggle.setAttribute('aria-label', (isZh() ? '账号：' : 'Account: ') + authState.user.email);
+      }
     } else {
+      var guest = document.createElement('p');
+      guest.className = 'account-email';
+      guest.textContent = isZh() ? '未登录' : 'Not logged in';
+      pop.appendChild(guest);
+      var note2 = document.createElement('p');
+      note2.className = 'account-note';
+      note2.textContent = isZh() ? '登录后可下载 64 款 LUT 的 .cube 文件。' : 'Log in to download the .cube files.';
+      pop.appendChild(note2);
+      var actions2 = document.createElement('div');
+      actions2.className = 'account-actions';
       var link = document.createElement('a');
+      link.className = 'btn';
       link.href = authLoginPath();
-      link.textContent = isZh() ? '登录' : 'Log in';
-      nav.appendChild(link);
+      link.textContent = isZh() ? '登录 / 注册' : 'Log in / sign up';
+      actions2.appendChild(link);
+      pop.appendChild(actions2);
+      if (toggle) toggle.setAttribute('aria-label', isZh() ? '登录' : 'Log in');
     }
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    pop.hidden = true;
   }
 
   function updateDownloadCtas() {
@@ -455,6 +497,19 @@
   }
 
   document.addEventListener('click', function (e) {
+    var toggle = e.target && e.target.closest ? e.target.closest('[data-auth-toggle]') : null;
+    if (toggle) {
+      e.preventDefault();
+      var nav = toggle.closest('[data-auth-nav]');
+      var pop = nav ? nav.querySelector('[data-auth-pop]') : null;
+      if (pop) {
+        var opening = pop.hidden;
+        pop.hidden = !opening;
+        toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      }
+      return;
+    }
+    if (!e.target || !e.target.closest || !e.target.closest('[data-auth-nav]')) closeAccountPop();
     var tab = e.target && e.target.closest ? e.target.closest('[data-auth-tab]') : null;
     if (tab) {
       var wrap = tab.closest('[data-auth-page]');
@@ -488,6 +543,10 @@
         .catch(function () {});
       return;
     }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAccountPop();
   });
 
   document.addEventListener('submit', function (e) {
