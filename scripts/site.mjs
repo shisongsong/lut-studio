@@ -228,6 +228,10 @@ a.support-link:hover{border-color:var(--accent);color:var(--ink);background:rgba
 .auth-divider{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 12px}
 .auth-oauth-buttons{display:flex;flex-wrap:wrap;gap:8px}
 .auth-oauth-buttons .btn{flex:1 1 92px;text-align:center;padding:10px 10px;white-space:nowrap}
+.maintenance-bar{background:#1c1810;border-bottom:1px solid rgba(217,199,163,.38);color:var(--ink);padding:9px 16px;text-align:center;font-size:13px;line-height:1.55}
+.maintenance-bar b{color:var(--accent);font-weight:500}
+.maintenance-bar span{display:block;margin:0 auto;max-width:1100px}
+@media(max-width:640px){.maintenance-bar{font-size:12px;padding:8px 12px;text-align:left}}
 .head-actions{display:flex;align-items:center;gap:10px;position:relative}
 .account-menu{position:relative;display:flex;align-items:center}
 .account-btn{width:29px;height:29px;display:grid;place-items:center;padding:0;border:1px solid var(--line);background:0;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s}
@@ -613,6 +617,11 @@ ${headJsonLd}
 <script src="/js/site.js" defer></script>
 </head>
 <body>
+<div class="maintenance-bar" role="status"><span>${
+  lang === 'zh'
+    ? '<b>网站升级维护中：</b>登录、注册、下载等功能暂时不可用，预计北京时间 <b>2026 年 12 月 21 日 08:00</b> 恢复。'
+    : '<b>Maintenance in progress:</b> login, signup and downloads are temporarily unavailable. Expected back by <b>08:00 Beijing time (00:00 UTC), 21 Dec 2026</b>.'
+}</span></div>
 ${navHtml(lang, altUrl)}
 ${mainContent}
 ${footerHtml(lang)}
