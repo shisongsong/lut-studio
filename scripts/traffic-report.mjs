@@ -405,7 +405,21 @@ async function main() {
 
   console.log(`\n● javascript errors`);
   if (!errors.length) console.log('  (none)');
-  for (const row of errors) line('  ', `${row.n} × ${row.meta}`);
+  // Cloudflare injects its own Insights beacon on every page; when it cannot
+  // load (ad blockers, privacy browsers) it fires an error event that is not
+  // our code and cannot be fixed by us. Label it instead of letting it look
+  // like a site bug in the "N people had js-error" count.
+  const isThirdPartyError = (meta) =>
+    /cloudflareinsights|resource:script:s\/vce[0-9a-f]+/i.test(String(meta || ''));
+  let thirdPartyEvents = 0;
+  for (const row of errors) {
+    const third = isThirdPartyError(row.meta);
+    if (third) thirdPartyEvents += num(row.n);
+    line('  ', `${row.n} × ${row.meta}${third ? '   [third-party: Cloudflare Insights, not our code]' : ''}`);
+  }
+  if (thirdPartyEvents) {
+    line('  ', `${thirdPartyEvents} of the events above are the injected Insights beacon; read the count as "visitors with any browser noise", not as a site error rate.`);
+  }
 
   console.log('');
 }
