@@ -3565,35 +3565,32 @@ function composePrint(photo, lang){
   ctx.lineWidth = Math.max(1, L * 0.0006);
   ctx.strokeRect(side - 0.5, top - 0.5, w + 1, h + 1);
 
-  // Bottom caption: LUT name on the left, site URL on the right.
+  // Bottom caption: one quiet line — LUT name on the left, site URL on the
+  // right. No tiny third label: it was unreadable in the exported video.
   const capTop = top + h;
-  const kickerPx = Math.max(9, Math.round(L * 0.0085));
-  const urlPx = Math.max(10, Math.round(L * 0.0105));
-  let titlePx = Math.max(19, Math.round(L * 0.031));
+  const urlPx = Math.max(16, Math.round(L * 0.018));
+  let titlePx = Math.max(22, Math.round(L * 0.036));
   const serif = '"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif';
   const mono = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
   const title = currentPrintLookName(lang);
   const contentW = W - side * 2;
+  const baseline = capTop + bottom * 0.61;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.font = `400 ${titlePx}px ${serif}`;
-  while (titlePx > 12 && ctx.measureText(title).width > contentW * 0.70){
+  while (titlePx > 13 && ctx.measureText(title).width > contentW * 0.67){
     titlePx *= 0.93;
     ctx.font = `400 ${titlePx}px ${serif}`;
   }
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(1, kickerPx * 0.13)}px`;
-  ctx.font = `500 ${kickerPx}px ${mono}`;
-  ctx.fillStyle = 'rgba(90,83,72,.84)';
-  ctx.fillText('LUT ARCHIVE  ·  33³', side, capTop + bottom * 0.36);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(1, titlePx * 0.035)}px`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(1, titlePx * 0.025)}px`;
   ctx.font = `400 ${titlePx}px ${serif}`;
-  ctx.fillStyle = 'rgba(30,27,22,.93)';
-  ctx.fillText(title, side, capTop + bottom * 0.68);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(0.5, urlPx * 0.08)}px`;
+  ctx.fillStyle = 'rgba(26,23,18,.95)';
+  ctx.fillText(title, side, baseline);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.max(0.8, urlPx * 0.09)}px`;
   ctx.textAlign = 'right';
   ctx.font = `500 ${urlPx}px ${mono}`;
-  ctx.fillStyle = 'rgba(80,74,63,.82)';
-  ctx.fillText('lut.openanthropic.com', W - side, capTop + bottom * 0.67);
+  ctx.fillStyle = 'rgba(55,50,42,.88)';
+  ctx.fillText('LUT.OPENANTHROPIC.COM', W - side, baseline);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
   // A continuous, restrained glossy sheen over the whole sheet (photo + border).
@@ -3622,8 +3619,10 @@ function composePrint(photo, lang){
 const EXPORT_ANIM_PRINT = 4.0;
 const EXPORT_ANIM_PAUSE = 0.3;
 const EXPORT_ANIM_SHAKE = 3.0;
-const EXPORT_ANIM_HOLD = 1.2;
-const EXPORT_ANIM_TOTAL = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_HOLD;
+const EXPORT_ANIM_SETTLE = 0.7;
+const EXPORT_ANIM_ZOOM = 1.1;
+const EXPORT_ANIM_END = 2.0;
+const EXPORT_ANIM_TOTAL = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_SETTLE + EXPORT_ANIM_ZOOM + EXPORT_ANIM_END;
 
 function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount, printTop, slotY, isPrinting){
   const sx = Math.max(0.86, Math.cos(rotY));
@@ -3712,6 +3711,74 @@ function drawPrinterSlot(ctx, aw, slotY, pw, u, alpha){
   ctx.restore();
 }
 
+function drawExportEndCard(ctx, aw, ah, print, pw, ph, finalCy, tEnd){
+  const base = Math.min(aw, ah);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#08080a';
+  ctx.fillRect(0, 0, aw, ah);
+  const bg = ctx.createRadialGradient(aw * 0.5, ah * 0.46, 0, aw * 0.5, ah * 0.5, Math.max(aw, ah) * 0.75);
+  bg.addColorStop(0, '#1c1c1f');
+  bg.addColorStop(0.55, '#0d0d0f');
+  bg.addColorStop(1, '#070708');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, aw, ah);
+
+  // The zoomed print fades away into the closing card.
+  const fade = Math.max(0, 1 - tEnd / 0.48);
+  if (fade > 0.001){
+    const cover = Math.max(aw / pw, ah / ph) * 1.004;
+    ctx.save();
+    ctx.globalAlpha = fade * fade;
+    drawAnimSheet(ctx, print, aw / 2, finalCy, pw * cover, ph * cover, 0, 0, 0, 0.20, null, null, false);
+    ctx.restore();
+  }
+
+  const ease = (a, b) => {
+    const x = Math.max(0, Math.min(1, (tEnd - a) / (b - a)));
+    return x * x * (3 - 2 * x);
+  };
+  const lineA = ease(0.18, 0.58);
+  const byA = ease(0.38, 0.95);
+  const urlA = ease(0.58, 1.18);
+  const cx = aw / 2, cy = ah * 0.5;
+
+  ctx.save();
+  ctx.globalAlpha = lineA * 0.6;
+  ctx.strokeStyle = '#d9c7a3';
+  ctx.lineWidth = Math.max(1, base * 0.0015);
+  const lineW = base * 0.095 * lineA;
+  ctx.beginPath();
+  ctx.moveTo(cx - lineW / 2, cy - base * 0.082);
+  ctx.lineTo(cx + lineW / 2, cy - base * 0.082);
+  ctx.stroke();
+  ctx.restore();
+
+  const bySize = base * 0.033;
+  ctx.save();
+  ctx.globalAlpha = byA;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(217,199,163,.88)';
+  ctx.font = `italic 400 ${bySize}px Georgia,"Times New Roman","Songti SC",serif`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${bySize * 0.04}px`;
+  ctx.fillText('Designed by', cx, cy - base * 0.014 + (1 - byA) * base * 0.014);
+  ctx.restore();
+
+  const urlSize = base * 0.052;
+  ctx.save();
+  ctx.globalAlpha = urlA;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(242,241,236,.96)';
+  ctx.font = `400 ${urlSize}px Georgia,"Times New Roman","Songti SC",serif`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${urlSize * 0.022}px`;
+  ctx.fillText('lut.openanthropic.com', cx, cy + base * 0.057 + (1 - urlA) * base * 0.014);
+  ctx.restore();
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
 function drawPrintAnimationFrame(ctx, aw, ah, print, t){
   const u = Math.min(aw, ah) / 100;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3743,6 +3810,21 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
     const jitterY = Math.sin(t * 63) * u * 0.035;
     drawAnimSheet(ctx, print, aw / 2 + jitterX, top + ph / 2 + jitterY, pw, ph, 0, 0, 0, 0.17, top, slotY, true);
     drawPrinterSlot(ctx, aw, slotY, pw, u, 1);
+    return;
+  }
+
+  const zoomStart = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_SETTLE;
+  const endStart = zoomStart + EXPORT_ANIM_ZOOM;
+  if (t >= endStart){
+    drawExportEndCard(ctx, aw, ah, print, pw, ph, finalCy, t - endStart);
+    return;
+  }
+  if (t >= zoomStart){
+    const zp = Math.max(0, Math.min(1, (t - zoomStart) / EXPORT_ANIM_ZOOM));
+    const ze = zp < 0.5 ? 4 * zp * zp * zp : 1 - Math.pow(-2 * zp + 2, 3) / 2;
+    const cover = Math.max(aw / pw, ah / ph) * 1.004;
+    const scale = 1 + (cover - 1) * ze;
+    drawAnimSheet(ctx, print, aw / 2, finalCy, pw * scale, ph * scale, 0, 0, 0, 0.19 + ze * 0.04, null, null, false);
     return;
   }
 
@@ -3780,7 +3862,10 @@ function playExportAnimation(printCanvas, { recordVideo = false } = {}){
     aw = Math.max(2, Math.round(aw / 2) * 2);
     ah = Math.max(2, Math.round(ah / 2) * 2);
     canvas.width = aw; canvas.height = ah;
-    canvas.style.width = `${aw}px`; canvas.style.height = `${ah}px`;
+    // Keep width/height on auto so max-width/max-height scale the canvas
+    // proportionally; fixed inline pixels distorted landscape previews.
+    canvas.style.width = 'auto';
+    canvas.style.height = 'auto';
     overlay.hidden = false;
 
     const ctx = canvas.getContext('2d', { alpha: false });
