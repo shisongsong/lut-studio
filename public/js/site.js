@@ -454,7 +454,15 @@
           setStatus(form, msg, 'err');
         }
       }
-      if (params.get('oauth') === '1' && user) finishAuth();
+      if (params.get('oauth') === '1') {
+        if (user) finishAuth();
+        return;
+      }
+      if (user && !params.get('error')) {
+        var next = safeNextPath(params.get('next'));
+        if (next && !DOWNLOAD_PATH_RE.test(next.split('?')[0])) location.replace(next);
+        else location.replace(authDownloadPage());
+      }
     });
   }
 

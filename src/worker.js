@@ -1443,6 +1443,26 @@ export default {
       return REDIRECT(path.startsWith('/en/') ? '/en/guides/lut-on-phone' : '/guides/lut-on-phone');
     }
 
+    // An already signed-in visitor should not land on the login/register page.
+    // Keep OAuth callback / pending-email / error states on the page so the
+    // client-side flow can finish or show the message.
+    if (path === '/login' || path === '/en/login') {
+      const params = url.searchParams;
+      const special = params.has('oauth') || params.has('error') || params.has('token');
+      if (!special) {
+        const user = await getAuthUser(request, env);
+        if (user) {
+          const next = safeOAuthNext(params.get('next') || '');
+          const isAsset = /^\/download\/(?:cubes\/|lut-archive-\d+-luts\.zip)/.test(next);
+          const target = next && !isAsset ? next : (path === '/en/login' ? '/en/download' : '/download');
+          return new Response(null, {
+            status: 302,
+            headers: { location: target, 'cache-control': 'no-store' },
+          });
+        }
+      }
+    }
+
     if (path === '/api/beacon') return handleBeacon(request, env, ctx);
     if (path === '/api/lead') return handleLead(request, env);
     if (path === '/api/subscribe') return handleSubscribe(request, env);
