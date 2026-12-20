@@ -89,7 +89,7 @@ export default {
   <a class="btn ghost" href="/services" data-track="service_click">看看定制服务</a>
 </div>
 <p class="note">包里是 <code>cubes/</code> 目录下 ${LOOKS.length} 个 <code>.cube</code> 文件、导入步骤说明和清单文件（每款 look 的 id、中英文名、类别）。解压后不需要安装程序。</p>
-<p class="note">现在下载是限时免费的，但需要先用邮箱注册并登录：账号用于记录谁下载了 LUT、限制重复抓取，以及在你勾选时发送上新通知。之后如果改为付费或调整分发方式，会在页面提前说明，已下载的文件可继续使用。如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。</p>
+<p class="note">现在下载是限时免费的，但需要先用邮箱注册并登录：账号用于记录谁下载了 LUT，以及在你勾选时发送上新通知。之后如果改为付费或调整分发方式，会在页面提前说明，已下载的文件可继续使用。如果这个包帮到了你，可以 <button type="button" class="linkbtn" data-support-open>支持作者</button>（完全自愿，不影响下载）。</p>
 
 <form class="subscribe-form subscribe-inline" data-subscribe-form data-source="download">
   <label for="download-subscribe">想收到新 look 或定制服务通知？留个邮箱或微信（可选）</label>
@@ -137,7 +137,7 @@ ${lookTable('zh')}
     faq: [
       ['这些 LUT 是官方 LUT 吗？', '不是。它们是本站自己写的配方生成的原创 33³ LUT，风格上参考了胶片与相机的外观；不含胶片扫描数据，也不含任何厂商发布的 LUT 数据。'],
       ['现在是免费的吗？', '现在是限时免费下载，但需要先用邮箱注册并登录（免费），登录后点上面的按钮即可；编辑器预览和套 look 不需要登录。之后可能改为付费或调整分发方式，会提前在页面说明。'],
-      ['为什么下载要登录？', '为了知道谁下载了 LUT、减少重复抓取，并在有新 look 或服务时能通知到你。注册只需邮箱和密码，密码只保存加盐哈希，不保存明文；不勾选更新通知也不会影响下载。'],
+      ['为什么下载要登录？', '为了知道谁下载了 LUT，并在有新 look 或服务时能通知到你。注册只需邮箱和密码，密码只保存加盐哈希，不保存明文；不勾选更新通知也不会影响下载。'],
       ['可以商用吗？', '目前限时免费期间可用于个人与商业项目，不需要署名；请不要转售或再分发这些文件。'],
       ['怎么导入？', '解压后把 cubes/ 里的 .cube 按上表的路径导入即可；编辑器里也可以直接 drag & drop 一个 .cube，它会被保存在浏览器的「我的 LUT」里。'],
       ['会和网页上的效果一模一样吗？', '在把强度设成 100% 的前提下，LUT 本身一样；但网页在 LUT 之前还有一整套 RAW 显影（16 位线性、sigmoid 显示变换），其他软件里前面那一步不同，画面会有差异。'],
@@ -160,7 +160,7 @@ ${lookTable('zh')}
   <a class="btn ghost" href="/services" data-track="service_click">See custom services</a>
 </div>
 <p class="note">The archive contains ${LOOKS.length} <code>.cube</code> files under <code>cubes/</code>, install steps and a manifest; nothing to install after unzipping.</p>
-<p class="note">The download is free for a limited time, but it needs a free email account: the account keeps track of who downloaded the LUTs, limits repeated scraping and can send update notices if you opt in. If it changes to paid later we will say so on this page first, and already-downloaded files remain usable. If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional.</p>
+<p class="note">The download is free for a limited time, but it needs a free email account: the account keeps track of who downloaded the LUTs and can send update notices if you opt in. If it changes to paid later we will say so on this page first, and already-downloaded files remain usable. If it saved you time, you can <button type="button" class="linkbtn" data-support-open>support the project</button> — completely optional.</p>
 
 <form class="subscribe-form subscribe-inline" data-subscribe-form data-source="download">
   <label for="download-subscribe">Want updates on new looks or custom services? Leave an email or WeChat (optional)</label>
@@ -208,7 +208,7 @@ ${lookTable('en')}
     faq: [
       ['Are these official camera or film LUTs?', 'No. They are original 33³ LUTs generated from recipes written for this site, inspired by film and camera looks. They contain no film scan and no vendor-published LUT data.'],
       ['Is it free right now?', 'Yes, for a limited time, but you need a free email account and to be logged in before downloading with the button above; previewing and applying looks in the editor still needs no login. If it changes to paid or changes distribution later, this page will say so first.'],
-      ['Why do I need to log in to download?', 'So the project can see who downloaded the LUTs, cut down on repeated scraping and reach you about new looks or services. Signing up only needs an email and password; passwords are stored as salted hashes, never in plain text, and leaving the optional updates box unchecked does not affect downloading.'],
+      ['Why do I need to log in to download?', 'So the project can see who downloaded the LUTs and reach you about new looks or services. Signing up only needs an email and password; passwords are stored as salted hashes, never in plain text, and leaving the optional updates box unchecked does not affect downloading.'],
       ['Can I use them commercially?', 'During the limited-time free period they can be used for personal and commercial projects without attribution; please do not resell or redistribute the files.'],
       ['How do I import them?', 'Unzip and load the files from cubes/ using the paths in the table above. In the editor itself you can also drop a .cube straight in — it is kept in the browser under My LUTs.'],
       ['Will it look exactly like the website?', 'The LUT itself is identical at 100 % strength, but the website develops the RAW first (16-bit linear, sigmoid display transform). Another app that skips that stage starts from a different image, so the result will differ.'],

@@ -55,7 +55,7 @@ export default {
   <li>Cloudflare 边缘提供的两位国家代码。</li>
 </ul>
 <p>不记录：IP 地址（访问统计接口不读取）、完整 User-Agent、Cookie、照片内容、文件名、你导入或合并的 LUT 内容、任何可以还原成具体个人的信息。项目不建立用户画像，也不把这些数据用于广告或出售。</p>
-<p><strong>下载限流与下载计数</strong>：为避免同一个下载链接被反复刷流量，Worker 在处理 <code>/download/</code> 下的文件请求时会把当前登录账号的内部 id 与下载路径做 SHA-256 哈希，并把哈希与过期时间写入 D1 的 <code>download_limits</code> 表（每个账号每个文件每 60 分钟最多成功下载一次；只有成功返回文件的下载才会占用这一次限制）。只有成功开始返回文件的下载（HTTP 200）才会写入限流记录和一条下载事件，事件关联当前账号的内部 id（用于作者了解谁下载了；公开页面只显示聚合人数），同时记录粗粒度设备类型和国家代码；失败的请求和被限流的请求既不限流也不计入下载量。下载流程不保存原始 IP；账号 id 不用于广告，访问日志按 180 天清理。</p>
+<p><strong>下载计数</strong>：下载不设次数限制，登录后可以按需要重复下载。只有成功开始返回文件的下载（HTTP 200）才会写入一条下载事件，事件关联当前账号的内部 id（用于作者了解谁下载了；公开页面只显示聚合人数），同时记录粗粒度设备类型和国家代码；失败请求不计入下载量。下载流程不保存原始 IP；账号 id 不用于广告，访问日志按 180 天清理。</p>
 <p><strong>如何退出统计</strong>：在浏览器里开启「请勿追踪」（Do Not Track），或在开发者工具里执行一次 <code>localStorage.setItem('lut.noTrack','1')</code> 后刷新页面。退出后编辑器功能完全不受影响。</p>
 
 <h2 id="leads">定制服务咨询</h2>
@@ -81,7 +81,7 @@ export default {
 <p>站点托管在 Cloudflare Workers 上。和所有网站一样，托管方会为传输和安全目的处理请求元数据（IP、User-Agent、时间）。项目本身不建立用户档案，也不把这些数据用于分析或营销。</p>
 
 <h2 id="changes">变更</h2>
-<p>如果这份政策有实质变化，会随代码一起提交，可以在 <a href="https://github.com/shisongsong/lut-studio" rel="noopener">仓库</a> 的历史里查到。访问统计与支持弹窗的变更日期：访问统计 2026-11-25，定制服务表单与支持弹窗 2026-12-15，下载账号与第三方登录 2026-12-20。</p>`,
+<p>如果这份政策有实质变化，会随代码一起提交，可以在 <a href="https://github.com/shisongsong/lut-studio" rel="noopener">仓库</a> 的历史里查到。访问统计与支持弹窗的变更日期：访问统计 2026-11-25，定制服务表单与支持弹窗 2026-12-15，下载账号与第三方登录 2026-12-20（下载不限次数）。</p>`,
   },
   en: {
     title: 'Privacy policy: no uploads, login for downloads',
@@ -118,7 +118,7 @@ export default {
   <li>the two-letter country code supplied by Cloudflare's edge.</li>
 </ul>
 <p>Never recorded: IP address (the visit counter never reads it), full User-Agent string, cookies, photo content, file names, imported or merged LUT contents, or anything that could be traced back to a person. No profiles are built, and the data is not sold or used for advertising.</p>
-<p><strong>Download limiting and counting</strong>: to stop the same download link being hammered, when the Worker handles a request under <code>/download/</code> it hashes the signed-in account's internal id with the download path and stores that hash plus an expiry in the D1 <code>download_limits</code> table (one successful download per account per file every 60 minutes, and only a successful download consumes that limit). Only a download that successfully starts returning the file (HTTP 200) writes the limit row and a download event, which also records the internal id of the signed-in account (so the owner can see who downloaded; public pages show aggregate people counts only), plus coarse device type and country code; failed requests are neither limited nor counted, and rate-limited requests are not counted either. No raw IP is stored for the download flow; the account id is never used for advertising, and analytics rows are pruned after 180 days.</p>
+<p><strong>Download counting</strong>: downloads have no per-file limit — a signed-in account can download again as needed. Only a download that successfully starts returning the file (HTTP 200) writes a download event, which also records the internal id of the signed-in account (so the owner can see who downloaded; public pages show aggregate people counts only), plus coarse device type and country code; failed requests are not counted. No raw IP is stored for the download flow; the account id is never used for advertising, and analytics rows are pruned after 180 days.</p>
 <p><strong>Opting out</strong>: enable Do Not Track in the browser, or run <code>localStorage.setItem('lut.noTrack','1')</code> once in the developer console and reload. The editor is unaffected.</p>
 
 <h2 id="leads">Service enquiries</h2>
@@ -144,6 +144,6 @@ export default {
 <p>The site runs on Cloudflare Workers. As with any website, the host processes request metadata (IP address, User-Agent, timestamp) for delivery and security. The project does not build user profiles or use that data for analytics or marketing.</p>
 
 <h2 id="changes">Changes</h2>
-<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15; download accounts and third-party login on 2026-12-20.</p>`,
+<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15; download accounts and third-party login on 2026-12-20 (downloads are unlimited).</p>`,
   },
 };

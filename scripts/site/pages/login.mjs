@@ -51,7 +51,7 @@ export default {
   <button class="btn" type="submit">完成并继续</button>
   <p class="form-status" data-form-status role="status" aria-live="polite"></p>
 </form>
-<p class="hint">账号只用于记录谁下载了 LUT、限制重复抓取，以及在你勾选时发送上新通知。我们只保存邮箱和加盐哈希后的密码，不保存明文密码；登录状态保存在 HttpOnly Cookie 中，30 天后过期。详见<a href="/privacy">隐私政策</a>。已有账号可直接登录；<a href="/download">返回下载页</a>。</p>
+<p class="hint">账号只用于记录谁下载了 LUT，以及在你勾选时发送上新通知。我们只保存邮箱和加盐哈希后的密码，不保存明文密码；登录状态保存在 HttpOnly Cookie 中，30 天后过期。详见<a href="/privacy">隐私政策</a>。已有账号可直接登录；<a href="/download">返回下载页</a>。</p>
 </div>`,
   },
   en: {
@@ -99,7 +99,7 @@ export default {
   <button class="btn" type="submit">Finish and continue</button>
   <p class="form-status" data-form-status role="status" aria-live="polite"></p>
 </form>
-<p class="hint">The account is used to keep a record of who downloaded the LUTs, limit repeated scraping, and send update notices only if you opt in. We store your email and a salted password hash — never the plain password. The session lives in an HttpOnly cookie and expires after 30 days. See the <a href="/en/privacy">privacy policy</a>. Already registered? Log in above; <a href="/en/download">back to downloads</a>.</p>
+<p class="hint">The account is used to keep a record of who downloaded the LUTs and to send update notices only if you opt in. We store your email and a salted password hash — never the plain password. The session lives in an HttpOnly cookie and expires after 30 days. See the <a href="/en/privacy">privacy policy</a>. Already registered? Log in above; <a href="/en/download">back to downloads</a>.</p>
 </div>`,
   },
 };

@@ -330,7 +330,7 @@ a.rank-name:hover{color:var(--accent)}
   <li>the two-letter country code supplied by Cloudflare's edge.</li>
 </ul>
 <p>Never recorded: IP address (the visit counter never reads it), full User-Agent string, cookies, photo content, file names, imported or merged LUT contents, or anything that could be traced back to a person. No profiles are built, and the data is not sold or used for advertising.</p>
-<p><strong>Download limiting and counting</strong>: to stop the same download link being hammered, when the Worker handles a request under <code>/download/</code> it hashes the signed-in account's internal id with the download path and stores that hash plus an expiry in the D1 <code>download_limits</code> table (one successful download per account per file every 60 minutes, and only a successful download consumes that limit). Only a download that successfully starts returning the file (HTTP 200) writes the limit row and a download event, which also records the internal id of the signed-in account (so the owner can see who downloaded; public pages show aggregate people counts only), plus coarse device type and country code; failed requests are neither limited nor counted, and rate-limited requests are not counted either. No raw IP is stored for the download flow; the account id is never used for advertising, and analytics rows are pruned after 180 days.</p>
+<p><strong>Download counting</strong>: downloads have no per-file limit — a signed-in account can download again as needed. Only a download that successfully starts returning the file (HTTP 200) writes a download event, which also records the internal id of the signed-in account (so the owner can see who downloaded; public pages show aggregate people counts only), plus coarse device type and country code; failed requests are not counted. No raw IP is stored for the download flow; the account id is never used for advertising, and analytics rows are pruned after 180 days.</p>
 <p><strong>Opting out</strong>: enable Do Not Track in the browser, or run <code>localStorage.setItem('lut.noTrack','1')</code> once in the developer console and reload. The editor is unaffected.</p>
 
 <h2 id="leads">Service enquiries</h2>
@@ -356,7 +356,7 @@ a.rank-name:hover{color:var(--accent)}
 <p>The site runs on Cloudflare Workers. As with any website, the host processes request metadata (IP address, User-Agent, timestamp) for delivery and security. The project does not build user profiles or use that data for analytics or marketing.</p>
 
 <h2 id="changes">Changes</h2>
-<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15; download accounts and third-party login on 2026-12-20.</p>
+<p>If this policy changes materially, the change lands with the code and is visible in the <a href="https://github.com/shisongsong/lut-studio" rel="noopener">repository</a> history. Change dates: the visit counter was added on 2026-11-25; the service enquiry form and support dialog on 2026-12-15; download accounts and third-party login on 2026-12-20 (downloads are unlimited).</p>
 
 <div class="cta">
   <h2>Try it in the browser</h2>

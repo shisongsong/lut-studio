@@ -580,8 +580,8 @@
       return;
     }
     showToast(isZh()
-      ? '已开始下载。同一链接 60 分钟内只能成功下载一次；如果没看到下载提示，可能是浏览器拦截或网络较慢，可以回到本页再试。'
-      : 'Download started. Each link can be downloaded successfully once per 60 minutes; if nothing appears, your browser may have blocked it or the network is slow — come back and try again.', 8000);
+      ? '已开始下载。如果没看到下载提示，可能是浏览器拦截或网络较慢，可以回到本页再试。'
+      : 'Download started. If nothing appears, your browser may have blocked it or the network is slow — come back and try again.', 7000);
   });
 
   // ---- download counters and the look ranking -----------------------------

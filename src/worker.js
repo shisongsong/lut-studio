@@ -1229,87 +1229,13 @@ function loginRedirectFor(request, nextPath) {
   });
 }
 
-// ---- download rate limiting ------------------------------------------------
-// One successful download per signed-in account per exact file inside the
-// window. The account id is hashed before it is written to D1 together with an
-// expiry; no raw IP is needed. This is deliberately applied only to GETs under
-// /download/ (the zip and single .cube files), not to app assets such as
-// luts.bin.gz or photos.
-const DOWNLOAD_LIMIT_WINDOW_SECONDS = 60 * 60;
-const DOWNLOAD_LIMIT_SALT = 'lut-studio-download-limit-v2';
-
-async function hashDownloadKey(ip, path) {
-  const input = new TextEncoder().encode(`${DOWNLOAD_LIMIT_SALT}|${ip}|${path}`);
-  const digest = await crypto.subtle.digest('SHA-256', input);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-function limitedResponse(retryAfter) {
-  const seconds = Math.max(1, Math.ceil(retryAfter || DOWNLOAD_LIMIT_WINDOW_SECONDS));
-  const minutes = Math.max(1, Math.ceil(seconds / 60));
-  const windowMinutes = Math.round(DOWNLOAD_LIMIT_WINDOW_SECONDS / 60);
-  const html = `<!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>下载没有开始：操作太频繁</title>
-<style>body{margin:0;background:#0a0a0b;color:#f2f1ec;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:560px;border:1px solid rgba(242,241,236,.18);padding:28px}a{color:#d9c7a3;text-decoration:underline;text-underline-offset:3px}p{color:rgba(242,241,236,.78)}b{color:#f2f1ec;font-weight:500}</style></head>
-<body><main><p style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;color:#d9c7a3">LUT ARCHIVE</p>
-<h1 style="font-weight:500;font-size:26px;margin:0 0 12px">这次下载没有开始</h1>
-<p><b>这个文件在最近 ${windowMinutes} 分钟内已经成功下载过一次，同一 IP 每 ${windowMinutes} 分钟只能下载一次</b>，所以这次请求被暂停了，文件没有开始下载。</p>
-<p>请等待约 <b>${minutes} 分钟</b>后再点一次；<b>不要连续点击</b>，连续点不会更快，只会继续被拦截。</p>
-<p style="font-size:13px;color:rgba(242,241,236,.58)">只有成功开始的下载才会触发 ${windowMinutes} 分钟限制；失败的请求不会占用次数。如果刚才没下完是网络或浏览器问题，请等 ${minutes} 分钟后再试，或换一个浏览器/网络。Download not started: this link can be downloaded once per IP every ${windowMinutes} minutes. Wait about ${minutes} minute${minutes === 1 ? '' : 's'} before trying again; repeated clicks will stay blocked.</p>
-<p><a href="/download">返回下载页</a> · <a href="/">回到编辑器</a></p></main></body></html>`;
-  return new Response(html, {
-    status: 429,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'no-store',
-      'retry-after': String(seconds),
-    },
-  });
-}
-
+// ---- download counting -----------------------------------------------------
+// Downloads are available to any signed-in account with no per-file limit.
+// Only successful asset responses (HTTP 200) are logged below.
 const DOWNLOAD_ASSET_RE = /^\/download\/(?:cubes\/[a-z0-9-]+\.cube|lut-archive-\d+-luts\.zip)$/;
 
-async function checkDownloadLimit(request, env, user) {
-  if (request.method !== 'GET') return null;
-  const url = new URL(request.url);
-  if (!url.pathname.startsWith('/download/')) return null;
-  if (!user || !user.id || !env.DB) return null;
-  const key = await hashDownloadKey(user.id, url.pathname);
-  const now = Math.floor(Date.now() / 1000);
-  try {
-    const row = await env.DB.prepare('SELECT expires_at FROM download_limits WHERE key = ?').bind(key).first();
-    if (row && row.expires_at && Number(row.expires_at) > now) {
-      return limitedResponse(Number(row.expires_at) - now);
-    }
-  } catch {
-    return null; // analytics/limiting failure must not take downloads down
-  }
-  return null;
-}
-
-async function recordDownloadLimit(request, env, pathname, user) {
-  if (request.method !== 'GET' || !DOWNLOAD_ASSET_RE.test(pathname)) return;
-  if (!user || !user.id || !env.DB) return;
-  const key = await hashDownloadKey(user.id, pathname);
-  const now = Math.floor(Date.now() / 1000);
-  const expiresAt = now + DOWNLOAD_LIMIT_WINDOW_SECONDS;
-  try {
-    await env.DB.prepare(
-      `INSERT INTO download_limits (key, expires_at) VALUES (?, ?)
-       ON CONFLICT(key) DO UPDATE SET expires_at = excluded.expires_at`
-    ).bind(key, expiresAt).run();
-  } catch {
-    /* never break a successful download because the limiter row failed */
-  }
-}
-
-// Count only downloads that actually start: a 200 asset response that passed
-// the rate limiter. Failed/429 requests never reach this function. Bots and
-// script clients are ignored; no raw IP is stored — the short-lived rate-limit
-// hash of IP + path is reused as the anonymous dedupe key.
+// Count only downloads that actually start (HTTP 200). Bots and script clients
+// are ignored; the event is linked to the signed-in account's internal id.
 const PACK_DOWNLOAD_RE = /^\/download\/lut-archive-\d+-luts\.zip$/;
 const CUBE_DOWNLOAD_RE = /^\/download\/cubes\/([a-z0-9-]+)\.cube$/;
 
@@ -1542,9 +1468,6 @@ export default {
       if (!downloadUser) return loginRedirectFor(request, path);
     }
 
-    const limited = await checkDownloadLimit(request, env, downloadUser);
-    if (limited) return limited;
-
     // Page-like requests need the manifest to stamp asset URLs; versioned asset
     // requests need it to decide whether their cache entry is immutable.
     const pageLike = path === '/' || path.endsWith('/') || path.endsWith('.html') || !path.includes('.');
@@ -1554,7 +1477,6 @@ export default {
     try {
       response = await route(request, env, ctx, url, path, versions);
       if (request.method === 'GET' && response.status === 200 && DOWNLOAD_ASSET_RE.test(path)) {
-        ctx.waitUntil(recordDownloadLimit(request, env, path, downloadUser));
         ctx.waitUntil(logDownloadSuccess(request, env, path, downloadUser));
       }
     } catch (err) {
