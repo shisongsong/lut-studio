@@ -122,7 +122,7 @@ const readme = `LUT ARCHIVE — ${lookFiles.length} LUT looks
 ${'-'.repeat(46)}
 
 Every .cube in this archive is an ORIGINAL recipe written for this project
-(MIT licensed, https://github.com/shisongsong/lut-studio). They approximate the
+(MIT + NO CLAUDE License (MITNC-1.0), https://github.com/shisongsong/lut-studio). They approximate the
 named films, camera profiles and cinema grades; they contain no film scan and
 no vendor-published LUT data. Vendor LUTs (Panasonic, Fujifilm, Canon, Nikon,
 Sony) are not redistributable and are not included — download those from the
