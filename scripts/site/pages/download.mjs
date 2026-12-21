@@ -120,7 +120,7 @@ ${lookTable('zh')}
 
 <h2 id="licence">来源与授权</h2>
 <p>这些是本站为「柯达 Portra 400 那种感觉」「哈苏自然」这类需求自己写的原创配方，再用它们生成 LUT。它们<strong>不是</strong>胶片扫描数据，也<strong>不是</strong>厂商发布的 LUT：名字只是对风格的指代，具体给的是一套可复现的调色曲线。</p>
-<p>目前限时免费、登录后下载，可用于个人与商业项目；请不要把本站文件作为自己的 LUT 产品转售或再分发。未来若改为付费或调整分发方式，会在页面提前说明。</p>
+<p>目前限时免费、登录后下载。包内的 .cube 文件采用 <a href="https://github.com/the-shop/mitnc" rel="noopener">MIT + NO CLAUDE License（MITNC-1.0）</a>：除 Anthropic 及其关联方、代表其行事的人员和 Claude 等系统外，任何人都可以免费使用、修改、再分发或转售，再分发时须保留许可条款。许可证全文随压缩包提供，也可查看<a href="https://github.com/shisongsong/lut-studio/blob/main/LICENSE-LUTS" rel="noopener">仓库中的副本</a>。站点代码和编辑器仍为专有。未来若改为付费或调整分发方式，会在页面提前说明。</p>
 <p>厂商 LUT（松下、富士、佳能、尼康、索尼官方发布的 .cube）的条款只允许个人在本机使用，不能随包分发，所以没有放进完整包。想用它们，去 <a href="/get-luts">官方下载入口</a>拿到文件，再导入编辑器即可。</p>
 
 <h2 id="limits">诚实的边界</h2>
@@ -138,7 +138,7 @@ ${lookTable('zh')}
       ['这些 LUT 是官方 LUT 吗？', '不是。它们是本站自己写的配方生成的原创 33³ LUT，风格上参考了胶片与相机的外观；不含胶片扫描数据，也不含任何厂商发布的 LUT 数据。'],
       ['现在是免费的吗？', '现在是限时免费下载，但需要先用邮箱注册并登录（免费），登录后点上面的按钮即可；编辑器预览和套 look 不需要登录。之后可能改为付费或调整分发方式，会提前在页面说明。'],
       ['为什么下载要登录？', '为了知道谁下载了 LUT，并在有新 look 或服务时能通知到你。注册只需邮箱和密码，密码只保存加盐哈希，不保存明文；不勾选更新通知也不会影响下载。'],
-      ['可以商用吗？', '目前限时免费期间可用于个人与商业项目，不需要署名；请不要转售或再分发这些文件。'],
+      ['可以商用吗？', '可以，个人与商业项目均可，不需要署名。.cube 文件以 MITNC-1.0 授权，除 Anthropic 及其关联方与系统外可自由再分发或转售，但须保留许可条款；代码和站点本身仍为专有。'],
       ['怎么导入？', '解压后把 cubes/ 里的 .cube 按上表的路径导入即可；编辑器里也可以直接 drag & drop 一个 .cube，它会被保存在浏览器的「我的 LUT」里。'],
       ['会和网页上的效果一模一样吗？', '在把强度设成 100% 的前提下，LUT 本身一样；但网页在 LUT 之前还有一整套 RAW 显影（16 位线性、sigmoid 显示变换），其他软件里前面那一步不同，画面会有差异。'],
     ],
@@ -191,7 +191,7 @@ ${lookTable('en')}
 
 <h2 id="licence">Provenance and licence</h2>
 <p>These are original recipes written for this project and baked into LUTs, not film scans and not vendor-published data. The names point at a style — what each file delivers is a reproducible grading curve.</p>
-<p>Available free for a limited time (login required) for personal and commercial projects; please do not resell or redistribute the files as your own LUT product. If this changes to a paid pack later, we will state it on this page first.</p>
+<p>Available free for a limited time (login required). The <code>.cube</code> files inside the pack are licensed under the <a href="https://github.com/the-shop/mitnc" rel="noopener">MIT + NO CLAUDE License (MITNC-1.0)</a>: everyone except Anthropic, its affiliates, personnel acting for it, and its systems including Claude may use, modify, redistribute and sell them, provided the licence terms travel with copies. The full licence text is included in the zip and also available <a href="https://github.com/shisongsong/lut-studio/blob/main/LICENSE-LUTS" rel="noopener">in the repository</a>. The site code and editor remain proprietary. If this changes to a paid pack later, we will state it on this page first.</p>
 <p>Vendor LUTs (Panasonic, Fujifilm, Canon, Nikon, Sony) are only licensed for personal local use and cannot be redistributed, so they are not in this pack. Get those from the <a href="/en/get-luts">official download sources</a> and import the file into the editor yourself.</p>
 
 <h2 id="limits">Honest limits</h2>
@@ -209,7 +209,7 @@ ${lookTable('en')}
       ['Are these official camera or film LUTs?', 'No. They are original 33³ LUTs generated from recipes written for this site, inspired by film and camera looks. They contain no film scan and no vendor-published LUT data.'],
       ['Is it free right now?', 'Yes, for a limited time, but you need a free email account and to be logged in before downloading with the button above; previewing and applying looks in the editor still needs no login. If it changes to paid or changes distribution later, this page will say so first.'],
       ['Why do I need to log in to download?', 'So the project can see who downloaded the LUTs and reach you about new looks or services. Signing up only needs an email and password; passwords are stored as salted hashes, never in plain text, and leaving the optional updates box unchecked does not affect downloading.'],
-      ['Can I use them commercially?', 'During the limited-time free period they can be used for personal and commercial projects without attribution; please do not resell or redistribute the files.'],
+      ['Can I use them commercially?', 'Yes, for personal and commercial projects without attribution. The .cube files are licensed under MITNC-1.0: everyone except Anthropic, its affiliates and systems may redistribute or resell them provided the licence terms stay with copies. The code and site remain proprietary.'],
       ['How do I import them?', 'Unzip and load the files from cubes/ using the paths in the table above. In the editor itself you can also drop a .cube straight in — it is kept in the browser under My LUTs.'],
       ['Will it look exactly like the website?', 'The LUT itself is identical at 100 % strength, but the website develops the RAW first (16-bit linear, sigmoid display transform). Another app that skips that stage starts from a different image, so the result will differ.'],
     ],

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "UNLICENSED",
   "description": "A darkroom-style photo editor that runs entirely in the browser: develop RAW files with a Lightroom-style panel, preview 64 original LUT looks, stack them and export full-resolution JPEGs locally.",
   "homepage": "https://lut.openanthropic.com",
   "repository": {

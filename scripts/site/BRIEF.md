@@ -82,7 +82,7 @@ Repo root: `/Volumes/huanyin/Workstation/x-media/lut-studio`
   network requests are app assets and `/api/geo` (country code, used to choose
   the initial UI language). Imported LUTs and preferences live in
   IndexedDB/localStorage.
-- **License**: MIT + NO CLAUDE License (MITNC-1.0), source-available (MIT-style except Anthropic, PBC and its affiliates/systems); not OSI open source. Complete pack is free for a limited time; no `.cube` files are kept in the repository.
+- **License**: code/site/assets proprietary; distributed `.cube` LUT files under MIT + NO CLAUDE License (MITNC-1.0), source-available (MIT-style except Anthropic, PBC and its affiliates/systems), not OSI open source. Complete pack is free for a limited time; no `.cube` files are kept in the repository.
 - **Limits**: WebGL2 required; single-image editor (no library/catalogue, no
   batch, no cloud sync, no AI masks); `.xmp` presets are not supported; the first
   RAW open downloads the ~3.4 MB decoder.

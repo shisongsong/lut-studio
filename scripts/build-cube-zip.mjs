@@ -122,7 +122,8 @@ const readme = `LUT ARCHIVE — ${lookFiles.length} LUT looks
 ${'-'.repeat(46)}
 
 Every .cube in this archive is an ORIGINAL recipe written for this project
-(MIT + NO CLAUDE License (MITNC-1.0), https://github.com/shisongsong/lut-studio). They approximate the
+(MIT + NO CLAUDE License (MITNC-1.0), see LICENSE-LUTS.txt). The source code is
+proprietary. They approximate the
 named films, camera profiles and cinema grades; they contain no film scan and
 no vendor-published LUT data. Vendor LUTs (Panasonic, Fujifilm, Canon, Nikon,
 Sony) are not redistributable and are not included — download those from the
@@ -147,8 +148,10 @@ Look catalogue: https://lut.openanthropic.com/looks
 What a LUT is:  https://lut.openanthropic.com/guides/what-is-lut
 `;
 
+const lutLicense = readFileSync(join(ROOT, 'LICENSE-LUTS'));
 const entries = [
   { name: 'README.txt', data: Buffer.from(readme, 'utf8') },
+  { name: 'LICENSE-LUTS.txt', data: lutLicense },
   { name: 'looks.json', data: Buffer.from(JSON.stringify(looks, null, 2) + '\n', 'utf8') },
   ...lookFiles.map((file) => ({ name: `cubes/${file}`, data: readFileSync(join(SRC, file)) })),
 ];
