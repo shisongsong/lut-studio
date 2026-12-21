@@ -408,6 +408,21 @@ funnel step), that wins.
 
 ## Watch (current as of 2026-12-20)
 
+- **Weekly 2026-12-21:** week 12-15 → 12-21 = **3 562 PV / 872 UV** (+64 % PV,
+  +7 % UV vs 2 175 / 815). Best day 12-20: 964 PV / 153 UV — PV inflated by the
+  new `/login` flow (176 pv / 53 uv that day), so read UV as the growth number.
+  The login gate's first two days: **61 accounts, 173 successful downloads by 107
+  visitors** (12-20: 48 accounts, 125 downloads by 66 people; 12-21 partial: 13,
+  9 by 5). Event funnel 7d: `download_pack` 334 people clicked → `account_register`
+  40 → `pack_downloaded` 57 → `look_downloaded` 53 → `account_login` 4 — i.e. ~12 %
+  of pack clicks became an account. Sources: direct 2 786, cn.bing 441, google
+  192, bing 51, chatgpt 37, **github 23** (up from 9, likely the LICENSE/README
+  noise), l.meta.ai 6. Crawl: gptbot 164 distinct paths, yandex 136, **bingbot
+  112**, **googlebot 107** (the whole 133-URL site is now crawled at a steady
+  rate). CWV 7d, 3 634 samples: LCP p75 1.3 s (mobile 1.2), INP 56, CLS 0.
+  Full report: `docs/research/weekly-2026-12-21.md`. Next week's watch: do pack
+  clicks → account stay ~12 % or collapse; does the `/lightroom` preset work in
+  real Lightroom; does the support prompt (313 seen events/week) cost downloads.
 - **Business model pivot 2026-12-19/20 (owner's commits on `main`).** Downloads
   are now **login-gated** (email or OAuth): `/download/cubes/*` and the zip answer
   `302 → /login?next=…`; `/login` and `/en/login` exist; account downloads are
