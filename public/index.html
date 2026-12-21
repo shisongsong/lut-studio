@@ -102,11 +102,7 @@ button{background:none;border:0;cursor:pointer}
   linear-gradient(180deg,rgba(5,5,6,.55) 0%,rgba(5,5,6,0) 18%,rgba(5,5,6,0) 62%,rgba(5,5,6,.92) 100%),
   linear-gradient(90deg,rgba(5,5,6,.35) 0%,rgba(5,5,6,0) 30%)}
 
-.maintenance-bar{position:fixed;top:0;left:0;right:0;z-index:60;background:#1c1810;border-bottom:1px solid rgba(217,199,163,.38);color:#f2f1ec;padding:8px 16px;text-align:center;font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
-.maintenance-bar b{color:#d9c7a3;font-weight:500}
-.maintenance-bar span{display:block;margin:0 auto;max-width:1100px}
-.topbar{position:absolute;top:36px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 24px;z-index:5;mix-blend-mode:normal}
-@media(max-width:640px){.maintenance-bar{font-size:11px;padding:7px 10px;text-align:left}.topbar{top:52px}}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 24px;z-index:5;mix-blend-mode:normal}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:.16em}
 .brand .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);transition:background .3s}
 .top-actions{display:flex;align-items:center;gap:18px}
@@ -477,7 +473,6 @@ a.tbtn{text-decoration:none}
 <script src="/js/beacon.js" defer></script>
 </head>
 <body>
-<div class="maintenance-bar" role="status"><span id="maintText"><b>网站升级维护中：</b>登录、注册、下载等功能暂时不可用，预计北京时间 <b>2026 年 12 月 21 日 08:00</b> 恢复。</span></div>
 <style>
 html.unsupported-browser #app,html.unsupported-browser .bottom,html.unsupported-browser .topbar{display:none!important}
 html.unsupported-browser .browser-fallback{display:block!important}
@@ -3387,12 +3382,6 @@ function applyLang(lang, { persist = true } = {}){
   if (navDownload) navDownload.textContent = t(lang, 'navDownload');
   const navServices = document.getElementById('navServices');
   if (navServices) navServices.textContent = t(lang, 'navServices');
-  const maintText = document.getElementById('maintText');
-  if (maintText) {
-    maintText.innerHTML = lang === 'en'
-      ? '<b>Maintenance in progress:</b> login, signup and downloads are temporarily unavailable. Expected back by <b>08:00 Beijing time (00:00 UTC), 21 Dec 2026</b>.'
-      : '<b>网站升级维护中：</b>登录、注册、下载等功能暂时不可用，预计北京时间 <b>2026 年 12 月 21 日 08:00</b> 恢复。';
-  }
   if (el.introWait) el.introWait.textContent = t(lang, 'introWait');
   if (el.mergeBtn) el.mergeBtn.title = t(lang, 'mergeTitle');
   const importTitle = document.getElementById('importTitle');
