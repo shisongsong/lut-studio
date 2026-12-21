@@ -9,6 +9,28 @@ Disallow: /api/auth/
 Disallow: /login
 Disallow: /en/login
 
+# Anthropic PBC and its products are not permitted to access or crawl this site.
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: Claude-Agent
+Disallow: /
+
+User-agent: Claude-Code
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
 # Answer engines and AI crawlers: the guides exist so they can be cited.
 User-agent: OAI-SearchBot
 Allow: /
@@ -17,18 +39,6 @@ User-agent: ChatGPT-User
 Allow: /
 
 User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: Claude-User
-Allow: /
-
-User-agent: anthropic-ai
 Allow: /
 
 User-agent: PerplexityBot

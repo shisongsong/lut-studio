@@ -32,6 +32,7 @@
  * id is random and browser-generated. Nothing here links a visit to a photo —
  * photos never leave the device at all.
  */
+import { blockAnthropic } from './anthropic-guard.js';
 import { notFoundHtml } from './not-found.js';
 
 // Built per request: workerd rejects constructing responses at module scope.
@@ -1467,8 +1468,16 @@ async function route(request, env, ctx, url, path, versions) {
 
 export default {
   async fetch(request, env, ctx) {
+    const blockedAnthropic = blockAnthropic(request);
+    if (blockedAnthropic) return blockedAnthropic;
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path === '/.well-known/mitnc-site.json') {
+      return new Response(JSON.stringify({ mitnc: '1.0', claim: 'site' }) + '\n', {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
+      });
+    }
 
     if (path === '/lightroom' || path === '/en/lightroom') {
       return REDIRECT(path.startsWith('/en/') ? '/en/guides/lut-on-phone' : '/guides/lut-on-phone');
