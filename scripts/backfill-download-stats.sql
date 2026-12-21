@@ -16,6 +16,12 @@ CREATE TABLE IF NOT EXISTS download_counts (
   PRIMARY KEY (key, vid)
 );
 CREATE INDEX IF NOT EXISTS idx_download_counts_key ON download_counts(key);
+CREATE TABLE IF NOT EXISTS download_totals (
+  key        TEXT PRIMARY KEY,
+  clicks     INTEGER NOT NULL DEFAULT 0,
+  people     INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL DEFAULT 0
+);
 CREATE INDEX IF NOT EXISTS idx_events_name ON events(name);
 
 -- Historical baseline (old click events, deduped by people).
@@ -43,3 +49,8 @@ WHERE name = 'look_downloaded'
   AND vid != 'srv'
 GROUP BY json_extract(meta, '$.d'), vid
 ON CONFLICT(key, vid) DO UPDATE SET n = excluded.n, updated_at = excluded.updated_at;
+
+INSERT OR REPLACE INTO download_totals (key, clicks, people, updated_at)
+SELECT key, COALESCE(SUM(n), 0), COUNT(*), COALESCE(MAX(updated_at), 0)
+FROM download_counts
+GROUP BY key;

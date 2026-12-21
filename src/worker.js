@@ -262,12 +262,12 @@ async function handleStats(request, env) {
   }
 
   try {
-    // Small aggregate tables only: no scans of the raw events log on page loads.
-    // download_history holds the one-time historical baseline (unique people);
-    // download_counts has one row per (key, account) with the successful count.
+    // Small aggregate tables only: no scans of the raw events log, and no
+    // per-account table scan. download_history holds the one-time historical
+    // baseline (unique people); download_totals has one row per key.
     const [historyResult, countsResult] = await Promise.all([
       env.DB.prepare('SELECT key, people FROM download_history').all(),
-      env.DB.prepare('SELECT key, SUM(n) AS clicks, COUNT(*) AS people FROM download_counts GROUP BY key').all(),
+      env.DB.prepare('SELECT key, clicks, people FROM download_totals').all(),
     ]);
     const history = {};
     for (const row of historyResult.results || []) {
@@ -1289,6 +1289,12 @@ async function logDownloadSuccess(request, env, pathname, user) {
         `INSERT INTO download_counts (key, vid, n, updated_at) VALUES (?, ?, 1, ?)
          ON CONFLICT(key, vid) DO UPDATE SET n = n + 1, updated_at = excluded.updated_at`
       ).bind(statKey, statVid, now).run();
+      await env.DB.prepare(
+        `INSERT INTO download_totals (key, clicks, people, updated_at)
+         SELECT ?, COALESCE(SUM(n), 0), COUNT(*), ? FROM download_counts WHERE key = ?
+         ON CONFLICT(key) DO UPDATE SET
+           clicks = excluded.clicks, people = excluded.people, updated_at = excluded.updated_at`
+      ).bind(statKey, now, statKey).run();
     }
   } catch {
     /* aggregate update must never affect the download */
