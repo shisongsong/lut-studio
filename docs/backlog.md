@@ -418,8 +418,8 @@ funnel step), that wins.
   of pack clicks became an account. Sources: direct 2 786, cn.bing 441, google
   192, bing 51, chatgpt 37, **github 23** (up from 9, likely the LICENSE/README
   noise), l.meta.ai 6. Crawl: gptbot 164 distinct paths, yandex 136, **bingbot
-  112**, **googlebot 107** (the whole 133-URL site is now crawled at a steady
-  rate). CWV 7d, 3 634 samples: LCP p75 1.3 s (mobile 1.2), INP 56, CLS 0.
+  112**, **googlebot 107** (the whole site, now 175 sitemap URLs, is crawled at a steady
+  rate; seo:audit 175/175 clean). CWV 7d, 3 634 samples: LCP p75 1.3 s (mobile 1.2), INP 56, CLS 0.
   Full report: `docs/research/weekly-2026-12-21.md`. Next week's watch: do pack
   clicks → account stay ~12 % or collapse; does the `/lightroom` preset work in
   real Lightroom; does the support prompt (313 seen events/week) cost downloads.
