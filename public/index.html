@@ -3628,76 +3628,258 @@ function exportAnimTiming(meta){
 }
 
 let printStudioBgCache = { key: '', canvas: null };
+let printPlushPaletteCache = new WeakMap();
 
-function printStudioBackground(aw, ah){
-  const key = aw + 'x' + ah;
-  if (printStudioBgCache.key === key && printStudioBgCache.canvas) return printStudioBgCache.canvas;
+function hslRgb(h, s, l){
+  h = ((h % 360) + 360) % 360 / 360;
+  s = Math.max(0, Math.min(100, s)) / 100;
+  l = Math.max(0, Math.min(100, l)) / 100;
+  const v = Math.round(l * 255);
+  if (s === 0) return [v, v, v];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p0 = 2 * l - q;
+  const h2 = (t) => {
+    t = ((t % 1) + 1) % 1;
+    if (t < 1 / 6) return p0 + (q - p0) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p0 + (q - p0) * (2 / 3 - t) * 6;
+    return p0;
+  };
+  return [Math.round(h2(h + 1 / 3) * 255), Math.round(h2(h) * 255), Math.round(h2(h - 1 / 3) * 255)];
+}
+
+function printPlushPalette(print){
+  if (print && printPlushPaletteCache.has(print)) return printPlushPaletteCache.get(print);
+  const w = print.width, h = print.height, lay = print._printLayout;
+  let sx = 0, sy = 0, sw = w, sh = h;
+  if (lay && lay.side && lay.top){
+    sx = lay.side; sy = lay.top;
+    sw = w - lay.side * 2; sh = h - lay.top - (lay.bottom || 0);
+    if (sw <= 0 || sh <= 0){ sx = 0; sy = 0; sw = w; sh = h; }
+  }
+  const N = 56;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(print, sx, sy, sw, sh, 0, 0, N, N);
+  let data;
+  try { data = cx.getImageData(0, 0, N, N).data; } catch (e){
+    const fallback = { base: [66, 86, 112], shadow: [38, 52, 72], light: [116, 140, 170], accent: [206, 172, 120], deep: [22, 30, 42] };
+    if (print) printPlushPaletteCache.set(print, fallback);
+    return fallback;
+  }
+  const BINS = 24;
+  const bins = new Array(BINS).fill(0);
+  let satSum = 0, valSum = 0, pixWeight = 0, rSum = 0, gSum = 0, bSum = 0;
+  for (let i = 0; i < N * N; i++){
+    const r = data[i * 4] / 255, g = data[i * 4 + 1] / 255, b = data[i * 4 + 2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const v = mx, l = (mx + mn) / 2;
+    let hue = 0, sat = 0;
+    if (mx !== mn){
+      const d = mx - mn;
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) hue = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) hue = (b - r) / d + 2;
+      else hue = (r - g) / d + 4;
+      hue *= 60;
+    }
+    if (v < 0.05 || v > 0.97 || (sat < 0.06 && v > 0.82)) continue;
+    rSum += r; gSum += g; bSum += b;
+    satSum += sat; valSum += v; pixWeight += 1;
+    if (sat >= 0.06 && hue >= 0 && hue < 360){
+      const weight = (0.18 + sat * 0.82) * (0.42 + 0.58 * Math.max(0, 1 - Math.abs(v - 0.55) * 1.35));
+      bins[Math.floor(hue / (360 / BINS)) % BINS] += weight;
+    }
+  }
+  const avgS = pixWeight ? satSum / pixWeight : 0.12;
+  const avgV = pixWeight ? valSum / pixWeight : 0.5;
+  const sm = bins.map((v, i) => bins[(i + BINS - 1) % BINS] * 0.22 + v + bins[(i + 1) % BINS] * 0.22);
+  let peak = 0, peakV = -1;
+  for (let i = 0; i < BINS; i++){ if (sm[i] > peakV){ peakV = sm[i]; peak = i; } }
+  const colorMass = bins.reduce((a, b) => a + b, 0);
+  const gray = colorMass < 0.5 || peakV < 1.2 || avgS < 0.055;
+  let hx = 0, hy = 0;
+  for (let d = -2; d <= 2; d++){
+    const i = (peak + d + BINS) % BINS;
+    const wgt = bins[i];
+    if (!wgt) continue;
+    const ang = (i * (360 / BINS) + 180 / BINS) * Math.PI / 180;
+    hx += Math.cos(ang) * wgt; hy += Math.sin(ang) * wgt;
+  }
+  let baseH = gray ? ((rSum >= bSum) ? 28 : 214) : (Math.atan2(hy, hx) * 180 / Math.PI + 360) % 360;
+  if (!Number.isFinite(baseH)) baseH = gray ? 28 : 214;
+
+  let second = -1, secondV = -1;
+  if (!gray){
+    for (let i = 0; i < BINS; i++){
+      const dist = Math.min((i - peak + BINS) % BINS, (peak - i + BINS) % BINS);
+      if (dist >= 5 && sm[i] > secondV){ secondV = sm[i]; second = i; }
+    }
+  }
+  let altH;
+  if (!gray && second >= 0 && secondV > peakV * 0.16){
+    let shx = 0, shy = 0;
+    for (let d = -1; d <= 1; d++){
+      const i = (second + d + BINS) % BINS;
+      const wgt = bins[i];
+      if (!wgt) continue;
+      const ang = (i * (360 / BINS) + 180 / BINS) * Math.PI / 180;
+      shx += Math.cos(ang) * wgt; shy += Math.sin(ang) * wgt;
+    }
+    altH = (Math.atan2(shy, shx) * 180 / Math.PI + 360) % 360;
+    const warmBase = baseH < 75 || baseH > 325;
+    const warmAlt = altH < 75 || altH > 325;
+    if (warmBase && !warmAlt) altH = baseH + 10;
+    else {
+      const diff = ((altH - baseH + 540) % 360) - 180;
+      altH = baseH + Math.max(-55, Math.min(55, diff));
+    }
+  } else {
+    altH = baseH + ((baseH > 55 && baseH < 235) ? 14 : -12);
+  }
+
+  const sat = gray ? 10 : Math.max(26, Math.min(41, 25 + avgS * 20));
+  const lum = Math.max(35, Math.min(44, 35 + avgV * 10));
+  const palette = {
+    base: hslRgb(baseH, sat, lum),
+    shadow: hslRgb(baseH + (gray ? 0 : -4), Math.min(43, sat * 1.03 + 2), Math.max(20, lum - 5.5)),
+    light: hslRgb(baseH, Math.min(40, sat * 0.94 + 2), Math.min(62, lum + 10.5)),
+    accent: hslRgb(altH, gray ? 10 : Math.max(20, Math.min(36, sat * 0.82)), Math.min(78, lum + 20)),
+    deep: hslRgb(baseH, Math.min(42, sat * 1.08), Math.max(15, lum - 13)),
+  };
+  if (print) printPlushPaletteCache.set(print, palette);
+  return palette;
+}
+
+let printPlushImage = null;
+let printPlushImagePromise = null;
+let printPlushLumRange = null;
+
+function loadPrintPlushImage(){
+  if (printPlushImage && printPlushImage.complete && printPlushImage.naturalWidth) return Promise.resolve(printPlushImage);
+  if (!printPlushImagePromise){
+    printPlushImage = new Image();
+    printPlushImage.decoding = 'async';
+    printPlushImagePromise = new Promise((resolve) => {
+      printPlushImage.onload = () => resolve(printPlushImage);
+      printPlushImage.onerror = () => resolve(null);
+      printPlushImage.src = '/assets/plush-teddy.jpg';
+    });
+  }
+  return printPlushImagePromise;
+}
+
+function plushLumRange(img){
+  if (printPlushLumRange) return printPlushLumRange;
+  const N = 48;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data;
+  const vals = [];
+  for (let i = 0; i < d.length; i += 4) vals.push((d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722) / 255);
+  vals.sort((a, b) => a - b);
+  const lo = vals[Math.floor(vals.length * 0.02)] || 0;
+  const hi = Math.max(lo + 0.05, vals[Math.floor(vals.length * 0.98)] || 1);
+  printPlushLumRange = { lo, hi };
+  return printPlushLumRange;
+}
+
+function recoloredPlushCanvas(img, aw, ah, pal){
+  const tc = document.createElement('canvas'); tc.width = aw; tc.height = ah;
+  const tx = tc.getContext('2d', { willReadFrequently: true });
+  tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
+  const scale = Math.min(1.02, Math.max(aw / img.width, ah / img.height) * 0.78);
+  const tw = img.width * scale, th = img.height * scale;
+  for (let y = -th; y < ah + th; y += th){
+    for (let x = -tw; x < aw + tw; x += tw) tx.drawImage(img, x, y, tw, th);
+  }
+  const imgData = tx.getImageData(0, 0, aw, ah);
+  const d = imgData.data;
+  const { lo, hi } = plushLumRange(img);
+  const span = hi - lo;
+  const sh = pal.shadow, ba = pal.base, li = pal.light, ac = pal.accent;
+  for (let i = 0; i < d.length; i += 4){
+    const lum = (d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722) / 255;
+    let t = (lum - lo) / span;
+    t = Math.max(0, Math.min(1, t));
+    t = t * 0.55 + t * t * (3 - 2 * t) * 0.45;
+    t = 0.33 + t * 0.5;
+    let r, g, b;
+    if (t < 0.48){
+      const k = t / 0.48;
+      r = sh[0] + (ba[0] - sh[0]) * k;
+      g = sh[1] + (ba[1] - sh[1]) * k;
+      b = sh[2] + (ba[2] - sh[2]) * k;
+    } else if (t < 0.86){
+      const k = (t - 0.48) / 0.38;
+      r = ba[0] + (li[0] - ba[0]) * k;
+      g = ba[1] + (li[1] - ba[1]) * k;
+      b = ba[2] + (li[2] - ba[2]) * k;
+    } else {
+      const k = Math.min(1, (t - 0.86) / 0.14) * 0.42;
+      r = li[0] + (ac[0] - li[0]) * k;
+      g = li[1] + (ac[1] - li[1]) * k;
+      b = li[2] + (ac[2] - li[2]) * k;
+    }
+    d[i] = Math.round(r); d[i + 1] = Math.round(g); d[i + 2] = Math.round(b); d[i + 3] = 255;
+  }
+  tx.putImageData(imgData, 0, 0);
+  return tc;
+}
+
+function printStudioBackground(aw, ah, print){
+  const pal = printPlushPalette(print);
+  const img = printPlushImage && printPlushImage.complete && printPlushImage.naturalWidth ? printPlushImage : null;
+  const sig = `${aw}x${ah}|${img ? 'tex' : 'flat'}|${pal.base.join(',')}|${pal.light.join(',')}|${pal.accent.join(',')}`;
+  if (printStudioBgCache.key === sig && printStudioBgCache.canvas) return printStudioBgCache.canvas;
   const c = document.createElement('canvas'); c.width = aw; c.height = ah;
   const x = c.getContext('2d');
   const M = Math.max(aw, ah);
-  const g = x.createLinearGradient(0, 0, aw, ah);
-  g.addColorStop(0, '#33281f');
-  g.addColorStop(0.42, '#1d1611');
-  g.addColorStop(1, '#0c0907');
-  x.fillStyle = g; x.fillRect(0, 0, aw, ah);
+  const css = (arr, a = 1) => `rgba(${arr[0]},${arr[1]},${arr[2]},${a})`;
 
-  let rg = x.createRadialGradient(aw * 0.16, ah * 0.02, 0, aw * 0.16, ah * 0.02, M * 0.92);
-  rg.addColorStop(0, 'rgba(255,226,188,.22)');
-  rg.addColorStop(0.38, 'rgba(255,218,172,.075)');
-  rg.addColorStop(1, 'rgba(255,218,172,0)');
-  x.fillStyle = rg; x.fillRect(0, 0, aw, ah);
-
-  rg = x.createRadialGradient(aw * 0.9, ah * 0.94, 0, aw * 0.9, ah * 0.94, M * 0.7);
-  rg.addColorStop(0, 'rgba(130,150,178,.075)');
-  rg.addColorStop(1, 'rgba(130,150,178,0)');
-  x.fillStyle = rg; x.fillRect(0, 0, aw, ah);
-
-  let seed = 2864434397;
-  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  for (let i = 1; i < 7; i++){
-    const y = ah * (i / 7) + (rnd() - 0.5) * ah * 0.025;
-    x.fillStyle = `rgba(0,0,0,${0.12 + rnd() * 0.08})`;
-    x.fillRect(0, y, aw, 1 + rnd() * 1.5);
-    x.fillStyle = 'rgba(255,224,188,.035)';
-    x.fillRect(0, y + 1.5, aw, 1);
-  }
-  const step = Math.max(24, aw / 46);
-  for (let i = 0; i < 150; i++){
-    const y0 = rnd() * ah;
-    const amp = 2 + rnd() * 10;
-    const freq = 0.004 + rnd() * 0.011;
-    const ph = rnd() * Math.PI * 2;
-    const light = rnd() > 0.42;
-    x.strokeStyle = light
-      ? `rgba(255,226,192,${0.02 + rnd() * 0.05})`
-      : `rgba(0,0,0,${0.06 + rnd() * 0.11})`;
-    x.lineWidth = 0.4 + rnd() * 1.5;
-    x.beginPath();
-    for (let px = 0; px <= aw + step; px += step){
-      const yy = y0 + Math.sin(px * freq + ph) * amp + Math.sin(px * freq * 2.7 + ph * 1.3) * amp * 0.32;
-      if (px === 0) x.moveTo(px, yy); else x.lineTo(px, yy);
-    }
-    x.stroke();
+  if (img){
+    const tc = recoloredPlushCanvas(img, aw, ah, pal);
+    x.save();
+    if ('filter' in x) x.filter = 'blur(0.85px)';
+    x.drawImage(tc, -4, -4, aw + 8, ah + 8);
+    x.restore();
+  } else {
+    const g = x.createLinearGradient(0, 0, aw, ah);
+    g.addColorStop(0, css(pal.base));
+    g.addColorStop(0.5, css(pal.shadow));
+    g.addColorStop(1, css(pal.deep));
+    x.fillStyle = g; x.fillRect(0, 0, aw, ah);
   }
 
   x.save();
-  x.globalCompositeOperation = 'overlay';
-  x.globalAlpha = 0.095;
-  const pat = x.createPattern(paperTileCanvas(), 'repeat');
-  if (pat && pat.setTransform && typeof DOMMatrix !== 'undefined'){
-    const sc = Math.max(1, M / 1400);
-    pat.setTransform(new DOMMatrix().scale(sc));
-  }
-  if (pat){ x.fillStyle = pat; x.fillRect(0, 0, aw, ah); }
+  x.globalCompositeOperation = 'soft-light';
+  let lg = x.createLinearGradient(0, 0, aw * 0.9, ah);
+  lg.addColorStop(0, 'rgba(255,244,226,.34)');
+  lg.addColorStop(0.42, 'rgba(255,240,220,.06)');
+  lg.addColorStop(1, 'rgba(0,8,22,.36)');
+  x.fillStyle = lg; x.fillRect(0, 0, aw, ah);
   x.restore();
 
-  rg = x.createRadialGradient(aw * 0.5, ah * 0.47, Math.min(aw, ah) * 0.16, aw * 0.5, ah * 0.47, M * 0.86);
-  rg.addColorStop(0, 'rgba(0,0,0,0)');
-  rg.addColorStop(0.62, 'rgba(0,0,0,.16)');
-  rg.addColorStop(1, 'rgba(0,0,0,.68)');
+  x.save();
+  x.globalCompositeOperation = 'screen';
+  let rg = x.createRadialGradient(aw * 0.2, ah * 0.02, 0, aw * 0.2, ah * 0.02, M * 0.8);
+  rg.addColorStop(0, 'rgba(255,246,232,.20)');
+  rg.addColorStop(0.42, 'rgba(255,240,220,.06)');
+  rg.addColorStop(1, 'rgba(255,240,220,0)');
   x.fillStyle = rg; x.fillRect(0, 0, aw, ah);
+  x.restore();
 
-  printStudioBgCache = { key, canvas: c };
+  x.save();
+  x.globalCompositeOperation = 'multiply';
+  rg = x.createRadialGradient(aw * 0.52, ah * 0.48, Math.min(aw, ah) * 0.2, aw * 0.52, ah * 0.48, M * 0.86);
+  rg.addColorStop(0, 'rgba(255,255,255,1)');
+  rg.addColorStop(0.62, 'rgba(226,221,216,1)');
+  rg.addColorStop(1, 'rgba(154,150,154,1)');
+  x.fillStyle = rg; x.fillRect(0, 0, aw, ah);
+  x.restore();
+
+  printStudioBgCache = { key: sig, canvas: c };
   return c;
 }
 
@@ -3780,12 +3962,12 @@ function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount
   };
   const outline = () => {
     ctx.beginPath();
-    for (let i = 0; i <= 40; i++){
-      const p = project(-1 + 2 * i / 40, -1);
+    for (let i = 0; i <= 56; i++){
+      const p = project(-1 + 2 * i / 56, -1);
       if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
     }
-    for (let i = 40; i >= 0; i--){
-      const p = project(-1 + 2 * i / 40, 1);
+    for (let i = 56; i >= 0; i--){
+      const p = project(-1 + 2 * i / 56, 1);
       ctx.lineTo(p.x, p.y);
     }
     ctx.closePath();
@@ -3806,7 +3988,7 @@ function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount
   outline(); ctx.fill();
   ctx.restore();
 
-  const N = 44;
+  const N = 56;
   const srcW = print.width, srcH = print.height;
   const sw = srcW / N;
   const lx = -0.38, ly = -0.26, lz = 0.888;
@@ -3819,20 +4001,11 @@ function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount
     const bx = (p01.x - p00.x) / srcH, by = (p01.y - p00.y) / srcH;
     ctx.save();
     ctx.transform(ax, ay, bx, by, p00.x, p00.y);
-    ctx.drawImage(print, i * sw, 0, sw, srcH, -0.35, 0, sw + 0.7, srcH);
-    const um = (u0 + u1) / 2;
-    const eps = 0.015;
-    const dzdu = (zAt(um + eps) - zAt(um - eps)) / (2 * eps * (pw / 2));
-    const nlen = Math.hypot(dzdu, 1);
-    const lum = (-dzdu / nlen) * lx + (1 / nlen) * lz;
-    const shade = Math.max(-0.20, Math.min(0.20, (lum / llen - 0.89) * 1.7));
-    if (shade > 0.002){
-      ctx.fillStyle = `rgba(255,246,231,${shade})`;
-      ctx.fillRect(-0.35, 0, sw + 0.7, srcH);
-    } else if (shade < -0.002){
-      ctx.fillStyle = `rgba(5,6,9,${-shade})`;
-      ctx.fillRect(-0.35, 0, sw + 0.7, srcH);
-    }
+    const padL = i === 0 ? 0 : 2.5;
+    const padR = i === N - 1 ? 0 : 2.5;
+    const ssx = i * sw - padL;
+    const ssw = sw + padL + padR;
+    ctx.drawImage(print, ssx, 0, ssw, srcH, -padL, 0, ssw, srcH);
     ctx.restore();
   }
 
@@ -3845,8 +4018,23 @@ function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount
       if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
     }
   }
+  const gLeft = project(-1, 0), gRight = project(1, 0);
+  const shadeGrad = ctx.createLinearGradient(gLeft.x, gLeft.y, gRight.x, gRight.y);
+  const epsS = 0.02;
+  for (let k = 0; k <= 16; k++){
+    const u = -1 + 2 * k / 16;
+    const ua = Math.max(-1, u - epsS), ub = Math.min(1, u + epsS);
+    const dzdu = (zAt(ub) - zAt(ua)) / Math.max(0.001, (ub - ua) * (pw / 2));
+    const nlen = Math.hypot(dzdu, 1);
+    const lum = (-dzdu / nlen) * lx + (1 / nlen) * lz;
+    const shade = Math.max(-0.22, Math.min(0.22, (lum / llen - 0.89) * 1.8));
+    const col = shade >= 0 ? '255,247,232' : '5,7,11';
+    shadeGrad.addColorStop(k / 16, `rgba(${col},${Math.abs(shade).toFixed(3)})`);
+  }
   ctx.save();
   outline(); ctx.clip();
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(minX - 3, minY - 3, maxX - minX + 6, maxY - minY + 6);
   const hx = Math.max(0.1, Math.min(0.9, 0.44 + rotY * 1.1 + rotZ * 0.8 + Math.sin(phase * 0.7) * 0.1));
   const grad = ctx.createLinearGradient(minX, minY, maxX, maxY);
   const stops = [
@@ -4239,7 +4427,7 @@ function drawExportIntro(ctx, aw, ah, meta, sec, timing){
     const tp = Math.max(0, Math.min(1, (sec - transStart) / EXPORT_ANIM_TRANS));
     ctx.save();
     ctx.globalAlpha = smoothStep01(tp);
-    ctx.drawImage(printStudioBackground(aw, ah), 0, 0);
+    ctx.drawImage(printStudioBackground(aw, ah, meta.print), 0, 0);
     ctx.restore();
   }
 }
@@ -4249,7 +4437,7 @@ function drawZoomedPrintNote(ctx, aw, ah, print, pw, ph, finalCy, tt){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(printStudioBackground(aw, ah), 0, 0);
+  ctx.drawImage(printStudioBackground(aw, ah, print), 0, 0);
   const cover = Math.max(aw / pw, ah / ph) * 1.002;
   drawAnimSheet(ctx, print, aw / 2, finalCy, pw * cover, ph * cover, 0, 0, 0, 0.21, null, null, false);
 
@@ -4334,7 +4522,7 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(printStudioBackground(aw, ah), 0, 0);
+  ctx.drawImage(printStudioBackground(aw, ah, print), 0, 0);
 
   const aspect = print.width / print.height;
   let pw = aw * 0.74, ph = pw / aspect;
@@ -4542,7 +4730,8 @@ function downloadExportBlob(blob, filename){
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function playExportAnimation(printCanvas, { recordVideo = false, intro = null, lang = state.lang } = {}){
+async function playExportAnimation(printCanvas, { recordVideo = false, intro = null, lang = state.lang } = {}){
+  await loadPrintPlushImage();
   return new Promise((resolve) => {
     const overlay = el.exportAnim, canvas = el.exportAnimCanvas, status = el.exportAnimStatus, skip = el.exportAnimSkip;
     if (!overlay || !canvas){ resolve({ videoBlob: null, videoMime: '' }); return; }
@@ -4553,6 +4742,7 @@ function playExportAnimation(printCanvas, { recordVideo = false, intro = null, l
     aw = Math.max(2, Math.round(aw / 2) * 2);
     ah = Math.max(2, Math.round(ah / 2) * 2);
     canvas.width = aw; canvas.height = ah;
+    printStudioBackground(aw, ah, printCanvas);
     // Keep width/height on auto so max-width/max-height scale the canvas
     // proportionally; fixed inline pixels distorted landscape previews.
     canvas.style.width = 'auto';

@@ -1,0 +1,5 @@
+Curly Teddy Natural (Diffuse, 2K source, resized to 1024 px)
+Authors: colormass (photography), Rico Cilliers (processing)
+Source: https://polyhaven.com/a/curly_teddy_natural
+License: CC0 1.0 Universal (public domain)
+Resized/recolored at runtime to match the current photo.
