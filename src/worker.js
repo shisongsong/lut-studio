@@ -179,6 +179,11 @@ async function handleBeacon(request, env, ctx) {
   const device = DEVICES.has(base.d) ? base.d : '';
   const kind = body.t;
 
+  // Field-vitals rows are write-heavy (one insert per page view). Keep a
+  // deterministic 1-in-5 sample: enough for p50/p75 over a week, far fewer
+  // D1 writes on the free plan.
+  if (kind === 'v' && !shouldSampleVitals(day, vid, path)) return noContent();
+
   const write = (async () => {
     try {
       if (kind === 'p') {
@@ -435,10 +440,40 @@ function uaFamily(ua) {
   return 'other';
 }
 
+const VITALS_SAMPLE_EVERY = 5;
+
+function shouldSampleVitals(day, vid, path) {
+  let hash = 2166136261;
+  const key = `${day}|${vid}|${path}`;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % VITALS_SAMPLE_EVERY === 0;
+}
+
+// Only crawler families that feed SEO/citation reporting are persisted. Our
+// own audit probes, SEO tools, link-preview fetchers, scripts and blocked AI
+// crawlers are not worth a D1 write per hit on the free plan.
+const LOGGED_BOTS = new Set([
+  'googlebot',
+  'bingbot',
+  'baiduspider',
+  'yandexbot',
+  'applebot',
+  'duckduckbot',
+  'perplexitybot',
+  'ccbot',
+  'bytespider',
+  'petalbot',
+  'amazonbot',
+  'other-bot',
+]);
+
 async function logBotHit(env, request, path, status) {
   if (!env.DB || !looksLikePage(path)) return;
   const bot = classifyBot(request.headers.get('user-agent') || '');
-  if (!bot) return;
+  if (!bot || !LOGGED_BOTS.has(bot)) return;
   const now = Math.floor(Date.now() / 1000);
   try {
     await env.DB.prepare('INSERT INTO bot_hits (day, ts, bot, path, status) VALUES (?, ?, ?, ?, ?)')

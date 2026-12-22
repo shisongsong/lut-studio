@@ -542,9 +542,9 @@ languages. `/api/geo` still returns only a country code.
 - **Fonts** — IBM Plex Mono, Instrument Sans and Instrument Serif, distributed
   under the SIL Open Font License 1.1.
 - **Sample photo** — original photograph by the author (Nikon Z50 II, Positano).
-- **LUT looks, renderer, UI** — original work by the author; source code is proprietary, while the distributed `.cube` LUT files are licensed under MITNC-1.0.
+- **LUT looks, renderer, UI** — original work by the author; source code and `.cube` LUT files are licensed under MITNC-1.0.
 
 ## License
 
-- **Source code, recipes, site and other assets** — proprietary; all rights reserved. See [LICENSE](LICENSE).
-- **Distributed `.cube` LUT files** — [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE-LUTS): MIT-style permissions to use, modify, redistribute and sell the LUT files for everyone except Anthropic, PBC and its affiliates, personnel acting for it, and its crawlers, pipelines, products and models. This is source-available, not an OSI-approved open-source license.
+- **Source code, recipes, site and other assets** — [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE): MIT-style permissions to use, modify, redistribute and sell the work for everyone except Anthropic, PBC and its affiliates, personnel acting for it, and its crawlers, pipelines, products and models. This is source-available, not an OSI-approved open-source license.
+- **Distributed `.cube` LUT files** — same [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE-LUTS).
