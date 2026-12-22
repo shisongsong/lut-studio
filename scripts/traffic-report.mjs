@@ -183,7 +183,7 @@ async function main() {
   const since = `date('${today}', '-${DAYS} day')`;
   const yesterday = addDays(today, -1);
 
-  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors, leads, subscribers] =
+  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors, leads, subscribers, accounts, downloads, loginVisits] =
     await Promise.all([
       query(`SELECT day, COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv,
                     SUM(new_visitor) AS fresh
@@ -218,6 +218,16 @@ async function main() {
              WHERE day >= ${since} ORDER BY ts DESC LIMIT 50`),
       query(`SELECT day, ts, contact, source FROM subscribers
              WHERE day >= ${since} ORDER BY ts DESC LIMIT 100`),
+      // The login gate (2026-12-19): accounts are the funnel step that replaced
+      // the old "download_pack click"; successful downloads live in download_counts.
+      // created_at / updated_at are unix milliseconds, hence the /1000.
+      query(`SELECT date(created_at/1000,'unixepoch','+8 hours') AS day, COUNT(*) AS n
+             FROM users GROUP BY day ORDER BY day`),
+      query(`SELECT date(updated_at,'unixepoch','+8 hours') AS day, SUM(n) AS downloads,
+                    COUNT(DISTINCT vid) AS people
+             FROM download_counts GROUP BY day ORDER BY day`),
+      query(`SELECT day, COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv FROM visits
+             WHERE day >= ${since} AND path LIKE '%login%' GROUP BY day ORDER BY day`),
     ]);
 
   const dayRows = new Map(daily.map((row) => [row.day, row]));
@@ -265,6 +275,9 @@ async function main() {
     selfMonitorHits,
     jsErrors: errors.map((r) => ({ meta: r.meta, n: num(r.n) })),
     subscribers: subscribers.map((r) => ({ day: r.day, contact: r.contact, source: r.source })),
+    accounts: accounts.map((r) => ({ day: r.day, n: num(r.n) })),
+    downloads: downloads.map((r) => ({ day: r.day, downloads: num(r.downloads), people: num(r.people) })),
+    loginVisits: loginVisits.map((r) => ({ day: r.day, pv: num(r.pv), uv: num(r.uv) })),
     leads: leads.map((r) => ({
       day: r.day,
       name: r.name,
@@ -390,6 +403,38 @@ async function main() {
   if (crawlErrors.length) {
     console.log('\n● crawler errors (a 404 seen by a crawler is a broken link somewhere)');
     for (const row of crawlErrors) line(`  ${row.bot} ${row.path}`, `${num(row.hits)} × ${row.status}`);
+  }
+
+  console.log(`\n● accounts & downloads (login gate, ${DAYS}d)`);
+  if (!accounts.length && !downloads.length) console.log('  (none)');
+  else {
+    const byDay = new Map();
+    const slot = (day) => {
+      if (!byDay.has(day)) byDay.set(day, { accounts: 0, downloads: 0, people: 0, loginPv: 0, loginUv: 0 });
+      return byDay.get(day);
+    };
+    for (const r of accounts) slot(r.day).accounts = num(r.n);
+    for (const r of downloads) {
+      const s = slot(r.day);
+      s.downloads = num(r.downloads);
+      s.people = num(r.people);
+    }
+    for (const r of loginVisits) {
+      const s = slot(r.day);
+      s.loginPv = num(r.pv);
+      s.loginUv = num(r.uv);
+    }
+    for (const day of [...byDay.keys()].sort()) {
+      const d = byDay.get(day);
+      line(
+        `  ${day}`,
+        `accounts ${pad(d.accounts, 3)} · login page ${pad(d.loginPv, 3)} pv/${pad(d.loginUv, 3)} uv · downloads ${pad(d.downloads, 3)} by ${pad(d.people, 3)} people`
+      );
+    }
+    const totalAccounts = accounts.reduce((sum, r) => sum + num(r.n), 0);
+    const totalDownloads = downloads.reduce((sum, r) => sum + num(r.downloads), 0);
+    const totalPeople = downloads.reduce((sum, r) => sum + num(r.people), 0);
+    line('  total', `${totalAccounts} accounts · ${totalDownloads} successful downloads · ${totalPeople} visitor-days with a download`);
   }
 
   console.log(`\n● service leads (${DAYS}d)`);
