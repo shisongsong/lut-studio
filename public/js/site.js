@@ -641,8 +641,13 @@
     var path;
     try { path = new URL(link.href, location.href).pathname; } catch (err) { return; }
     if (!DOWNLOAD_PATH_RE.test(path)) return;
+    // The download gate means most clicks end up on /login, so `download_pack`
+    // (which fired when the file started) no longer sees the intent. Record the
+    // click itself: click -> login page -> account -> successful download is the
+    // funnel that replaced it.
     if (!authState.loaded) {
       e.preventDefault();
+      track('download_click', { p: path.slice(0, 60) });
       ensureAuth().then(function (user) {
         if (user) location.href = link.href;
         else goToLogin(path);
@@ -651,6 +656,7 @@
     }
     if (!authState.user) {
       e.preventDefault();
+      track('download_click', { p: path.slice(0, 60) });
       goToLogin(path);
       return;
     }
