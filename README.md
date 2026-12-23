@@ -542,7 +542,6 @@ languages. `/api/geo` still returns only a country code.
 - **Fonts** — IBM Plex Mono, Instrument Sans and Instrument Serif, distributed
   under the SIL Open Font License 1.1.
 - **Sample photo** — original photograph by the author (Nikon Z50 II, Positano).
-- **Plush backdrop texture** — [Curly Teddy Natural](https://polyhaven.com/a/curly_teddy_natural) by colormass and Rico Cilliers, Poly Haven, CC0.
 - **LUT looks, renderer, UI** — original work by the author; source code and `.cube` LUT files are licensed under MITNC-1.0.
 
 ## License
