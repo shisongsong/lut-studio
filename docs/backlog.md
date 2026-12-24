@@ -406,8 +406,23 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-20)
+## Watch (current as of 2026-12-24)
 
+- **P0 2026-12-24: production downloads were 404 for ~1 day (fixed).** Between the
+  other sessions' deploys on 12-23 (after 01:45Z) and my redeploy at 12-24 01:50Z,
+  the deployed asset set had **no `public/download/*`** — a logged-in visitor got
+  `404` on the zip and on every `.cube` (unauthenticated requests still 302 to
+  `/login`, so the normal gate hides this; the edge 404 counter is what exposed
+  it: ~125 `404 /download/lut-archive-64-luts.zip` hits on 12-23). Cause is a
+  deploy that did not rebuild the generated download assets (`public/download/`
+  is gitignored, and the local copy had cubes but no zip). **Fix: `npm run
+  deploy` from a checkout where `npm run build:zip && npm run build:cubes` has
+  run; verify with a logged-in GET, not just the 302.** A deploy done elsewhere
+  (other clone / bare `wrangler deploy`) can silently drop the downloads again —
+  whenever a deploy happens outside the daily run, re-test one authed download.
+  Also note: `wrangler.jsonc` now sets `workers_dev: false` and the robots block
+  for Anthropic crawlers — the old `workers.dev` mirror route for GPTBot is gone,
+  so A1 is now a total block rather than a redirect to a mirror.
 - **Weekly 2026-12-21:** week 12-15 → 12-21 = **3 562 PV / 872 UV** (+64 % PV,
   +7 % UV vs 2 175 / 815). Best day 12-20: 964 PV / 153 UV — PV inflated by the
   new `/login` flow (176 pv / 53 uv that day), so read UV as the growth number.
