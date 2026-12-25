@@ -183,7 +183,7 @@ async function main() {
   const since = `date('${today}', '-${DAYS} day')`;
   const yesterday = addDays(today, -1);
 
-  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors, leads, subscribers, accounts, downloads, loginVisits] =
+  const [daily, byPath, clients, referrers, landings, countries, devices, langs, events, vitalsRows, bots, botPaths, crawlErrors, errors, leads, subscribers, accounts, downloads, loginVisits, downloadMix] =
     await Promise.all([
       query(`SELECT day, COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv,
                     SUM(new_visitor) AS fresh
@@ -228,6 +228,11 @@ async function main() {
              FROM download_counts GROUP BY day ORDER BY day`),
       query(`SELECT day, COUNT(*) AS pv, COUNT(DISTINCT vid) AS uv FROM visits
              WHERE day >= ${since} AND path LIKE '%login%' GROUP BY day ORDER BY day`),
+      // Who did the downloading, not just how much: one account pulling the zip
+      // 600 times in a minute (2026-12-25) makes the daily total meaningless
+      // unless the concentration is visible next to it.
+      query(`SELECT date(updated_at,'unixepoch','+8 hours') AS day, vid, SUM(n) AS dl
+             FROM download_counts GROUP BY day, vid ORDER BY dl DESC LIMIT 200`),
     ]);
 
   const dayRows = new Map(daily.map((row) => [row.day, row]));
@@ -430,6 +435,17 @@ async function main() {
         `  ${day}`,
         `accounts ${pad(d.accounts, 3)} · login page ${pad(d.loginPv, 3)} pv/${pad(d.loginUv, 3)} uv · downloads ${pad(d.downloads, 3)} by ${pad(d.people, 3)} people`
       );
+    }
+    const topByDay = new Map();
+    for (const r of downloadMix) {
+      if (!topByDay.has(r.day)) topByDay.set(r.day, num(r.dl));
+    }
+    for (const [day, top] of topByDay) {
+      const d = byDay.get(day);
+      if (d && top > 0 && d.downloads > 0) {
+        const share = pct(top, d.downloads);
+        if (share >= 25) line(`    ${day} top account`, `${top} of ${d.downloads} downloads (${share}%)`);
+      }
     }
     const totalAccounts = accounts.reduce((sum, r) => sum + num(r.n), 0);
     const totalDownloads = downloads.reduce((sum, r) => sum + num(r.downloads), 0);

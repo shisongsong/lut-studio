@@ -406,8 +406,20 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-24)
+## Watch (current as of 2026-12-25)
 
+- **One account downloaded the pack 607 times in a minute (2026-12-25) — the
+  download limit is gone and the daily total is now meaningless without a
+  concentration check.** Account `3286585391@qq.com` was created 08:24 and made
+  607 successful zip downloads at 08:27 (plus 5 singles); that is 607 of the day's
+  622 and 69 % of `/api/stats` pack clicks (874). The per-IP/per-file limit was
+  removed by the owner ("no per-file limit", worker line 1280), so this is not a
+  bug; it may be a download manager, a loop test, or a scraper. **The daily report
+  now prints `top account N of M downloads (X%)`** whenever one account takes
+  ≥ 25 % of a day (12-24 28 %, 12-23 33 %, 12-25 98 %). It does not auto-block —
+  the owner should decide whether to reinstate a per-account cap (say 5/day for
+  the zip) or at least stop counting repeat downloads in the public counter.
+  Bandwidth note: 607 × 14.2 MB ≈ 8.4 GB in one minute.
 - **P0 2026-12-24: production downloads were 404 for ~1 day (fixed).** Between the
   other sessions' deploys on 12-23 (after 01:45Z) and my redeploy at 12-24 01:50Z,
   the deployed asset set had **no `public/download/*`** — a logged-in visitor got
