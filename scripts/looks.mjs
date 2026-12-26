@@ -17,16 +17,65 @@ const contrast = (v, k) => clamp01((v - 0.5) * k + 0.5);
 const lift = (v, l) => clamp01(v * (1 - l) + l);
 const gain = (v, g) => clamp01(v * g);
 const gamma = (v, g) => clamp01(Math.pow(Math.max(0, v), g));
-const sat = (r, g, b, s) => {
+/**
+ * Saturation with a smooth gamut-aware limit. Plain `l + (v-l)*s` with s>1
+ * pushes saturated channels past 0/1; clamping each channel then makes flat
+ * hue-shifted plates in defocused red/orange bokeh. Compute the largest factor
+ * that still fits in [0,1] and approach it asymptotically (C1 at s=1), so
+ * colours desaturate only as much as the boundary requires and never hard-clip.
+ */
+function softSaturation(r, g, b, s) {
   const l = luma(r, g, b);
-  return [mix(l, r, s), mix(l, g, s), mix(l, b, s)];
-};
+  if (s <= 1) {
+    return [clamp01(l + (r - l) * s), clamp01(l + (g - l) * s), clamp01(l + (b - l) * s)];
+  }
+  let limit = Infinity;
+  for (const v of [r, g, b]) {
+    if (v > l) limit = Math.min(limit, (1 - l) / Math.max(1e-9, v - l));
+    else if (v < l) limit = Math.min(limit, l / Math.max(1e-9, l - v));
+  }
+  limit = Math.max(1, limit);
+  let eff = s;
+  if (Number.isFinite(limit)) {
+    const span = Math.max(1e-6, limit - 1);
+    eff = 1 + span * (1 - Math.exp(-(s - 1) / span));
+  }
+  return [l + (r - l) * eff, l + (g - l) * eff, l + (b - l) * eff];
+}
+
+function sat(r, g, b, s) {
+  return softSaturation(r, g, b, s);
+}
 const tint = (r, g, b, sr, sg, sb) => {
   const l = luma(r, g, b);
   const shadow = Math.pow(1 - l, 2);
   const high = Math.pow(l, 2);
   return [r + sr * shadow, g + sg * shadow, b + sb * shadow];
 };
+
+/**
+ * Soft top-end gamut rolloff. A hard channel clamp (R=1.01 -> 1, or blue
+ * clipping while red/green are low) flattens a saturated gradient into a plate
+ * with a hue break. Below the knee this is the identity; above it the *peak*
+ * channel is rolled smoothly toward white and RGB ratios are preserved, so hue
+ * stays continuous while values above 1.0 never hard-clip. Negative channels
+ * from a saturation push are floored to zero (the only safe operation for a
+ * dark out-of-gamut colour; luma-preserving rescale there caused huge blue
+ * jumps when green crossed zero).
+ */
+const GAMUT_KNEE = 0.88;
+const GAMUT_TOP = 0.995;
+function softGamut(c) {
+  let r = c[0], g = c[1], b = c[2];
+  const mx = Math.max(r, g, b);
+  if (mx > GAMUT_KNEE) {
+    const t = (mx - GAMUT_KNEE) / (1 - GAMUT_KNEE);
+    const rolled = GAMUT_KNEE + (GAMUT_TOP - GAMUT_KNEE) * (1 - Math.exp(-t * 1.5));
+    const scale = Math.min(1, rolled / mx);
+    r *= scale; g *= scale; b *= scale;
+  }
+  return [clamp01(r), clamp01(g), clamp01(b)];
+}
 
 /* 品牌风格用的少量扩展 helper（阴影/高光分身、柔肩、平滑 S 曲线） */
 const splitTone = (r, g, b, sh, hi) => {
@@ -115,18 +164,29 @@ export function applyColor(rgb, color) {
 
   if (color.shifts && color.shifts.length) {
     let [h, s, l] = rgb2hsl(r, g, b);
+    // Hue is ill-defined on near-neutral pixels: a tiny channel difference can
+    // swing h across the whole wheel. Hue-selective lightness/saturation moves
+    // (e.g. ETERNA's blue -0.10 l) must fade out as saturation approaches zero,
+    // otherwise a smooth grey gradient gets a dark/blue notch at the seam.
+    const sw = clamp01((s - 0.03) / 0.13);
+    const satGate = sw * sw * (3 - 2 * sw);
     for (const sh of color.shifts) {
-      const k = hueLobe(h, sh.h, sh.w ?? 0.12);
+      const k = hueLobe(h, sh.h, sh.w ?? 0.12) * satGate;
       if (!k) continue;
       if (sh.dh) h = (h + sh.dh * k + 1) % 1;
       if (sh.ds) s = clamp01(s * (1 + (sh.ds - 1) * k));
       if (sh.dl) l = clamp01(l + sh.dl * k);
     }
     if (color.protectSkin) {
-      // Keep the orange band from drifting and from over-saturating.
-      const k = hueLobe(h, 0.07, 0.09);
+      // Keep the orange band from drifting and from over-saturating. Unwrap
+      // the hue delta across the red seam: mixing h=1.0 toward 0.07 directly
+      // jumped to magenta and produced a visible break in warm gradients.
+      const k = hueLobe(h, 0.07, 0.09) * satGate;
       s = clamp01(mix(s, Math.min(s, 0.60), 0.55 * k));
-      h = mix(h, 0.07, 0.35 * k);
+      let dh = 0.07 - h;
+      if (dh > 0.5) dh -= 1;
+      if (dh < -0.5) dh += 1;
+      h = ((h + dh * 0.35 * k) % 1 + 1) % 1;
     }
     [r, g, b] = hsl2rgb(h, s, l);
   }
@@ -182,7 +242,7 @@ export function gradeLook(look, rgb) {
   const out = applyColor(look.fn(rgb), look.color);
   const k = look.finish ? { ...FINISH, ...look.finish } : FINISH;
   const c = out.map((v) => finishChannel(v, k));
-  return sat(c[0], c[1], c[2], k.sat);
+  return softGamut(softSaturation(c[0], c[1], c[2], k.sat));
 }
 
 /* Named colour characters. Each one is a deliberate answer to "what should this

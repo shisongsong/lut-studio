@@ -67,34 +67,40 @@ const check = (name, condition, detail = '') => {
   check('wrong length is rejected', buildCameraLookCurve([8, 20, 60], [8, 20, 60]) === null);
 }
 
-// 6. colour side: chroma ratio and luminance-normalised white-balance gains
+// 6. colour side: bounded saturation and neutral-pixel white balance
 {
   const w = 4, h = 4;
-  const grey = new Uint8ClampedArray(w * h * 4);
-  const warm = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0; i < w * h; i++) {
-    grey[i * 4] = 120; grey[i * 4 + 1] = 120; grey[i * 4 + 2] = 120; grey[i * 4 + 3] = 255;
-    warm[i * 4] = 150; warm[i * 4 + 1] = 120; warm[i * 4 + 2] = 80; warm[i * 4 + 3] = 255;
-  }
-  const greyStats = imageStats(grey, w, h);
-  const warmStats = imageStats(warm, w, h);
+  const make = (colors) => {
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let i = 0; i < w * h; i++) {
+      const [r, g, b] = colors[i % colors.length];
+      rgba[i * 4] = r; rgba[i * 4 + 1] = g; rgba[i * 4 + 2] = b; rgba[i * 4 + 3] = 255;
+    }
+    return imageStats(rgba, w, h);
+  };
+  const greyStats = make([[120, 120, 120]]);
+  const mutedStats = make([[120, 112, 104], [112, 110, 108]]);
+  const warmStats = make([[145, 118, 92], [128, 118, 108]]);
   check('imageStats reports zero chroma for grey', Math.abs(greyStats.chroma) < 1e-6, String(greyStats.chroma));
-  check('imageStats reports chroma for colour', warmStats.chroma > 0.3, String(warmStats.chroma));
+  check('imageStats reports chroma for colour', warmStats.chroma > 0.12, String(warmStats.chroma));
+  check('imageStats reports near-neutral pixels', greyStats.neutral.fraction > 0.99 && mutedStats.neutral.fraction > 0.99,
+    JSON.stringify({ grey: greyStats.neutral, muted: mutedStats.neutral }));
 
-  // Colour baseline with some chroma, camera JPEG more saturated: the gain must
-  // follow the chroma ratio (and stay inside its clamp).
-  const muted = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0; i < w * h; i++) {
-    muted[i * 4] = 120; muted[i * 4 + 1] = 112; muted[i * 4 + 2] = 104; muted[i * 4 + 3] = 255;
-  }
-  const gains = cameraLookGains(imageStats(muted, w, h), warmStats);
-  check('camera saturation gain follows the chroma ratio', gains.sat > 1.2 && gains.sat <= 1.5, String(gains.sat));
+  const gains = cameraLookGains(mutedStats, warmStats);
+  check('camera saturation gain is damped and bounded', gains.sat > 1.05 && gains.sat <= 1.5, String(gains.sat));
   check('white-balance gains warm the render and stay bounded',
-    gains.wb[0] > gains.wb[2] && gains.wb.every((v) => v >= 0.75 && v <= 1.35),
+    gains.wb[0] > gains.wb[2] && gains.wb.every((v) => v >= 0.85 && v <= 1.18),
     JSON.stringify(gains.wb));
   const identity = cameraLookGains(warmStats, warmStats);
   check('identical stats give neutral gains', Math.abs(identity.sat - 1) < 1e-9 && identity.wb.every((v) => Math.abs(v - 1) < 1e-9),
     JSON.stringify(identity));
+
+  // No neutral pixels (a frame full of saturated sunset/neon): leave WB alone
+  // instead of treating the dominant hue as a grey card.
+  const saturated = make([[220, 80, 30], [230, 70, 25]]);
+  const noNeutral = cameraLookGains(mutedStats, saturated);
+  check('saturated scene gets neutral WB when no neutral reference exists',
+    noNeutral.wb.every((v) => Math.abs(v - 1) < 1e-9), JSON.stringify(noNeutral.wb));
 }
 
 if (failures) { console.error(`\n${failures} failure(s)`); process.exit(1); }

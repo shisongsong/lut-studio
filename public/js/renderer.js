@@ -278,12 +278,24 @@ uniform float uDetailDead;
 uniform float uLocalRadius;
 uniform float uDetGateLo;
 uniform float uDetGateHi;
+uniform vec2 uDitherOffset;
 in vec2 vUv;
 out vec4 outColor;
 
 vec3 applyLut(sampler3D lut, vec3 c, float s) {
-  vec3 g = texture(lut, clamp(c, 0.0, 1.0)).rgb;
+  // LUT entries sit at texel centres. Sampling c directly leaves a half-texel
+  // shift at the edges (and clamps the first/last half cell to a flat value);
+  // align the input grid 0..1 with texel centres 0..N-1 instead.
+  vec3 size = vec3(textureSize(lut, 0));
+  vec3 uvw = (clamp(c, 0.0, 1.0) * (size - 1.0) + 0.5) / size;
+  vec3 g = texture(lut, uvw).rgb;
   return mix(c, g, s);
+}
+
+float ditherHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
 vec3 srgbToLinear(vec3 c) {
@@ -658,7 +670,12 @@ void main() {
     float mapped = texture(uCamLook, vec2(clamp(Lc, 0.0, 1.0), 0.5)).r;
     c = Lc > 0.002 ? clamp(c * (mapped / Lc), 0.0, 1.0) : vec3(mapped);
     // Match the camera JPEG's warmth and saturation as well as its tone curve.
-    c = clamp(c * uCamWb, 0.0, 1.0);
+    // Scale all channels down together if a gain pushes past white, so clipping
+    // does not shift hue (a red gain used to turn highlights orange/pink).
+    vec3 wbC = c * uCamWb;
+    float wbMax = max(wbC.r, max(wbC.g, wbC.b));
+    if (wbMax > 1.0) wbC /= wbMax;
+    c = clamp(wbC, 0.0, 1.0);
     float Lw = dot(c, vec3(0.2126, 0.7152, 0.0722));
     // Banded saturation: interpolate between the four measured band factors by
     // output luma (0..1 → three segments), so each tonal range matches the
@@ -690,6 +707,20 @@ void main() {
   if (uHas1 == 1) c = applyLut(uLut1, c, uStr1);
   if (uHas2 == 1) c = applyLut(uLut2, c, uStr2);
 
+  // The WebGL canvas is 8-bit. Smooth defocused gradients after a steep LUT
+  // were quantised into visible contour bands; TPDF dither (±1 LSB) before
+  // output turns those steps into imperceptible noise. Use independent noise
+  // per channel: a single shared scalar dithers luminance but leaves R-G / G-B
+  // plateaus (chroma bands) untouched, which is exactly what shows up in
+  // defocused bokeh. Offsets keep tiled exports consistent with the whole frame.
+  vec2 dc = gl_FragCoord.xy + uDitherOffset;
+  vec3 dither = vec3(
+    ditherHash(dc) + ditherHash(dc + vec2(17.0, 43.0)) - 1.0,
+    ditherHash(dc + vec2(37.0, 71.0)) + ditherHash(dc + vec2(89.0, 19.0)) - 1.0,
+    ditherHash(dc + vec2(113.0, 53.0)) + ditherHash(dc + vec2(151.0, 97.0)) - 1.0
+  );
+  c = clamp(c + dither / 255.0, 0.0, 1.0);
+
   outColor = vec4(c, 1.0);
 }`;
 
@@ -717,7 +748,7 @@ export class LookRenderer {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     this.uniform = {};
-    for (const name of ['uImage', 'uLut0', 'uLut1', 'uLut2', 'uHas0', 'uHas1', 'uHas2', 'uStr0', 'uStr1', 'uStr2', 'uRect', 'uExposure', 'uTemp', 'uTint', 'uVibrance', 'uSaturation', 'uLinearInput', 'uLogMode', 'uTone', 'uGuide', 'uHasGuide', 'uGuideRect', 'uLocalMap', 'uHasLocalMap', 'uLocalWeight', 'uCamLook', 'uHasCamLook', 'uCamSatBands', 'uCamWb', 'uTile', 'uNr', 'uNrColor', 'uTexel', 'uSigP', 'uSigQ', 'uSigPe', 'uSigFog', 'uSigW', 'uSigB', 'uSigHue', 'uSig1', 'uAlpha1', 'uWeight1', 'uSig2', 'uAlpha2', 'uWeight2', 'uDetailDead', 'uLocalRadius', 'uDetGateLo', 'uDetGateHi']) {
+    for (const name of ['uImage', 'uLut0', 'uLut1', 'uLut2', 'uHas0', 'uHas1', 'uHas2', 'uStr0', 'uStr1', 'uStr2', 'uRect', 'uExposure', 'uTemp', 'uTint', 'uVibrance', 'uSaturation', 'uLinearInput', 'uLogMode', 'uTone', 'uGuide', 'uHasGuide', 'uGuideRect', 'uLocalMap', 'uHasLocalMap', 'uLocalWeight', 'uCamLook', 'uHasCamLook', 'uCamSatBands', 'uCamWb', 'uTile', 'uNr', 'uNrColor', 'uTexel', 'uSigP', 'uSigQ', 'uSigPe', 'uSigFog', 'uSigW', 'uSigB', 'uSigHue', 'uSig1', 'uAlpha1', 'uWeight1', 'uSig2', 'uAlpha2', 'uWeight2', 'uDetailDead', 'uLocalRadius', 'uDetGateLo', 'uDetGateHi', 'uDitherOffset']) {
       this.uniform[name] = gl.getUniformLocation(this.program, name);
     }
 
@@ -1049,7 +1080,7 @@ export class LookRenderer {
    * @param {{x:number, y:number, w:number, h:number}|null} guideRect where the
    *        current image texture sits inside the full photo, for tiled exports.
    */
-  render(luts, adjust, w, h, fit = 'cover', view = null, guideRect = null) {
+  render(luts, adjust, w, h, fit = 'cover', view = null, guideRect = null, ditherOffset = null) {
     const gl = this.gl;
     if (!this.imageTex) return this.canvas;
     const max = this.maxTexture;
@@ -1151,6 +1182,7 @@ export class LookRenderer {
     gl.uniform1f(this.uniform.uLocalRadius, DETAIL.localRadius);
     gl.uniform1f(this.uniform.uDetGateLo, DETAIL.gateLo);
     gl.uniform1f(this.uniform.uDetGateHi, DETAIL.gateHi);
+    gl.uniform2f(this.uniform.uDitherOffset, ditherOffset ? ditherOffset[0] || 0 : 0, ditherOffset ? ditherOffset[1] || 0 : 0);
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return this.canvas;

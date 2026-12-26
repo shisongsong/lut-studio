@@ -310,13 +310,23 @@ a.tbtn{text-decoration:none}
 
 /* export sheet */
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.exportsheet{z-index:45;position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,4,5,.72);backdrop-filter:blur(18px);padding:20px;animation:fade .2s ease}
-.export-card{width:min(380px,100%);background:#111113;border:1px solid rgba(255,255,255,.14);padding:22px 22px 18px;color:var(--ink)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.exportsheet{z-index:45;position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,4,5,.72);backdrop-filter:blur(18px);padding:20px;animation:fade .24s ease}
+.export-card{width:min(380px,100%);background:#111113;border:1px solid rgba(255,255,255,.14);padding:22px 22px 18px;color:var(--ink);animation:cardIn .3s cubic-bezier(.2,0,0,1)}
 .export-card header{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.12em;margin-bottom:16px}
 .icon-x{width:28px;height:28px;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;color:var(--muted);font-size:14px}
 .export-sub{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
-.export-confirm{width:100%;height:42px;background:var(--ink);color:#141414;font-family:var(--mono);font-size:10px;letter-spacing:.1em}
+.export-confirm{width:100%;height:42px;background:var(--ink);color:#141414;font-family:var(--mono);font-size:10px;letter-spacing:.1em;transition:opacity .15s,transform .15s}
+.export-confirm:active,.export-copy:active,.dev-btn:active,.dev-pick:active,.tbtn:active{opacity:.78;transform:translateY(1px)}
 .export-note{margin:14px 0 0;font-size:9px;line-height:1.6;color:var(--faint)}
+.export-card.sharing > :not(header):not(.export-done){display:none}
+.export-done{display:grid;gap:8px}
+.export-done[hidden]{display:none}
+.export-done-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);margin:0}
+.export-done-meta{font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--faint);margin:0 0 6px;overflow-wrap:anywhere}
+.export-copy{height:38px;background:0;border:1px solid rgba(255,255,255,.18);color:var(--ink);font-family:var(--mono);font-size:10px;letter-spacing:.1em;cursor:pointer}
+.export-copy:hover{border-color:var(--accent);color:var(--accent)}
+.export-done .export-note{margin:2px 0 0}
 .export-opts{display:grid;gap:8px;margin:0 0 14px}
 .export-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid rgba(255,255,255,.12);color:var(--muted);cursor:pointer;font-size:12px;line-height:1.4}
 .export-opt input{appearance:none;-webkit-appearance:none;width:15px;height:15px;border:1px solid rgba(255,255,255,.38);margin:1px 0 0;flex:none;display:grid;place-items:center;background:0;cursor:pointer}
@@ -338,7 +348,9 @@ a.tbtn{text-decoration:none}
 /* Develop panel. Desktop: a side rail that *insets* the photo (Lightroom-style),
    phone: a bottom sheet with the photo still visible above it. The old light
    sheet floated over the image, so you could not judge what you were changing. */
-.devpanel{z-index:9;background:rgba(9,9,10,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;border-left:1px solid var(--line)}
+@keyframes panelIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes panelInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.devpanel{z-index:9;background:rgba(9,9,10,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;border-left:1px solid var(--line);animation:panelIn .34s cubic-bezier(.2,0,0,1)}
 .devpanel[hidden]{display:none}
 .dev-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid rgba(255,255,255,.09);flex:none}
 .dev-head>div:first-child{min-width:0}
@@ -360,17 +372,22 @@ a.tbtn{text-decoration:none}
 .dev-pick{width:26px;height:22px;border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;color:var(--muted);font-size:10px;line-height:1;transition:.15s}
 .dev-pick:hover{color:#fff;border-color:rgba(255,255,255,.5)}
 .dev-pick.on{color:#141414;background:var(--accent);border-color:var(--accent)}
-.dev-row{display:grid;grid-template-columns:56px 1fr 36px;align-items:center;gap:10px;padding:5px 0;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.dev-row span{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;color:rgba(242,241,236,.72)}
-.dev-row b{font-family:var(--mono);font-size:8.5px;font-weight:400;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.dev-row{display:grid;grid-template-columns:56px 1fr 36px;align-items:center;gap:10px;padding:5px 0;touch-action:pan-y;-webkit-user-select:none;user-select:none;transition:background .16s}
+.dev-row span{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;color:rgba(242,241,236,.72);transition:color .16s}
+.dev-row b{font-family:var(--mono);font-size:8.5px;font-weight:400;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;transition:color .16s}
+.dev-row:hover span{color:rgba(242,241,236,.92)}
+.dev-row.dragging span,.dev-row.dragging b{color:var(--accent)}
 /* The row drives the slider (see bindSliderGesture): the native control would
    jump to the first touch point even when the gesture is a vertical scroll.
    pan-y lets that vertical swipe scroll the rail; the horizontal axis is ours. */
 .dev-row input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;outline:none;cursor:pointer;margin:0;touch-action:pan-y;pointer-events:none}
-.dev-row input[type=range]::-webkit-slider-runnable-track{height:1px;background:rgba(255,255,255,.3)}
-.dev-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ink);border:0;margin-top:-5px;box-shadow:0 0 0 3px rgba(9,9,10,.55)}
-.dev-row input[type=range]::-moz-range-track{height:1px;background:rgba(255,255,255,.3)}
-.dev-row input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--ink);border:0}
+.dev-row.bipolar input[type=range]{background:linear-gradient(to right,transparent calc(50% - .5px),rgba(255,255,255,.28) calc(50% - .5px),rgba(255,255,255,.28) calc(50% + .5px),transparent calc(50% + .5px)) center/100% 7px no-repeat}
+.dev-row input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(to right,transparent 0 var(--lo,0%),rgba(217,199,163,.78) var(--lo,0%) var(--hi,0%),transparent var(--hi,0%) 100%),rgba(255,255,255,.3)}
+.dev-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ink);border:0;margin-top:-5px;box-shadow:0 0 0 3px rgba(9,9,10,.55);transition:background .15s,box-shadow .15s,transform .15s}
+.dev-row.dragging input[type=range]::-webkit-slider-thumb{background:var(--accent);box-shadow:0 0 0 1px rgba(217,199,163,.9),0 0 0 4px rgba(217,199,163,.16);transform:scale(1.12)}
+.dev-row input[type=range]::-moz-range-track{height:1px;background:linear-gradient(to right,transparent 0 var(--lo,0%),rgba(217,199,163,.78) var(--lo,0%) var(--hi,0%),transparent var(--hi,0%) 100%),rgba(255,255,255,.3)}
+.dev-row input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--ink);border:0;transition:background .15s,box-shadow .15s}
+.dev-row.dragging input[type=range]::-moz-range-thumb{background:var(--accent);box-shadow:0 0 0 3px rgba(217,199,163,.16)}
 .dev-row input[type=range]:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 .dev-hint{margin:12px 0 0;font-family:var(--mono);font-size:7.5px;line-height:1.7;letter-spacing:.03em;color:var(--faint)}
 .app.picking .field{cursor:crosshair}
@@ -392,7 +409,7 @@ a.tbtn{text-decoration:none}
   .app.develop .strengths{right:calc(336px + 20px)}
 }
 @media(max-width:820px){
-  .devpanel{position:absolute;left:0;right:0;bottom:0;height:min(54vh,460px);border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -18px 44px rgba(0,0,0,.55)}
+  .devpanel{position:absolute;left:0;right:0;bottom:0;height:min(54vh,460px);border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -18px 44px rgba(0,0,0,.55);animation:panelInUp .34s cubic-bezier(.2,0,0,1)}
   .app.develop .field{bottom:min(54vh,460px)}
   .app.develop .bottom{display:none}
   .dev-head{padding:10px 12px 7px;gap:6px;flex-wrap:wrap}
@@ -573,11 +590,19 @@ html.unsupported-browser .browser-fallback{display:block!important}
       <button data-quality="100"><span>100%</span><b id="q100Dims"></b></button>
     </div>
     <div class="export-opts">
+      <label class="export-opt"><input type="checkbox" id="exportPng" checked><span><b id="exportPngLabel">无损 PNG（不过 JPEG 压缩）</b><small id="exportPngHint">照片像素原样保留，文件更大；取消则导出 JPG</small></span></label>
       <label class="export-opt"><input type="checkbox" id="exportBorder" checked><span><b id="exportBorderLabel">相纸边框 + LUT 名称</b><small id="exportBorderHint">光面相纸，底部印 LUT 名称与网址</small></span></label>
       <label class="export-opt"><input type="checkbox" id="exportVideo"><span><b id="exportVideoLabel">同时下载动画视频</b><small id="exportVideoHint">打印出纸 · 晃动 · 相纸反光（约 16 秒）</small></span></label>
     </div>
-    <button class="export-confirm" id="exportConfirm">导出 JPEG</button>
+    <button class="export-confirm" id="exportConfirm">导出 PNG</button>
     <p class="export-note">照片只在本机渲染；边框、动画和视频也在本机生成，不经过服务器。</p>
+    <div class="export-done" id="exportDone" hidden>
+      <p class="export-done-title" id="exportDoneTitle">导出完成</p>
+      <p class="export-done-meta" id="exportDoneMeta"></p>
+      <button class="export-confirm" id="exportShareBtn" type="button">分享到…</button>
+      <button class="export-copy" id="exportCopyBtn" type="button">复制分享文案</button>
+      <p class="export-note" id="exportShareNote">调用系统分享面板，可直接发到已安装的 App。浏览器不支持时会复制文案，文件已自动下载。</p>
+    </div>
   </div>
 </div>
 <div class="export-anim" id="exportAnim" hidden role="dialog" aria-modal="true" aria-label="导出动画">
@@ -773,8 +798,9 @@ const el = {
   importSheet: $('#importSheet'), importClose: $('#importClose'), importPick: $('#importPick'),
   profileSheet: $('#profileSheet'), profileTitle: $('#profileTitle'), profileStatus: $('#profileStatus'), profileList: $('#profileList'), profileNote: $('#profileNote'), profileClose: $('#profileClose'),
   exportSheet: $('#exportSheet'), exportClose: $('#exportClose'), qualityList: $('#qualityList'), exportConfirm: $('#exportConfirm'),
-  exportBorder: $('#exportBorder'), exportVideo: $('#exportVideo'), exportBorderLabel: $('#exportBorderLabel'), exportBorderHint: $('#exportBorderHint'), exportVideoLabel: $('#exportVideoLabel'), exportVideoHint: $('#exportVideoHint'),
+  exportPng: $('#exportPng'), exportPngLabel: $('#exportPngLabel'), exportPngHint: $('#exportPngHint'), exportBorder: $('#exportBorder'), exportVideo: $('#exportVideo'), exportBorderLabel: $('#exportBorderLabel'), exportBorderHint: $('#exportBorderHint'), exportVideoLabel: $('#exportVideoLabel'), exportVideoHint: $('#exportVideoHint'),
   exportAnim: $('#exportAnim'), exportAnimCanvas: $('#exportAnimCanvas'), exportAnimStatus: $('#exportAnimStatus'), exportAnimSkip: $('#exportAnimSkip'),
+  exportDone: $('#exportDone'), exportDoneTitle: $('#exportDoneTitle'), exportDoneMeta: $('#exportDoneMeta'), exportShareBtn: $('#exportShareBtn'), exportCopyBtn: $('#exportCopyBtn'), exportShareNote: $('#exportShareNote'),
   q50Dims: $('#q50Dims'), q75Dims: $('#q75Dims'), q100Dims: $('#q100Dims'),
 };
 const state = {
@@ -3010,8 +3036,19 @@ function syncDevRow(input) {
   const key = input.dataset.dev;
   const value = devValue(key);
   input.value = String(value);
+  const min = Number(input.min), max = Number(input.max);
+  const ratio = Math.max(0, Math.min(1, (Number(input.value) - min) / Math.max(1e-9, max - min)));
+  const bipolar = min < 0 && max > 0;
+  const lo = bipolar ? Math.min(0.5, ratio) : 0;
+  const hi = bipolar ? Math.max(0.5, ratio) : ratio;
+  input.style.setProperty('--lo', `${(lo * 100).toFixed(2)}%`);
+  input.style.setProperty('--hi', `${(hi * 100).toFixed(2)}%`);
+  const row = input.closest('.dev-row');
+  if (row) row.classList.toggle('bipolar', bipolar);
   const out = input.nextElementSibling;
-  if (out) out.textContent = key === 'nr' ? String(value) : devValueText(key, value);
+  const text = key === 'nr' ? String(value) : devValueText(key, value);
+  if (out) out.textContent = text;
+  input.setAttribute('aria-valuetext', text);
 }
 
 function updateDevSub() {
@@ -3041,6 +3078,7 @@ function updateDevLang() {
   el.devHint.textContent = t(state.lang, 'devHint');
   el.devPick.title = t(state.lang, 'pickHint');
   el.devAuto.title = t(state.lang, 'autoToneTitle');
+  el.devReset.title = t(state.lang, 'resetTitle');
   updateCamLookUI();
   el.devBody.querySelectorAll('[data-dev-label]').forEach((n) => {
     n.textContent = t(state.lang, 'dev_' + n.dataset.devLabel);
@@ -3120,12 +3158,25 @@ function resetDevelop() {
   toast(t(state.lang, 'resetDone'));
 }
 
+function resetDevelopValue(key) {
+  if (!key) return;
+  if (key === 'nr') {
+    state.detail.manual = false;
+    recalcNr(true);
+  } else if (Object.prototype.hasOwnProperty.call(state.tone, key)) {
+    state.tone[key] = 0;
+    if (key === 'exposure' && !state.detail.manual) scheduleNrRecalc();
+  } else return;
+  syncDevUI();
+  render({ instant: true });
+}
+
 /**
  * Percentiles of the full-frame *displayed* render (auto exposure applied, no
  * LUT or tone) — the measuring stick AUTO tone works from. Sampling the raw decode
  * would ignore the exposure and display transform the shader is actually applying.
  */
-function measureTone({ withLook = false, withTone = false, forceLook = false, size = 240, withNr = false } = {}) {
+function measureTone({ withLook = false, withTone = false, forceLook = false, size = 240, withNr = false, exposureOverride = null } = {}) {
   if (!source || !renderer) return null;
   const c = document.createElement('canvas');
   c.width = Math.max(64, size | 0);
@@ -3138,7 +3189,9 @@ function measureTone({ withLook = false, withTone = false, forceLook = false, si
   if (source.kind === 'linear') restorePreviewTexture();
   // Keep the local detail stage out of its own histogram measurement.
   const measureAdjust = {
-    ...adjBase(), exposure: exposureNow(), noDetail: true, noLocalTone: true,
+    ...adjBase(),
+    exposure: Number.isFinite(exposureOverride) ? exposureOverride : exposureNow(),
+    noDetail: true, noLocalTone: true,
     camLook: (forceLook || (withLook && state.cameraLook)) && !!state.cameraLookCurve,
     // The camera-look fit must measure through the same denoise the stage uses:
     // the chroma denoise lowers the visible saturation (night reference: 0.35
@@ -3252,10 +3305,12 @@ async function applyAutoTone() {
     // The solve starts from zero and depends only on the photo, the log mode,
     // the denoise setting, the camera-look curve and the exposure baseline — not
     // on where the sliders happen to be now. So a second press is free.
+    const wbPrint = renderer && renderer.camWb ? renderer.camWb.map((v) => v.toFixed(3)).join(',') : '';
     const cacheKey = [
       source.width, source.height, effectiveLogMode(),
       state.detail && state.detail.nr, hasLook ? 1 : 0, curvePrint,
-      state.autoEV, state.baseExposure,
+      wbPrint, renderer ? (renderer.camSat || 1).toFixed(3) : '1',
+      state.autoEV, state.baseExposure, Number(state.tone.exposure || 0).toFixed(3),
     ].join('|');
     const cached = autoToneCacheBySource.get(source);
     if (cached && cached.key === cacheKey) {
@@ -3396,13 +3451,20 @@ function applyLang(lang, { persist = true } = {}){
   el.dualBtn.childNodes[0].nodeValue = `${t(lang, state.dual.enabled ? 'dualOn' : 'dual')} `;
   el.exportSheet.querySelector('header span').textContent = t(lang, 'exportTitle');
   el.exportSheet.querySelector('.export-sub').textContent = t(lang, 'exportSub');
-  el.exportConfirm.textContent = t(lang, 'exportBtn');
+  updateExportConfirmLabel();
   el.exportSheet.querySelector('.export-note').textContent = t(lang, 'exportNote');
+  if (el.exportPngLabel) el.exportPngLabel.textContent = t(lang, 'exportPngLabel');
+  if (el.exportPngHint) el.exportPngHint.textContent = t(lang, 'exportPngHint');
   if (el.exportBorderLabel) el.exportBorderLabel.textContent = t(lang, 'exportBorderLabel');
   if (el.exportBorderHint) el.exportBorderHint.textContent = t(lang, 'exportBorderHint');
   if (el.exportVideoLabel) el.exportVideoLabel.textContent = t(lang, 'exportVideoLabel');
   if (el.exportVideoHint) el.exportVideoHint.textContent = t(lang, 'exportVideoHint');
   if (el.exportAnimSkip) el.exportAnimSkip.textContent = t(lang, 'animSkip');
+  if (el.exportDoneTitle) el.exportDoneTitle.textContent = t(lang, 'exportDoneTitle');
+  if (el.exportShareBtn) el.exportShareBtn.textContent = t(lang, 'shareBtn');
+  if (el.exportCopyBtn) el.exportCopyBtn.textContent = t(lang, 'shareCopy');
+  if (el.exportShareNote) el.exportShareNote.textContent = t(lang, 'shareNote');
+  if (el.exportDoneMeta && state.lastExport) el.exportDoneMeta.textContent = exportMetaText(state.lastExport);
   setLookText();
   updateSlotUI();
   // A language switch changes chip *labels*, not the strip itself. Rebuilding
@@ -3430,11 +3492,25 @@ function applyLang(lang, { persist = true } = {}){
   updateQualityDims();
 }
 
+function exportFormat(){
+  return el.exportPng && el.exportPng.checked ? 'png' : 'jpg';
+}
+
+function updateExportConfirmLabel(){
+  if (!el.exportConfirm) return;
+  el.exportConfirm.textContent = t(state.lang, exportFormat() === 'png' ? 'exportBtnPng' : 'exportBtnJpg');
+}
+
 function openExport(){
   updateQualityDims();
   selectQuality(100);
+  if (el.exportPng) el.exportPng.checked = localStorage.getItem('lut.exportPng') !== '0';
   if (el.exportBorder) el.exportBorder.checked = localStorage.getItem('lut.exportBorder') !== '0';
   if (el.exportVideo) el.exportVideo.checked = localStorage.getItem('lut.exportVideo') === '1';
+  updateExportConfirmLabel();
+  state.lastExport = null;
+  el.exportSheet.classList.remove('sharing');
+  if (el.exportDone) el.exportDone.hidden = true;
   el.exportSheet.hidden = false;
 }
 
@@ -3507,7 +3583,7 @@ function composePrint(photo, lang){
   const bottom = Math.max(52, Math.round(L * 0.15));
   const W = w + side * 2, H = h + top + bottom;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { alpha: false });
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
@@ -3547,12 +3623,25 @@ function composePrint(photo, lang){
   ctx.shadowOffsetY = L * 0.0015;
   ctx.drawImage(photo, side, top);
   ctx.restore();
+  // Paper-only clip: keep everything below (edge lines, gloss sheen) off the
+  // printed pixels so the photo stays a 1:1 copy of the rendered export.
+  const clipPaperBorder = () => {
+    ctx.beginPath();
+    ctx.rect(0, 0, W, top);
+    ctx.rect(0, top, side, h);
+    ctx.rect(side + w, top, W - side - w, h);
+    ctx.rect(0, top + h, W, bottom);
+    ctx.clip();
+  };
+  ctx.save();
+  clipPaperBorder();
   ctx.strokeStyle = 'rgba(255,255,255,.30)';
   ctx.lineWidth = Math.max(1, L * 0.0004);
   ctx.strokeRect(side + 0.5, top + 0.5, w - 1, h - 1);
   ctx.strokeStyle = 'rgba(25,20,14,.14)';
   ctx.lineWidth = Math.max(1, L * 0.0006);
   ctx.strokeRect(side - 0.5, top - 0.5, w + 1, h + 1);
+  ctx.restore();
 
   // Bottom caption: one quiet line — LUT name on the left, site URL on the
   // right. The LUT name is deliberately modest so dual-LUT names still fit.
@@ -3585,8 +3674,10 @@ function composePrint(photo, lang){
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   c._printLayout = { side, top, bottom, baseline, urlPx, urlX: W - side, urlWidth, urlText };
 
-  // A continuous, restrained glossy sheen over the whole sheet (photo + border).
+  // A continuous, restrained glossy sheen on the paper border only. It used to
+  // cover the photo too, which veiled blacks and lowered contrast in the export.
   ctx.save();
+  clipPaperBorder();
   ctx.globalCompositeOperation = 'screen';
   const sheen = ctx.createLinearGradient(0, 0, W * 0.82, H * 0.95);
   sheen.addColorStop(0, 'rgba(255,252,244,.20)');
@@ -4517,6 +4608,118 @@ function downloadExportBlob(blob, filename){
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+function exportMetaText(data){
+  const hasVideo = !!(data && data.videoBlob);
+  const ext = hasVideo ? (/mp4/i.test(data.videoMime || data.videoBlob.type || '') ? 'MP4' : 'WebM') : '';
+  const image = /png/i.test((data && (data.imageMime || data.imageBlob.type)) || '') ? 'PNG' : 'JPG';
+  return `${data.w}×${data.h} · ${image}${hasVideo ? ' + ' + ext : ''}`;
+}
+
+function shareCaptionFor(lang, lookName){
+  const url = 'https://lut.openanthropic.com';
+  if (lang === 'en'){
+    return `Graded with “${lookName}” in LUT ARCHIVE — local RAW editing with a photo-paper export. ${url}`;
+  }
+  return `用 LUT ARCHIVE 的「${lookName}」调了一张照片，本机显影 + 相纸边框导出。${url}`;
+}
+
+function showExportShare(data){
+  if (!el.exportDone || !el.exportSheet) return;
+  const lang = data.lang || state.lang;
+  el.exportDoneTitle.textContent = t(lang, 'exportDoneTitle');
+  el.exportDoneMeta.textContent = exportMetaText(data);
+  el.exportShareBtn.textContent = t(lang, 'shareBtn');
+  el.exportCopyBtn.textContent = t(lang, 'shareCopy');
+  el.exportShareNote.textContent = t(lang, 'shareNote');
+  el.exportDone.hidden = false;
+  el.exportSheet.classList.add('sharing');
+  el.exportSheet.hidden = false;
+}
+
+async function copyShareText(text){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err){ /* use legacy fallback */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (err){ return false; }
+}
+
+function exportShareFiles(data){
+  const files = [];
+  if (data.videoBlob){
+    const isMp4 = /mp4/i.test(data.videoMime || data.videoBlob.type || '');
+    const ext = isMp4 ? 'mp4' : 'webm';
+    const type = data.videoBlob.type || (isMp4 ? 'video/mp4' : 'video/webm');
+    files.push({ file: new File([data.videoBlob], `${data.base}.${ext}`, { type }), video: true });
+  }
+  const imageExt = data.imageExt || (/png/i.test(data.imageMime || data.imageBlob.type || '') ? 'png' : 'jpg');
+  const imageMime = data.imageMime || data.imageBlob.type || (imageExt === 'png' ? 'image/png' : 'image/jpeg');
+  files.push({ file: new File([data.imageBlob], `${data.base}.${imageExt}`, { type: imageMime }), video: false });
+  return files;
+}
+
+async function shareExport(){
+  const data = state.lastExport;
+  if (!data) return;
+  const lang = data.lang || state.lang;
+  const lookName = data.lookName || currentPrintLookName(lang);
+  const title = `LUT ARCHIVE · ${lookName}`;
+  const text = shareCaptionFor(lang, lookName);
+  const entries = exportShareFiles(data);
+  const imageFile = entries.find(e => !e.video).file;
+  const videoFile = entries.find(e => e.video)?.file || null;
+  const candidates = [];
+  if (videoFile) candidates.push([videoFile, imageFile]);
+  if (videoFile) candidates.push([videoFile]);
+  candidates.push([imageFile]);
+  let chosen = null;
+  if (typeof navigator.share === 'function'){
+    for (const files of candidates){
+      try {
+        if (typeof navigator.canShare === 'function' && navigator.canShare({ files })){ chosen = files; break; }
+        if (typeof navigator.canShare !== 'function'){ chosen = files; break; }
+      } catch (err){ /* try the next set */ }
+    }
+  }
+  if (chosen){
+    try {
+      await navigator.share({ files: chosen, title, text });
+      track('share', { via: 'native', video: videoFile ? 1 : 0 });
+      return;
+    } catch (err){
+      if (err && err.name === 'AbortError') return;
+      console.warn('native share failed', err);
+    }
+  }
+  const ok = await copyShareText(text);
+  toast(t(lang, ok ? 'shareCopied' : 'shareFailed'));
+  track('share', { via: 'copy', video: videoFile ? 1 : 0, ok: ok ? 1 : 0 });
+}
+
+async function copyExportCaption(){
+  const data = state.lastExport;
+  if (!data) return;
+  const lang = data.lang || state.lang;
+  const lookName = data.lookName || currentPrintLookName(lang);
+  const ok = await copyShareText(shareCaptionFor(lang, lookName));
+  toast(t(lang, ok ? 'captionCopied' : 'shareFailed'));
+  track('share', { via: 'copy-button', video: data.videoBlob ? 1 : 0, ok: ok ? 1 : 0 });
+}
+
 async function playExportAnimation(printCanvas, { recordVideo = false, intro = null, lang = state.lang } = {}){
   await loadPrintBackdropImage();
   return new Promise((resolve) => {
@@ -4663,7 +4866,8 @@ async function exportImage(quality){
           const rh = Math.max(1, Math.round(ch * scale));
           renderer.setLinearTile(tile, cw, ch);
           renderer.render(stack, adj, rw, rh, 'cover', null,
-            { x: nx0 / source.width, y: ny0 / source.height, w: cw / source.width, h: ch / source.height });
+            { x: nx0 / source.width, y: ny0 / source.height, w: cw / source.width, h: ch / source.height },
+            [tx, h - (ty + th)]);
           // Blit exactly the tile's interior: the crop→render scale is uniform,
           // so the sub-rectangle is a pure ratio (no reliance on fit rounding).
           const k = rw / cw;
@@ -4685,7 +4889,8 @@ async function exportImage(quality){
           );
           renderer.setSource({ kind: 'srgb', canvas: crop, width: tw, height: th });
           renderer.render(stack, adj, tw, th, 'cover', null,
-            { x: tx / w, y: ty / h, w: tw / w, h: th / h });
+            { x: tx / w, y: ty / h, w: tw / w, h: th / h },
+            [tx, h - (ty + th)]);
         }
         ctx.drawImage(renderer.canvas, tx, ty);
         done++;
@@ -4701,7 +4906,15 @@ async function exportImage(quality){
     const finalCanvas = withBorder ? composePrint(out, state.lang) : out;
     const fw = finalCanvas.width, fh = finalCanvas.height;
     busyUpdate({ step: 1, progress: 0.94, sub: `${fw} × ${fh}` });
-    const blob = await new Promise(r => finalCanvas.toBlob(r, 'image/jpeg', quality >= 100 ? 0.98 : quality >= 75 ? 0.95 : 0.9));
+    const lossless = exportFormat() === 'png';
+    const imageMime = lossless ? 'image/png' : 'image/jpeg';
+    const imageExt = lossless ? 'png' : 'jpg';
+    const blob = await new Promise(r => finalCanvas.toBlob(
+      r,
+      imageMime,
+      lossless ? undefined : (quality >= 100 ? 1.0 : quality >= 75 ? 0.95 : 0.9),
+    ));
+    if (!blob) throw new Error('encode failed');
     busyUpdate({ progress: 1 });
     busyHide();
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4721,13 +4934,27 @@ async function exportImage(quality){
     }
     const tag = state.noLook ? 'developed' : `${state.dual.enabled ? 'dual-' : ''}${state.look}`;
     const base = `lut-archive-${tag}-${quality}pct-${Date.now()}`;
-    downloadExportBlob(blob, `${base}.jpg`);
+    downloadExportBlob(blob, `${base}.${imageExt}`);
     if (videoResult && videoResult.videoBlob){
       const isMp4 = /mp4/i.test(videoResult.videoMime || videoResult.videoBlob.type || '');
       downloadExportBlob(videoResult.videoBlob, `${base}.${isMp4 ? 'mp4' : 'webm'}`);
     }
-    track('export', { w: fw, h: fh, q: quality, mb: Math.round((blob.size || 0) / 1048576), border: withBorder ? 1 : 0, video: videoResult && videoResult.videoBlob ? 1 : 0 });
+    const shareData = {
+      imageBlob: blob,
+      imageMime,
+      imageExt,
+      videoBlob: videoResult && videoResult.videoBlob ? videoResult.videoBlob : null,
+      videoMime: videoResult ? videoResult.videoMime : '',
+      base,
+      lang: state.lang,
+      lookName: currentPrintLookName(state.lang),
+      w: fw,
+      h: fh,
+    };
+    state.lastExport = shareData;
+    track('export', { w: fw, h: fh, q: quality, mb: Math.round((blob.size || 0) / 1048576), border: withBorder ? 1 : 0, video: shareData.videoBlob ? 1 : 0 });
     toast(`${t(state.lang, 'exportDone')} ${fw}×${fh} · ${(blob.size / 1024 / 1024).toFixed(1)} MB`);
+    showExportShare(shareData);
     render({ instant: true });
   } catch (err) {
     console.warn('export failed', err);
@@ -4763,47 +4990,78 @@ async function detectGeo(){
  */
 function bindSliderGesture(input){
   const row = input.closest('.dev-row') || input;
-  const valueAt = (clientX) => {
+  const trackValueAt = (clientX) => {
     const r = input.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width)));
     return Number(input.min) + (Number(input.max) - Number(input.min)) * ratio;
   };
-  const apply = (clientX) => {
-    const next = valueAt(clientX);
-    if (String(next) === input.value) return;
+  const setValue = (raw) => {
+    const next = Math.max(Number(input.min), Math.min(Number(input.max), raw));
     input.value = String(next); // the range clamps to min/max and snaps to step
     if (input.value === '') input.value = input.min;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   };
   let drag = null;
+  const end = (e) => {
+    if (!drag) return;
+    if (drag.captured && e && e.pointerId != null) {
+      try { row.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
+    }
+    drag = null;
+    row.classList.remove('dragging');
+  };
   row.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
+    if (e.button > 0 || e.target.closest('button')) return;
     const r = input.getBoundingClientRect();
-    if (e.clientY < r.top - 8 || e.clientY > r.bottom + 8) return;
-    drag = { x: e.clientX, y: e.clientY, active: e.pointerType === 'mouse' };
-    if (e.pointerType === 'mouse') {
-      e.preventDefault(); // no text selection while dragging the row
+    if (e.clientY < r.top - 10 || e.clientY > r.bottom + 10) return;
+    const insideX = e.clientX >= r.left - 2 && e.clientX <= r.right + 2;
+    drag = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startValue: Number(input.value),
+      rect: r,
+      insideTrack: insideX,
+      active: e.pointerType === 'mouse' && insideX,
+      captured: false,
+    };
+    if (drag.active) {
+      e.preventDefault();
+      try { row.setPointerCapture(e.pointerId); drag.captured = true; } catch (err) { /* ignore */ }
       input.focus({ preventScroll: true });
-      apply(e.clientX);
+      row.classList.add('dragging');
+      setValue(trackValueAt(e.clientX));
     }
   });
   row.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
     if (!drag.active) {
       if (Math.abs(dy) > 6 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; } // the panel scrolls
       if (Math.abs(dx) < 4) return;
       drag.active = true;
+      try { row.setPointerCapture(e.pointerId); drag.captured = true; } catch (err) { /* ignore */ }
+      input.focus({ preventScroll: true });
+      row.classList.add('dragging');
     }
     if (e.cancelable) e.preventDefault();
-    apply(e.clientX);
+    if (drag.insideTrack) {
+      setValue(trackValueAt(e.clientX));
+    } else {
+      // Starting on the label/value column is a relative drag, never a jump to
+      // 0 or max. The full track width equals the full slider range.
+      const range = Number(input.max) - Number(input.min);
+      setValue(drag.startValue + (dx / Math.max(1, drag.rect.width)) * range);
+    }
   });
-  const end = () => { drag = null; };
   row.addEventListener('pointerup', end);
   row.addEventListener('pointercancel', end);
-  row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') end(); });
+  row.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag?.captured) end(e); });
+  row.addEventListener('dblclick', (e) => {
+    if (e.target.closest('button')) return;
+    e.preventDefault();
+    resetDevelopValue(input.dataset.dev);
+  });
 }
-
 function bind(){
   window.addEventListener('resize', () => { sizeCanvases(); drawBase(); render({ instant: true }); updateQualityDims(); });
   el.photoBtn.addEventListener('click', () => { track('photo-pick', { via: 'button' }); el.fileInput.click(); });
@@ -4866,10 +5124,13 @@ function bind(){
     state.baseExposure = state.autoBright ? state.autoEV : 0;
     syncAutoBtn();
     syncDevUI();
-    drawBase();
     recalcNr();
     if (source?.cameraStats) fitCameraLookFromStats();
-    else render();
+    // fitCameraLookFromStats() renders only when the camera look is on; without
+    // this guard toggling AUTO with the look off left the AFTER layer stale.
+    if (!state.cameraLook || !state.cameraLookCurve) render({ instant: true });
+    drawBase();
+    toast(t(state.lang, state.autoBright ? 'autoBrightOn' : 'autoBrightOff'));
   });
   el.langBtn.addEventListener('click', () => {
     const next = state.lang === 'zh' ? 'en' : 'zh';
@@ -5051,6 +5312,10 @@ function bind(){
     if (!b) return;
     selectQuality(Number(b.dataset.quality));
   });
+  if (el.exportPng) el.exportPng.addEventListener('change', () => {
+    try { localStorage.setItem('lut.exportPng', el.exportPng.checked ? '1' : '0'); } catch (e) {}
+    updateExportConfirmLabel();
+  });
   if (el.exportBorder) el.exportBorder.addEventListener('change', () => {
     try { localStorage.setItem('lut.exportBorder', el.exportBorder.checked ? '1' : '0'); } catch (e) {}
   });
@@ -5062,6 +5327,8 @@ function bind(){
     el.exportSheet.hidden = true;
     await exportImage(q);
   });
+  if (el.exportShareBtn) el.exportShareBtn.addEventListener('click', shareExport);
+  if (el.exportCopyBtn) el.exportCopyBtn.addEventListener('click', copyExportCaption);
 
   // Long-press the photo to see the original (BEFORE); release to go back.
   // Compare is a photo gesture: starting it from a slider, the filmstrip or a
@@ -5328,7 +5595,10 @@ let cameraLookToken = 0;
 function fitCameraLookFromStats(){
   const camStats = source?.cameraStats;
   if (!camStats || !renderer) { clearCameraLook(); return; }
-  const base = measureTone({ size: 480, withNr: true });
+  // Fit against the RAW baseline exposure only: the user's exposure slider is
+  // an offset applied on top, and including it here made every AUTO toggle
+  // after an exposure edit re-fit the camera curve to a different exposure.
+  const base = measureTone({ size: 480, withNr: true, exposureOverride: state.baseExposure });
   if (!base) return;
   const ours = [base.p1, base.p5, base.p25, base.p50, base.p75, base.p95, base.p995];
   const curve = buildCameraLookCurve(ours, camStats.percentiles);
@@ -5343,9 +5613,9 @@ function fitCameraLookFromStats(){
   let sat = 1;
   renderer.setCameraLook(curve, { sat, wb: gains.wb });
   for (let pass = 0; pass < 3; pass++) {
-    const look = measureTone({ forceLook: true, size: 480, withNr: true });
+    const look = measureTone({ forceLook: true, size: 480, withNr: true, exposureOverride: state.baseExposure });
     if (!look || !(look.chroma > 1e-4) || !(camStats.chroma > 1e-4)) break;
-    const next = Math.max(0.60, Math.min(1.85, sat * (camStats.chroma / look.chroma)));
+    const next = Math.max(0.80, Math.min(1.50, sat * (camStats.chroma / look.chroma)));
     state.cameraFitDebug = { pass, sat, measured: look.chroma, target: camStats.chroma, next };
     if (Math.abs(next - sat) < 0.005) { sat = next; break; }
     sat = next;
@@ -5511,9 +5781,10 @@ function syncAutoBtn(){
   const ev = state.rawExposure || 0;
   el.autoBtn.hidden = !ev;
   el.autoBtn.classList.toggle('on', state.autoBright);
+  const autoHint = t(state.lang, 'autoBrightHint');
   el.autoBtn.title = ev
-    ? `${t(state.lang, 'autoBright')} · ${ev >= 0 ? '+' : ''}${ev.toFixed(1)} EV`
-    : t(state.lang, 'autoBright');
+    ? `${t(state.lang, 'autoBright')} · ${ev >= 0 ? '+' : ''}${ev.toFixed(1)} EV · ${autoHint}`
+    : `${t(state.lang, 'autoBright')} · ${autoHint}`;
 }
 
 async function loadRaw(file){

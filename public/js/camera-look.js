@@ -58,6 +58,10 @@ export function imageStats(rgba, width, height) {
   if (!rgba || rgba.length < n * 4) throw new RangeError('RGBA buffer smaller than width*height*4');
   const hist = new Uint32Array(256);
   let chromaSum = 0, chromaCount = 0, r = 0, g = 0, b = 0, rgbCount = 0;
+  // Near-neutral pixels (mid-luminance, low chroma) are the only reliable
+  // white-balance reference. A whole-frame mean follows the dominant colour of
+  // a sunset, forest or neon scene and turns neutral areas magenta/green.
+  let nR = 0, nG = 0, nB = 0, neutralCount = 0;
   // Per-luma-band chroma: cameras do not boost (or desaturate) every tone the
   // same way, so the saturation match happens per band instead of with one
   // whole-image ratio (which washed out some photos and oversaturated others).
@@ -75,6 +79,9 @@ export function imageStats(rgba, width, height) {
     }
     if (y > 12) {
       r += R; g += G; b += B; rgbCount++;
+    }
+    if (y > 24 && y < 235 && ch < 0.18) {
+      nR += R; nG += G; nB += B; neutralCount++;
     }
     bands[bandIndex(y)].n++;
     bands[bandIndex(y)].chroma += ch;
@@ -95,6 +102,10 @@ export function imageStats(rgba, width, height) {
     percentiles: LOOK_PERCENTILES.map(at),
     chroma: chromaCount ? chromaSum / chromaCount : 0,
     mean: rgbCount ? [r / rgbCount, g / rgbCount, b / rgbCount] : [0, 0, 0],
+    neutral: {
+      fraction: n ? neutralCount / n : 0,
+      mean: neutralCount ? [nR / neutralCount, nG / neutralCount, nB / neutralCount] : [0, 0, 0],
+    },
     hist,
     bands: bands.map((band) => ({
       n: band.n / n,
@@ -110,17 +121,30 @@ export function imageStats(rgba, width, height) {
  * are luminance-normalised so matching the tint does not also shift exposure.
  */
 export function cameraLookGains(renderStats, cameraStats) {
-  const sat = cameraStats.chroma > 0.02 && renderStats.chroma > 0.02
-    ? Math.max(0.85, Math.min(1.5, cameraStats.chroma / renderStats.chroma))
-    : 1;
-  const gains = [0, 1, 2].map((c) => {
-    const ours = Math.max(1, renderStats.mean[c]);
-    const theirs = Math.max(0, cameraStats.mean[c]);
-    return theirs / ours;
-  });
-  const wY = 0.2126 * gains[0] + 0.7152 * gains[1] + 0.0722 * gains[2];
-  const norm = wY > 1e-3 ? wY : 1;
-  return { sat, wb: gains.map((v) => Math.max(0.75, Math.min(1.35, v / norm))) };
+  let sat = 1;
+  if (cameraStats.chroma > 0.02 && renderStats.chroma > 0.02) {
+    const ratio = clamp(cameraStats.chroma / renderStats.chroma, 0.6, 1.8);
+    // Match only part of the camera JPEG's extra punch: LUT looks and the
+    // Presence sliders are applied after this stage, and a full-strength gain
+    // stacked three times was what turned saturated scenes neon.
+    sat = clamp(1 + (ratio - 1) * 0.75, 0.8, 1.5);
+  }
+  let wb = [1, 1, 1];
+  const ours = renderStats.neutral;
+  const theirs = cameraStats.neutral;
+  if (
+    ours && theirs &&
+    ours.fraction >= 0.015 && theirs.fraction >= 0.015 &&
+    ours.mean.every((v) => v > 4) && theirs.mean.every((v) => v > 4)
+  ) {
+    const gains = [0, 1, 2].map((c) => theirs.mean[c] / ours.mean[c]);
+    const wY = 0.2126 * gains[0] + 0.7152 * gains[1] + 0.0722 * gains[2];
+    const norm = wY > 1e-3 ? wY : 1;
+    // A confident neutral-grey fit still gets a bounded shift; scenes with no
+    // reliable neutral pixels (coloured lighting, sunsets) keep WB neutral.
+    wb = gains.map((v) => clamp(v / norm, 0.85, 1.18));
+  }
+  return { sat, wb };
 }
 
 /** Luminance percentiles (0–255) of RGBA pixel data. */

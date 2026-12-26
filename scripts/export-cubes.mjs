@@ -41,19 +41,47 @@ for (const look of LOOKS) {
     console.log('generated measured luts-src/' + look.id + '.cube');
     continue;
   }
+  const grid = new Float32Array(SIZE * SIZE * SIZE * 3);
+  for (let b = 0; b < SIZE; b++) {
+    for (let g = 0; g < SIZE; g++) {
+      for (let r = 0; r < SIZE; r++) {
+        const [cr, cg, cb] = gradeLook(grade, [r / (SIZE - 1), g / (SIZE - 1), b / (SIZE - 1)]);
+        const o = ((b * SIZE + g) * SIZE + r) * 3;
+        grid[o] = cr; grid[o + 1] = cg; grid[o + 2] = cb;
+      }
+    }
+  }
+  // One light 6-neighbour regularisation pass over interior nodes. The recipes
+  // contain nonlinear hue lobes and soft gamut limits; smoothing the 3D table
+  // removes isolated node-to-node acceleration (visible as faint colour contour
+  // lines in large defocused gradients) while preserving edges and endpoints.
+  const smooth = new Float32Array(grid.length);
+  const W = 0.25;
+  for (let b = 0; b < SIZE; b++) for (let g = 0; g < SIZE; g++) for (let r = 0; r < SIZE; r++) {
+    const o = ((b * SIZE + g) * SIZE + r) * 3;
+    if (r === 0 || r === SIZE - 1 || g === 0 || g === SIZE - 1 || b === 0 || b === SIZE - 1) {
+      smooth[o] = grid[o]; smooth[o + 1] = grid[o + 1]; smooth[o + 2] = grid[o + 2];
+      continue;
+    }
+    const nb = [
+      o - 3, o + 3,
+      o - SIZE * 3, o + SIZE * 3,
+      o - SIZE * SIZE * 3, o + SIZE * SIZE * 3,
+    ];
+    for (let c = 0; c < 3; c++) {
+      let sum = 0;
+      for (const n of nb) sum += grid[n + c];
+      smooth[o + c] = grid[o + c] * (1 - W) + (sum / 6) * W;
+    }
+  }
   const lines = [
     `TITLE "${look.name}"`,
     `LUT_3D_SIZE ${SIZE}`,
     'DOMAIN_MIN 0 0 0',
     'DOMAIN_MAX 1 1 1',
   ];
-  for (let b = 0; b < SIZE; b++) {
-    for (let g = 0; g < SIZE; g++) {
-      for (let r = 0; r < SIZE; r++) {
-        const [cr, cg, cb] = gradeLook(grade, [r / (SIZE - 1), g / (SIZE - 1), b / (SIZE - 1)]);
-        lines.push(`${fmt(cr)} ${fmt(cg)} ${fmt(cb)}`);
-      }
-    }
+  for (let i = 0; i < SIZE * SIZE * SIZE; i++) {
+    lines.push(`${fmt(smooth[i * 3])} ${fmt(smooth[i * 3 + 1])} ${fmt(smooth[i * 3 + 2])}`);
   }
   writeFileSync(join(OUT, `${look.id}.cube`), lines.join('\n') + '\n');
   console.log('wrote luts-src/' + look.id + '.cube');

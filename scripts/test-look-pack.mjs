@@ -157,5 +157,122 @@ for (const { look, index } of measured) {
     `black=${black.toFixed(0)} white=${white.toFixed(0)}`);
 }
 
+// ---- structural smoothness / gamut checks (all 64 looks) ------------------
+// A 3D LUT is a smooth mapping: steep S-curves, hue-lobe seams, hard clipping
+// or coarse quantisation show up as abrupt second differences or flat top
+// plates in smooth gradients. These synthetic ramps are the same diagnostics
+// used when investigating banded/blotchy transitions in defocused areas.
+{
+  const ramps = [
+    [[26, 89, 217], [230, 115, 26]],   // blue -> orange
+    [[26, 64, 204], [242, 230, 26]],   // blue -> yellow
+    [[230, 51, 38], [26, 179, 191]],   // red -> cyan
+  ];
+  let worstSd = { v: 0, id: '' }, worstStep = { v: 0, id: '' };
+  let worstHue = { v: 0, id: '' }, worstChroma = { v: 0, id: '' };
+  let worstGrid = { v: 0, id: '' }, worstHigh = { v: 0, id: '' };
+  const rgbHue = (c) => {
+    const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (d < 0.02) return null;
+    let h;
+    if (max === r) h = ((g - b) / d + 6) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    return (h / 6) * 360;
+  };
+  for (let i = 0; i < LOOKS.length; i++) {
+    const look = LOOKS[i];
+    const table = decodeLook(i);
+    // grid second difference (8-bit levels between adjacent nodes)
+    for (let axis = 0; axis < 3; axis++) {
+      for (let z = 0; z < edge; z++) for (let y = 0; y < edge; y++) for (let x = 0; x < edge; x++) {
+        const co = [x, y, z];
+        const p0 = co[axis];
+        if (p0 < 1 || p0 > edge - 2) continue;
+        const c0 = [...co], c1 = [...co], c2 = [...co];
+        c0[axis] = p0 - 1; c1[axis] = p0; c2[axis] = p0 + 1;
+        const a = at(table, c0[0], c0[1], c0[2]);
+        const b = at(table, c1[0], c1[1], c1[2]);
+        const c = at(table, c2[0], c2[1], c2[2]);
+        for (let ch = 0; ch < 3; ch++) {
+          const sd = Math.abs(c[ch] - 2 * b[ch] + a[ch]);
+          if (sd > worstGrid.v) worstGrid = { v: sd, id: look.id };
+        }
+      }
+    }
+    // top-end clipping fraction over the whole cube
+    let hi = 0;
+    for (let z = 0; z < edge; z++) for (let y = 0; y < edge; y++) for (let x = 0; x < edge; x++) {
+      const c = at(table, x, y, z);
+      if (c[0] === 255 || c[1] === 255 || c[2] === 255) hi++;
+    }
+    const hiFrac = hi / (edge ** 3) * 100;
+    if (hiFrac > worstHigh.v) worstHigh = { v: hiFrac, id: look.id };
+
+    for (const [from, to] of ramps) {
+      let prev = null, prevDiff = null;
+      for (let k = 0; k < 256; k++) {
+        const t = k / 255;
+        const r = from[0] + (to[0] - from[0]) * t;
+        const g = from[1] + (to[1] - from[1]) * t;
+        const b = from[2] + (to[2] - from[2]) * t;
+        const c = sample(table, r, g, b);
+        if (prev) {
+          for (let ch = 0; ch < 3; ch++) {
+            const d = c[ch] - prev[ch];
+            if (Math.abs(d) > worstStep.v) worstStep = { v: Math.abs(d), id: look.id };
+            if (prevDiff !== null) {
+              const sd = Math.abs(d - prevDiff[ch]);
+              if (sd > worstSd.v) worstSd = { v: sd, id: look.id };
+            }
+          }
+          const chroma0 = Math.max(...prev) - Math.min(...prev);
+          const chroma1 = Math.max(...c) - Math.min(...c);
+          const cj = Math.abs(chroma1 - chroma0);
+          if (cj > worstChroma.v) worstChroma = { v: cj, id: look.id };
+          prevDiff = [c[0] - prev[0], c[1] - prev[1], c[2] - prev[2]];
+        }
+        prev = c;
+      }
+    }
+    // hue wheel: constant lightness + saturation, full hue rotation
+    let prevHue = null;
+    for (let k = 0; k <= 360; k++) {
+      const h = (k % 360) / 360;
+      const q = 0.5 < 0.5 ? 0 : 0; // 0.5 lightness; compute HSL -> RGB
+      const s = 0.7, l = 0.5;
+      const qq = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const pp = 2 * l - qq;
+      const chan = (tt) => {
+        tt = ((tt % 1) + 1) % 1;
+        if (tt < 1 / 6) return pp + (qq - pp) * 6 * tt;
+        if (tt < 1 / 2) return qq;
+        if (tt < 2 / 3) return pp + (qq - pp) * (2 / 3 - tt) * 6;
+        return pp;
+      };
+      const inRgb = [chan(h + 1 / 3) * 255, chan(h) * 255, chan(h - 1 / 3) * 255];
+      const outRgb = sample(table, inRgb[0], inRgb[1], inRgb[2]);
+      const hueOut = rgbHue(outRgb);
+      if (hueOut !== null) {
+        if (prevHue !== null) {
+          let d = Math.abs(hueOut - prevHue);
+          if (d > 180) d = 360 - d;
+          if (d > worstHue.v) worstHue = { v: d, id: look.id };
+        }
+        prevHue = hueOut;
+      } else {
+        prevHue = null;
+      }
+    }
+  }
+  check('all looks: gradient adjacent step <= 6 levels', worstStep.v <= 6, `worst ${worstStep.v.toFixed(2)} (${worstStep.id})`);
+  check('all looks: gradient second difference <= 4 levels', worstSd.v <= 4, `worst ${worstSd.v.toFixed(2)} (${worstSd.id})`);
+  check('all looks: complementary gradients keep chroma step <= 8 levels', worstChroma.v <= 8, `worst ${worstChroma.v.toFixed(2)} (${worstChroma.id})`);
+  check('all looks: hue wheel stays continuous (<= 4 deg/step)', worstHue.v <= 4, `worst ${worstHue.v.toFixed(2)} (${worstHue.id})`);
+  check('all looks: 3D grid second difference <= 70 levels', worstGrid.v <= 70, `worst ${worstGrid.v.toFixed(1)} (${worstGrid.id})`);
+  check('all looks: no hard white clipping in cube (<= 2%)', worstHigh.v <= 2, `worst ${worstHigh.v.toFixed(2)}% (${worstHigh.id})`);
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

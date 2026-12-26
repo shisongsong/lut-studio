@@ -56,9 +56,11 @@ screenshot:
   landscape frame is lifted into the area above the bottom chrome instead of
   sitting low behind it. Drag-and-drop upload, EXIF orientation handled,
   full-resolution rendering.
-- **Export** — JPEG at 50 / 75 / 100% of the source long edge, full resolution
-  even past the GPU texture limit (rendered in tiles and stitched), quality
-  0.90 / 0.95 / 0.98.
+- **Export** — 50 / 75 / 100% of the source long edge, full resolution even past
+  the GPU texture limit (rendered in tiles and stitched). Lossless PNG is the
+  default; JPG is optional at quality 0.90 / 0.95 / 1.0. The photo-paper border
+  keeps its paper texture and gloss off the printed photo pixels, so a bordered
+  PNG is pixel-identical to the plain export inside the image.
 - **Categories and named thumbnails** — filter the strip by 电影 / 胶片 / 黑白 /
   冷暖 / 风格 / 复古 / 空气感 / 徕卡 / 哈苏, every thumbnail carries its look name.
 - **Import your own LUTs** — drop any `.cube` into the app: 3D LUTs
