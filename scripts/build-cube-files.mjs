@@ -6,7 +6,8 @@
 // which is generated at deploy time and git-ignored (53 MB of text does not
 // belong in git; the sources are already there).
 //
-// Skips files whose size already matches, so a deploy only uploads what changed.
+// Skips files whose content already matches, so a deploy only uploads what
+// changed. Size alone is not enough: two 33³ cubes have the same byte length.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,11 +28,12 @@ let reused = 0;
 for (const file of files) {
   const from = join(SRC, file);
   const to = join(OUT, file);
-  if (existsSync(to) && statSync(to).size === statSync(from).size) {
+  const next = readFileSync(from);
+  if (existsSync(to) && statSync(to).size === next.length && readFileSync(to).equals(next)) {
     reused++;
     continue;
   }
-  writeFileSync(to, readFileSync(from));
+  writeFileSync(to, next);
   copied++;
 }
 console.log(`download/cubes: ${files.length} cubes (${copied} copied, ${reused} unchanged)`);

@@ -1503,6 +1503,11 @@ async function route(request, env, ctx, url, path, versions) {
 
 export default {
   async fetch(request, env, ctx) {
+    return handleRequest(request, env, ctx);
+  },
+};
+
+async function handleRequest(request, env, ctx) {
     const blockedAnthropic = blockAnthropic(request);
     if (blockedAnthropic) return blockedAnthropic;
     const url = new URL(request.url);
@@ -1585,5 +1590,4 @@ export default {
     // walking into a 404 is exactly the signal the daily report needs.
     if (request.method === 'GET') ctx.waitUntil(logBotHit(env, request, path, response.status));
     return response;
-  },
-};
+}

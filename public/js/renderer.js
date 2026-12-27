@@ -667,7 +667,8 @@ void main() {
   // hue by applying the tone change as a luminance ratio.
   if (uHasCamLook == 1) {
     float Lc = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    float mapped = texture(uCamLook, vec2(clamp(Lc, 0.0, 1.0), 0.5)).r;
+    float camU = (clamp(Lc, 0.0, 1.0) * 255.0 + 0.5) / 256.0;
+    float mapped = texture(uCamLook, vec2(camU, 0.5)).r;
     c = Lc > 0.002 ? clamp(c * (mapped / Lc), 0.0, 1.0) : vec3(mapped);
     // Match the camera JPEG's warmth and saturation as well as its tone curve.
     // Scale all channels down together if a gain pushes past white, so clipping
@@ -812,7 +813,9 @@ export class LookRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0]));
-    // Camera-preview look curve (unit 7): 256x1 R8 display-luminance mapping.
+    // Camera-preview look curve (unit 7): 256x1 R16F display-luminance mapping.
+    // Kept in half floats so a smooth sky gradient does not inherit an 8-bit
+    // stair-step from the fitted camera curve before the LUT amplifies it.
     this.camLookTex = gl.createTexture();
     this.hasCamLook = false;
     gl.activeTexture(gl.TEXTURE7);
@@ -822,7 +825,7 @@ export class LookRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0]));
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(this.uniform.uGuide, 5);
     gl.uniform1i(this.uniform.uLocalMap, 6);
@@ -985,10 +988,12 @@ export class LookRenderer {
     this.camSatBands = Array.isArray(satBands) && satBands.length === 4
       ? satBands.map((v) => Math.max(0.4, Math.min(2.6, Number(v) || 1)))
       : null;
+    const floats = new Float32Array(256);
+    for (let i = 0; i < 256; i++) floats[i] = Math.max(0, Math.min(1, curve[i] / 255));
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, this.camLookTex);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 1, 0, gl.RED, gl.UNSIGNED_BYTE, curve);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 256, 1, 0, gl.RED, gl.FLOAT, floats);
     gl.activeTexture(gl.TEXTURE0);
     this.hasCamLook = true;
   }
@@ -1020,7 +1025,13 @@ export class LookRenderer {
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA, parsed.size, parsed.size, parsed.size, 0, gl.RGBA, gl.UNSIGNED_BYTE, parsed.data);
+    // Upload the 33³ table as RGBA16F rather than normalized 8-bit: GPUs often
+    // filter 8-bit 3D textures with coarse sub-texel precision, which leaves
+    // faint contour bands in defocused colour transitions after a steep look.
+    const src = parsed.data;
+    const floats = new Float32Array(src.length);
+    for (let i = 0; i < src.length; i++) floats[i] = src[i] / 255;
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, parsed.size, parsed.size, parsed.size, 0, gl.RGBA, gl.FLOAT, floats);
     gl.bindTexture(gl.TEXTURE_3D, null);
     this.lutTex.set(id, tex);
     return tex;

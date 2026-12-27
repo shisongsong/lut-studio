@@ -14,7 +14,7 @@ What it does
 - Input profiles sRGB / F-Log / F-Log2 / V-Log re-encode the image before a log LUT runs, so vendor LUTs land close to what they were built for.
 - Export is JPEG at 50/75/100 % of the source long edge, rendered from the 16-bit linear frame in tiles so full resolution works past the GPU texture limit.
 - No photo upload and no server-side rendering. The editor needs no login; downloading .cube files requires a free email account. First-party analytics are cookieless, and there are no third-party tracking scripts.
-- Preview is capped at 4096 px on the long edge; the full-resolution frame stays in memory for export. A 26 MP NEF decodes to a 5568×3712 linear frame in about 1.2 s on a recent laptop.
+- Preview is capped at 4096 px on the long edge; the full-resolution frame stays in memory for export. A 26 MP NEF decodes to a 5568×3712 linear frame in about 0.8 s on a recent laptop.
 
 
 How RAW processing works

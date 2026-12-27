@@ -81,22 +81,31 @@ screenshot:
   treated as sRGB, so vendor LUTs are close but not byte-exact.
 - **RAW uploads are really developed** — NEF/CR2/CR3/ARW/DNG/RAF… go through
   [flashraw](https://github.com/ybouane/flashraw) compiled to WebAssembly (vendored
-  under `public/vendor/flashraw`, ~3.4 MB, fetched only when a RAW is actually
-  opened). Unpacking, AHD demosaicing, camera white balance and the camera colour
-  matrix run in a Web Worker on your machine, and the result is decoded **at 16
-  bit with an extended white point** (4 stops of scene headroom) and re-encoded
-  as scene-linear half floats for the GPU. That headroom is what makes the
-  Highlights slider behave like a raw processor instead of a JPEG editor: the
-  shader compresses real above-white sensor data back into visible gradation
-  instead of clipping it. The worker also builds the GPU preview (4096 px long
-  edge), the adaptive-tone guide and the auto exposure from the linear frame; the
-  full-resolution frame stays in memory so a 100% export is rendered from real
-  sensor data, tile by tile. A 26 MP Nikon Z50 II NEF becomes a 5568×3712 linear
-  frame in ~1.2 s. This includes Nikon's **HE/HE\*** (TicoRAW) compression, which
-  most open-source RAW tools still cannot read. If a file cannot be unpacked at all, the
-  app falls back to the camera JPEG embedded in it — including 45 MP-class frames
-  that the current decoder returns truncated, which are detected and swapped for
-  the full-resolution JPEG inside the RAW instead of showing a half-black photo.
+  under `public/vendor/flashraw`, ~3.5 MB for the SIMD/threads build, fetched only
+  when a RAW is actually opened). Unpacking, AHD demosaicing, camera white balance
+  and the camera colour matrix run in a Web Worker on your machine, developing
+  **directly to scene-linear half floats** (`linear-rgb-f16`) so highlight headroom
+  survives without a second JS pass through an 8/16-bit sRGB curve. The worker
+  runs the single-threaded SIMD WASM decoder (the threaded build is kept off
+  until its worker startup has a bounded probe and a guaranteed SIMD retry —
+  enabling it unconditionally made first opens on slow links wait past the
+  timeout and fall back to the embedded JPEG). That headroom is what makes the Highlights slider behave like a raw processor instead
+  of a JPEG editor: the shader compresses real above-white sensor data back into
+  visible gradation instead of clipping it. The worker applies EXIF orientation and
+  builds the GPU preview (2560 px long edge on desktop, 1920 px on phones), the adaptive-tone guide and the auto
+  exposure from the linear frame; the full-resolution frame stays in memory so a
+  100% export is rendered from real sensor data, tile by tile. The buffer is
+  transferred (not copied), the embedded camera JPEG's statistics are computed in
+  the worker in a follow-up message, and jobs are serialised in the worker queue so
+  a future batch cannot overlap large decode buffers. A 26 MP Nikon Z50 II NEF
+  becomes a 3712×5568 linear frame in ~0.8 s on a recent laptop. This includes
+  Nikon's **HE/HE\*** (TicoRAW) compression, which most open-source RAW tools
+  still cannot read. If a file cannot be unpacked, the worker hands back the
+  embedded camera JPEG bytes (parsed by flashraw, with orientation applied) so the
+  app can fall back without scanning the entire file on the main thread; the
+  truncation guard is limited to the wide 6000 px+ frames that the current decoder
+  still returns partially zeroed, so a normal night frame with a black bottom is
+  not falsely rejected.
   RAW files also get an automatic exposure computed in the **scene domain** (the
   95th percentile is placed near sensor white and the midtones are not pushed
   past ~0.39 of white, so a dim interior comes out lit instead of moody: +3–4 EV
@@ -213,7 +222,7 @@ screenshot:
   as a dormant tone refinement (weight 0), not an invented sharpening control.
   Auto Tone is a percentile placement heuristic plus a measured solver; it does
   not claim to reproduce Lightroom's Auto algorithm.
-- **Native-resolution zoom** — the GPU preview is capped at 4096 px on the long
+- **Native-resolution zoom** — the GPU preview is capped at 2560 px (1920 on phones) on the long
   edge, so past ~110 % zoom the screen would be showing an upscaled preview,
   which is what made a 570 % view look soft next to Lightroom. When the visible
   area needs more resolution than the preview has, the viewer crops that area out

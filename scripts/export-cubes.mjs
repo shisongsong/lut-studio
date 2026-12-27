@@ -51,29 +51,35 @@ for (const look of LOOKS) {
       }
     }
   }
-  // One light 6-neighbour regularisation pass over interior nodes. The recipes
-  // contain nonlinear hue lobes and soft gamut limits; smoothing the 3D table
-  // removes isolated node-to-node acceleration (visible as faint colour contour
+  // Three light 6-neighbour regularisation passes over interior nodes. The
+  // recipes contain nonlinear hue lobes and soft gamut limits; smoothing the 3D
+  // table removes node-to-node acceleration (visible as faint colour contour
   // lines in large defocused gradients) while preserving edges and endpoints.
-  const smooth = new Float32Array(grid.length);
-  const W = 0.25;
-  for (let b = 0; b < SIZE; b++) for (let g = 0; g < SIZE; g++) for (let r = 0; r < SIZE; r++) {
-    const o = ((b * SIZE + g) * SIZE + r) * 3;
-    if (r === 0 || r === SIZE - 1 || g === 0 || g === SIZE - 1 || b === 0 || b === SIZE - 1) {
-      smooth[o] = grid[o]; smooth[o + 1] = grid[o + 1]; smooth[o + 2] = grid[o + 2];
-      continue;
+  // Endpoints stay pinned so white/black behaviour is untouched.
+  let gridCur = grid;
+  const W = 0.30;
+  for (let pass = 0; pass < 3; pass++) {
+    const next = new Float32Array(gridCur.length);
+    for (let b = 0; b < SIZE; b++) for (let g = 0; g < SIZE; g++) for (let r = 0; r < SIZE; r++) {
+      const o = ((b * SIZE + g) * SIZE + r) * 3;
+      if (r === 0 || r === SIZE - 1 || g === 0 || g === SIZE - 1 || b === 0 || b === SIZE - 1) {
+        next[o] = gridCur[o]; next[o + 1] = gridCur[o + 1]; next[o + 2] = gridCur[o + 2];
+        continue;
+      }
+      const nb = [
+        o - 3, o + 3,
+        o - SIZE * 3, o + SIZE * 3,
+        o - SIZE * SIZE * 3, o + SIZE * SIZE * 3,
+      ];
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (const n of nb) sum += gridCur[n + c];
+        next[o + c] = gridCur[o + c] * (1 - W) + (sum / 6) * W;
+      }
     }
-    const nb = [
-      o - 3, o + 3,
-      o - SIZE * 3, o + SIZE * 3,
-      o - SIZE * SIZE * 3, o + SIZE * SIZE * 3,
-    ];
-    for (let c = 0; c < 3; c++) {
-      let sum = 0;
-      for (const n of nb) sum += grid[n + c];
-      smooth[o + c] = grid[o + c] * (1 - W) + (sum / 6) * W;
-    }
+    gridCur = next;
   }
+  const smooth = gridCur;
   const lines = [
     `TITLE "${look.name}"`,
     `LUT_3D_SIZE ${SIZE}`,

@@ -43,7 +43,7 @@ Repo root: `/Volumes/huanyin/Workstation/x-media/lut-studio`
 - **Auto exposure** (RAW only): scene-domain anchors — 95th percentile near
   sensor white, midtones kept below ~0.39 of white. `AUTO` in the toolbar turns
   it off.
-- **Performance**: a 26 MP NEF becomes a 5568×3712 linear frame in ~1.2 s on a
+- **Performance**: a 26 MP NEF becomes a 5568×3712 linear frame in ~0.8 s on a
   recent laptop. Preview is capped at 4096 px on the long edge; the
   full-resolution frame stays in memory and export renders it in tiles.
 - **Export**: JPEG at 50 / 75 / 100 % of the source long edge (quality 0.90 /
