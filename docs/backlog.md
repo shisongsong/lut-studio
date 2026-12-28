@@ -406,8 +406,19 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-25)
+## Watch (current as of 2026-12-28)
 
+- **Weekly 2026-12-28:** week 12-22 → 12-28 = **3 062 PV / 773 UV** (−22 % PV,
+  −18 % UV vs 3 924 / 948, which contained the gate launch). First full week
+  behind the login gate: **231 accounts**, 1 204 downloads — 607 of them from one
+  account on 12-25, so **597 real**. Event funnel 7d: `download_click` 246 →
+  `account_register` 200 (81 %) → `pack_downloaded` 171 → `look_downloaded` 84.
+  Sources: direct 2 283, **google.com 439**, cn.bing.com 233, github.com 29.
+  Crawl: perplexitybot 168 paths (new), bingbot 116, googlebot 108, **gptbot 7**
+  (down from 164 — workers_dev off + robots Allow, so only the Cloudflare gate
+  hits it). Full report `docs/research/weekly-2026-12-28.md`. WIP: a LUT
+  retuning is in the working tree (uncommitted, not deployed at review time) —
+  check before the next deploy.
 - **One account downloaded the pack 607 times in a minute (2026-12-25) — the
   download limit is gone and the daily total is now meaningless without a
   concentration check.** Account `3286585391@qq.com` was created 08:24 and made
