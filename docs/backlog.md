@@ -406,8 +406,18 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-28)
+## Watch (current as of 2026-12-29)
 
+- **Run `node scripts/prod-health.mjs` after every deploy (added 2026-12-29).**
+  One command checks the pages, `/login`, `/api/stats`, the anonymous download
+  gate (302) and — the point of it — the **download assets via HEAD**
+  (`/download/lut-archive-64-luts.zip` and a cube must be 200). HEAD is not
+  gated, so it answers 200/404 for the real asset even though an anonymous GET
+  only ever shows the 302 to `/login`; the 12-23/24 outage would have been caught
+  by this in one second. It also prints the GPTBot → `/llms.txt` status (403
+  today, informational). Exit code is non-zero on failure, so it can gate a
+  deploy script. Not wired into `predeploy` (the deploy may be the thing you are
+  checking); run it right after.
 - **Weekly 2026-12-28:** week 12-22 → 12-28 = **3 062 PV / 773 UV** (−22 % PV,
   −18 % UV vs 3 924 / 948, which contained the gate launch). First full week
   behind the login gate: **231 accounts**, 1 204 downloads — 607 of them from one
