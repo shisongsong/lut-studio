@@ -168,7 +168,7 @@ for (const { look, index } of measured) {
     [[26, 64, 204], [242, 230, 26]],   // blue -> yellow
     [[230, 51, 38], [26, 179, 191]],   // red -> cyan
   ];
-  let worstSd = { v: 0, id: '' }, worstStep = { v: 0, id: '' };
+  let worstSd = { v: 0, id: '' }, worstStep = { v: 0, id: '' }, worstMid = { v: 0, id: '', mid: 0 };
   let worstHue = { v: 0, id: '' }, worstChroma = { v: 0, id: '' };
   let worstGrid = { v: 0, id: '' }, worstHigh = { v: 0, id: '' };
   const rgbHue = (c) => {
@@ -209,6 +209,9 @@ for (const { look, index } of measured) {
     }
     const hiFrac = hi / (edge ** 3) * 100;
     if (hiFrac > worstHigh.v) worstHigh = { v: hiFrac, id: look.id };
+    const mid = luma(sample(table, 128, 128, 128));
+    const midDev = Math.abs(mid - 128);
+    if (midDev > worstMid.v) worstMid = { v: midDev, id: look.id, mid };
 
     for (const [from, to] of ramps) {
       let prev = null, prevDiff = null;
@@ -272,6 +275,7 @@ for (const { look, index } of measured) {
   check('all looks: hue wheel stays continuous (<= 4 deg/step)', worstHue.v <= 4, `worst ${worstHue.v.toFixed(2)} (${worstHue.id})`);
   check('all looks: 3D grid second difference <= 70 levels', worstGrid.v <= 70, `worst ${worstGrid.v.toFixed(1)} (${worstGrid.id})`);
   check('all looks: no hard white clipping in cube (<= 2%)', worstHigh.v <= 2, `worst ${worstHigh.v.toFixed(2)}% (${worstHigh.id})`);
+  check('all looks: neutral 128 grey stays within 100..156', worstMid.mid >= 100 && worstMid.mid <= 156, `worst ${worstMid.mid.toFixed(1)} (${worstMid.id})`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

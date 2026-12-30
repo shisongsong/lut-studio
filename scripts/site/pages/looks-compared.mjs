@@ -65,7 +65,7 @@ ${grid('zh')}
 <h3>柯达 Portra 400 / Portra 160 / Gold 200</h3>
 <p>Portra 400 是这三支里最"暖而稳"的：红通道略抬、蓝通道略收，红色只在本来就偏红的区域加深，肤色附近的橙色被单独按住，所以人不会滑向橙黄。Portra 160 更中性、更干净，暖度更低，红色没有额外强调，整体像"少一点性格"的 400。Gold 200 则是明显更强的金黄色调、更软的高光——它本来就不打算中性。</p>
 <h3>徕卡经典 / 徕卡现代</h3>
-<p>两支都是从真实 Leica Q3 参考照片拟合出来的，方向却不一样。经典把中间调抬得更多（128 灰到约 188）、高光偏暖（b* +5…+7）、对比略陡；现代更克制（128 灰约 168）、对比反而比中性还平（斜率约 0.93）、高光略冷，更接近"干净的自然显影"。</p>
+<p>两支都是从真实 Leica Q3 参考照片拟合出来的，方向却不一样。两支都已按灰色轴归一曝光：经典中间调略暖（128 灰约 132, 127, 119）、高光偏暖（b* +5…+7）；现代更中性偏冷（128 灰约 126, 129, 128）、对比接近中性、高光略冷，更接近"干净的自然显影"。</p>
 <h3>富士 Provia 100F / Pro 400H</h3>
 <p>Provia 是"校正型"的：只动一点蓝，阴影轻微偏冷（32 灰 b* −2.4），对比略陡（斜率 1.10），颜色更实。Pro 400H 靠错色造氛围：阴影是薄荷绿（128 灰 a* −2.6）、高光补一点粉、对比低（1.04），配方饱和度反而收到 0.95。拍雪景、白墙这类中性大面积时，两支的区别一眼就能看出来。</p>
 <h3>柯达 Tri-X 400 / 富士 Acros 100</h3>
@@ -107,7 +107,7 @@ ${grid('en')}
 <h3>Kodak Portra 400 / Portra 160 / Gold 200</h3>
 <p>Portra 400 is the warm, steady one: red lifted slightly, blue pulled down, and red deepened only where the image already runs warm while the orange band around skin is held back. Portra 160 is the cleaner, more neutral sibling — less warmth, no red accent. Gold 200 is deliberately further out: a stronger gold cast and softer highlights; it never tries to be neutral.</p>
 <h3>Leica Classic / Leica Modern</h3>
-<p>Both are fitted from real Leica Q3 reference pairs, but they pull in different directions. Classic lifts the mid-tones much further (a 128 grey lands near 188), warms the highlights (b* +5…+7) and is slightly steeper. Modern is more restrained (128 grey near 168), its contrast is actually flatter than neutral (slope about 0.93) and its highlights stay a touch cool — closer to a clean natural render.</p>
+<p>Both are fitted from real Leica Q3 reference pairs, but they pull in different directions. Both are now exposure-normalised along the grey axis: Classic has slightly warmer mid-tones (128 grey near 132, 127, 119) and warmer highlights (b* +5…+7); Modern stays neutral and cool (128 grey near 126, 129, 128), with near-neutral contrast and a slightly cool highlight — closer to a clean natural render.</p>
 <h3>Fujifilm Provia 100F / Pro 400H</h3>
 <p>Provia is the corrective one: it nudges blue, cools the shadows slightly (32 grey b* −2.4), steepens contrast a little (slope 1.10) and keeps colour solid. Pro 400H builds its mood from a split: mint-green shadows (128 grey a* −2.6), a faint pink highlight, low contrast (1.04) and saturation pulled back to 0.95. On snow or a white wall the two are impossible to confuse.</p>
 <h3>Kodak Tri-X 400 / Fujifilm Acros 100</h3>

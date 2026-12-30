@@ -148,7 +148,7 @@ function hueLobe(h, center, width) {
  * Apply a hue-selective colour character on top of the per-channel curve.
  *
  * @param {number[]} rgb gamma-space 0..1
- * @param {{shifts?: Array<{h:number,w:number,dh?:number,ds?:number,dl?:number}>,
+ * @param {{shifts?: Array<{h:number,w:number,dh?:number,ds?:number}>,
  *          vib?: number, split?: {sh:number[],hi:number[]}, protectSkin?: boolean}} color
  */
 export function applyColor(rgb, color) {
@@ -165,9 +165,10 @@ export function applyColor(rgb, color) {
   if (color.shifts && color.shifts.length) {
     let [h, s, l] = rgb2hsl(r, g, b);
     // Hue is ill-defined on near-neutral pixels: a tiny channel difference can
-    // swing h across the whole wheel. Hue-selective lightness/saturation moves
-    // (e.g. ETERNA's blue -0.10 l) must fade out as saturation approaches zero,
-    // otherwise a smooth grey gradient gets a dark/blue notch at the seam.
+    // swing h across the whole wheel. Hue-selective saturation moves must fade
+    // out as saturation approaches zero, otherwise a smooth grey gradient gets
+    // a notch at the seam. The hue stage is luma-preserving: tone comes from the
+    // per-look recipe and shared finish, never from a hue-dependent luma shift.
     const sw = clamp01((s - 0.03) / 0.13);
     const satGate = sw * sw * (3 - 2 * sw);
     for (const sh of color.shifts) {
@@ -175,7 +176,6 @@ export function applyColor(rgb, color) {
       if (!k) continue;
       if (sh.dh) h = (h + sh.dh * k + 1) % 1;
       if (sh.ds) s = clamp01(s * (1 + (sh.ds - 1) * k));
-      if (sh.dl) l = clamp01(l + sh.dl * k);
     }
     if (color.protectSkin) {
       // Keep the orange band from drifting and from over-saturating. Unwrap
@@ -250,15 +250,15 @@ export function gradeLook(look, rgb) {
 const C = {
   // Fuji ETERNA: greens and cyans pulled down and cooled, blues dense, skin
   // untouched, gentle warm highlights. Measured against the real cube, the
-  // character is "cool hues darker and denser, warm hues left alone".
+  // character is "cool hues denser, warm hues left alone".
   eterna: {
     shifts: [
-      { h: 0.30, w: 0.16, ds: 0.90, dl: -0.06 },
-      { h: 0.50, w: 0.15, ds: 0.95, dl: -0.07 },
-      { h: 0.66, w: 0.14, ds: 1.10, dl: -0.09, dh: -0.010 },
-      // The reference pushes violet toward magenta and darkens it: that is what
-      // gives a film sky its dense, slightly purple blue instead of a flat one.
-      { h: 0.75, w: 0.13, dh: 0.075, dl: -0.10 },
+      { h: 0.30, w: 0.16, ds: 0.90 },
+      { h: 0.50, w: 0.15, ds: 0.95 },
+      { h: 0.66, w: 0.14, ds: 1.10, dh: -0.010 },
+      // The reference pushes violet toward magenta: that is what gives a film
+      // sky its dense, slightly purple blue instead of a flat one.
+      { h: 0.75, w: 0.13, dh: 0.075 },
       { h: 0.88, w: 0.10, dh: 0.050, ds: 1.15 },
     ],
     vib: 1.02, protectSkin: true,
@@ -267,10 +267,10 @@ const C = {
   // Fuji Classic Chrome: desaturated foliage, deeper reds, blues pulled to cyan.
   classicChrome: {
     shifts: [
-      { h: 0.33, w: 0.14, ds: 0.80, dl: -0.04 },
-      { h: 0.50, w: 0.12, ds: 0.95, dl: -0.06 },
-      { h: 0.63, w: 0.14, ds: 1.00, dh: 0.012, dl: -0.05 },
-      { h: 0.99, w: 0.10, ds: 1.00, dl: -0.010 },
+      { h: 0.33, w: 0.14, ds: 0.80 },
+      { h: 0.50, w: 0.12, ds: 0.95 },
+      { h: 0.63, w: 0.14, ds: 1.00, dh: 0.012 },
+      { h: 0.99, w: 0.10, ds: 1.00 },
     ],
     vib: 1.00, protectSkin: true,
     split: { sh: [0.004, 0.005, 0.010], hi: [0.008, 0.004, -0.004] },
@@ -292,7 +292,7 @@ const C = {
   },
   tealOrange: {
     shifts: [
-      { h: 0.55, w: 0.14, dh: -0.018, ds: 1.05, dl: -0.05 },
+      { h: 0.55, w: 0.14, dh: -0.018, ds: 1.05 },
       { h: 0.06, w: 0.09, ds: 1.08 },
     ],
     vib: 1.02, protectSkin: true,
@@ -308,7 +308,7 @@ const C = {
       // Blue/sky: restoring the old teal lobe. When the previous fix dropped
       // cool-side saturation, the sky went cyan (hue +9.5°) and lost ~23%
       // saturation against the reference; this lobe is what kept it deep blue.
-      { h: 0.545, w: 0.15, dh: -0.018, ds: 1.06, dl: -0.05 },
+      { h: 0.545, w: 0.15, dh: -0.018, ds: 1.06 },
       // Skin: the reason the previous fix existed — rotate back toward red and
       // hold the red saturation instead of drifting yellow.
       { h: 0.075, w: 0.105, dh: -0.014, ds: 0.94 },
@@ -319,7 +319,7 @@ const C = {
   },
   leica: {
     shifts: [
-      { h: 0.33, w: 0.12, ds: 1.08, dl: -0.03 },
+      { h: 0.33, w: 0.12, ds: 1.08 },
       { h: 0.62, w: 0.12, ds: 1.08 },
     ],
     vib: 1.10, protectSkin: true,
@@ -333,7 +333,7 @@ const C = {
   },
   vintage: {
     shifts: [
-      { h: 0.33, w: 0.15, ds: 0.88, dl: -0.03 },
+      { h: 0.33, w: 0.15, ds: 0.88 },
       { h: 0.60, w: 0.14, ds: 0.92 },
     ],
     vib: 0.95, protectSkin: true,
@@ -349,7 +349,7 @@ const C = {
   },
   cool: {
     shifts: [
-      { h: 0.58, w: 0.14, ds: 1.06, dh: -0.006, dl: -0.04 },
+      { h: 0.58, w: 0.14, ds: 1.06, dh: -0.006 },
       { h: 0.33, w: 0.12, ds: 0.96 },
     ],
     vib: 1.02,
@@ -357,8 +357,8 @@ const C = {
   },
   noir: {
     shifts: [
-      { h: 0.33, w: 0.16, ds: 0.70, dl: -0.04 },
-      { h: 0.58, w: 0.16, ds: 0.92, dl: -0.05 },
+      { h: 0.33, w: 0.16, ds: 0.70 },
+      { h: 0.58, w: 0.16, ds: 0.92 },
       { h: 0.06, w: 0.10, ds: 0.92 },
     ],
     vib: 0.90, protectSkin: true,
@@ -375,15 +375,15 @@ const C = {
   },
   greenNeg: {
     shifts: [
-      { h: 0.30, w: 0.16, ds: 0.95, dh: 0.012, dl: -0.03 },
-      { h: 0.55, w: 0.14, ds: 0.92, dl: -0.05 },
+      { h: 0.30, w: 0.16, ds: 0.95, dh: 0.012 },
+      { h: 0.55, w: 0.14, ds: 0.92 },
     ],
     vib: 0.98, protectSkin: true,
     split: { sh: [-0.004, 0.012, 0.002], hi: [0.010, 0.006, -0.006] },
   },
   tungsten: {
     shifts: [
-      { h: 0.62, w: 0.13, ds: 1.08, dl: -0.03 },
+      { h: 0.62, w: 0.13, ds: 1.08 },
       { h: 0.33, w: 0.13, ds: 0.96 },
     ],
     vib: 1.04, protectSkin: true,

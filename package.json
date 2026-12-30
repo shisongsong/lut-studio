@@ -26,7 +26,7 @@
     "db:schema": "npx wrangler d1 execute lut-studio-db --remote --file scripts/analytics-schema.sql",
     "build:versions": "node scripts/build-versions.mjs",
     "build:previews": "node scripts/build-look-previews.mjs",
-    "test": "npm run test:tone && npm run test:looks",
+    "test": "npm run test:tone && npm run test:looks && node scripts/test-versions.mjs",
     "export:cubes": "node scripts/export-cubes.mjs",
     "build:luts": "node scripts/build-luts.mjs",
     "build:zip": "node scripts/build-cube-zip.mjs",

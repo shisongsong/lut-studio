@@ -91,7 +91,7 @@
       "name": "Why did it change from the previous version?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The old version was a hand-written curve with a darker, amber cast; this version is fitted from three same-shot Leica Q3 reference pairs (in-camera Classic JPEG against the Lightroom neutral export of the same DNG): mean ΔE00 is 3.2 on the pairs, versus 9.8 for the old hand-written recipe and 8.0 for doing nothing. The measured cube genuinely lifts mid-tones, so it looks brighter and softer than the old preview; the article image was mistakenly showing the old render and was corrected to the current measured render on 2026-12-17."
+        "text": "The previous version fitted three same-shot Leica Q3 reference pairs, but also baked in the exposure difference of the reference photos: a 128 grey was lifted to about 188, which washed out normal photos. This build normalises the grey axis for exposure while keeping the hue/saturation character, bringing a 128 grey back to about (132, 127, 119) with the warm highlight retained."
       }
     },
     {
@@ -371,11 +371,11 @@ a.rank-name:hover{color:var(--accent)}
 </div>
 <p class="dl-service-line">Need a bespoke look or commercial grading?<a href="/services" data-track="service_click">Send a brief →</a></p>
 <h2 id="what">What Leica Classic is</h2>
-<p>This one is not a hand-written curve: it was fitted pixel-by-pixel from real Leica Q3 “Leica Classic” JPEGs against untouched RAW exports of the same shots. Mid-tones are lifted hard (a 128 grey lands near 186), shadows stay neutral while highlights turn warm (b* about +6), contrast is slightly steeper than neutral (about 1.2×), and saturation stays gentle — there is no heavy amber wash. Neither black nor white is crushed (white lands around 240), so high-contrast scenes keep their headroom.</p>
+<p>This one is not a hand-written curve: it was fitted pixel-by-pixel from real Leica Q3 “Leica Classic” JPEGs against untouched RAW exports of the same shots. The build now removes the reference exposure offset along the grey axis: a 128 grey lands near (132, 127, 119), shadows stay near neutral, highlights turn warm (b* about +6), contrast is close to neutral, the white point rolls off softly near 242, and saturation stays gentle — there is no heavy amber wash.</p>
 <h2 id="use">What it suits</h2>
 <ul><li>Street and old-town scenes in late warm light</li><li>Flat or indoor light that needs its mid-tones opened up</li><li>Documentary and portraits where skin and reds share the frame</li></ul>
 <h2 id="near">How it differs from its two nearest looks</h2>
-<p>Against Leica Modern this one lifts mid-tones further, warms the highlights and adds more contrast; against Leica CCD it stays clear of the magenta shadow cast and works as a bright, warm-highlight grade instead.</p>
+<p>Against Leica Modern this one has slightly warmer mid-tones (128 grey near 132, 127, 119) and clearly warmer highlights; Modern is more neutral and cool (128 grey near 126, 129, 128). Against Leica CCD it stays clear of the magenta shadow cast and works as a warm-highlight grade instead.</p>
 <h2 id="get">How to use it</h2>
 <p><a class="btn" href="/?look=leica-classic">Open it in the editor</a></p>
 <ol>

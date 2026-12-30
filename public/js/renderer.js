@@ -283,12 +283,50 @@ in vec2 vUv;
 out vec4 outColor;
 
 vec3 applyLut(sampler3D lut, vec3 c, float s) {
-  // LUT entries sit at texel centres. Sampling c directly leaves a half-texel
-  // shift at the edges (and clamps the first/last half cell to a flat value);
-  // align the input grid 0..1 with texel centres 0..N-1 instead.
+  // Tetrahedral interpolation (same as FilmLab's ApplyLUT.swift): sort the
+  // fractional coordinates and blend the four vertices of the containing
+  // tetrahedron. Compared with trilinear filtering this keeps hue and avoids
+  // the diagonal colour shift a steep LUT can show on smooth gradients.
   vec3 size = vec3(textureSize(lut, 0));
-  vec3 uvw = (clamp(c, 0.0, 1.0) * (size - 1.0) + 0.5) / size;
-  vec3 g = texture(lut, uvw).rgb;
+  vec3 p = clamp(c, 0.0, 1.0) * (size - 1.0);
+  ivec3 i = ivec3(min(floor(p), size - 2.0));
+  vec3 f = p - vec3(i);
+  vec3 g;
+  if (f.x >= f.y) {
+    if (f.y >= f.z) {
+      g = texelFetch(lut, i, 0).rgb * (1.0 - f.x)
+        + texelFetch(lut, i + ivec3(1, 0, 0), 0).rgb * (f.x - f.y)
+        + texelFetch(lut, i + ivec3(1, 1, 0), 0).rgb * (f.y - f.z)
+        + texelFetch(lut, i + ivec3(1, 1, 1), 0).rgb * f.z;
+    } else if (f.x >= f.z) {
+      g = texelFetch(lut, i, 0).rgb * (1.0 - f.x)
+        + texelFetch(lut, i + ivec3(1, 0, 0), 0).rgb * (f.x - f.z)
+        + texelFetch(lut, i + ivec3(1, 0, 1), 0).rgb * (f.z - f.y)
+        + texelFetch(lut, i + ivec3(1, 1, 1), 0).rgb * f.y;
+    } else {
+      g = texelFetch(lut, i, 0).rgb * (1.0 - f.z)
+        + texelFetch(lut, i + ivec3(0, 0, 1), 0).rgb * (f.z - f.x)
+        + texelFetch(lut, i + ivec3(1, 0, 1), 0).rgb * (f.x - f.y)
+        + texelFetch(lut, i + ivec3(1, 1, 1), 0).rgb * f.y;
+    }
+  } else {
+    if (f.x >= f.z) {
+      g = texelFetch(lut, i, 0).rgb * (1.0 - f.y)
+        + texelFetch(lut, i + ivec3(0, 1, 0), 0).rgb * (f.y - f.x)
+        + texelFetch(lut, i + ivec3(1, 1, 0), 0).rgb * (f.x - f.z)
+        + texelFetch(lut, i + ivec3(1, 1, 1), 0).rgb * f.z;
+    } else if (f.y >= f.z) {
+      g = texelFetch(lut, i, 0).rgb * (1.0 - f.y)
+        + texelFetch(lut, i + ivec3(0, 1, 0), 0).rgb * (f.y - f.z)
+        + texelFetch(lut, i + ivec3(0, 1, 1), 0).rgb * (f.z - f.x)
+        + texelFetch(lut, i + ivec3(1, 1, 1), 0).rgb * f.x;
+    } else {
+      g = texelFetch(lut, i, 0).rgb * (1.0 - f.z)
+        + texelFetch(lut, i + ivec3(0, 0, 1), 0).rgb * (f.z - f.y)
+        + texelFetch(lut, i + ivec3(0, 1, 1), 0).rgb * (f.y - f.x)
+        + texelFetch(lut, i + ivec3(1, 1, 1), 0).rgb * f.x;
+    }
+  }
   return mix(c, g, s);
 }
 
@@ -708,20 +746,101 @@ void main() {
   if (uHas1 == 1) c = applyLut(uLut1, c, uStr1);
   if (uHas2 == 1) c = applyLut(uLut2, c, uStr2);
 
-  // The WebGL canvas is 8-bit. Smooth defocused gradients after a steep LUT
-  // were quantised into visible contour bands; TPDF dither (±1 LSB) before
-  // output turns those steps into imperceptible noise. Use independent noise
-  // per channel: a single shared scalar dithers luminance but leaves R-G / G-B
-  // plateaus (chroma bands) untouched, which is exactly what shows up in
-  // defocused bokeh. Offsets keep tiled exports consistent with the whole frame.
+  outColor = vec4(c, 1.0);
+}`;
+
+// Post-LUT Texture stage (ported from FilmLab's Texture.mm): warm highlight
+// glow + film grain, then TPDF dither at the final 8-bit output. It runs for
+// every LUT and every photo; glow/grain default to 0 so the base look is
+// unchanged until the user moves the Film sliders.
+const POST_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uTexel;
+uniform float uGlow;
+uniform float uGrain;
+uniform float uGrainScale;
+uniform vec2 uDitherOffset;
+in vec2 vUv;
+out vec4 outColor;
+
+float hash21(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i), b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0)), d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) * 2.0 - 1.0;
+}
+float toneProtect(float x, float d) {
+  float f = min(x, 1.0 - x);
+  float edge = 22.0 / 255.0;
+  float atten = f < edge ? (f / edge) * (2.0 - f / edge) : 1.0;
+  float q = d * atten;
+  float lim = 30.0 / 255.0;
+  if (f < lim && f > 1e-6 && abs(q) > 0.6 * f) {
+    float z = (abs(q) / f - 0.60) / 0.40;
+    q = sign(q) * f * (0.60 + 0.40 * tanh(z));
+  }
+  return clamp(x + q, 0.0, 1.0);
+}
+float highlightMask(vec3 c) {
+  float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float a = clamp((y - 119.0 / 255.0) / (95.0 / 255.0), 0.0, 1.0);
+  return a * a * (3.0 - 2.0 * a);
+}
+void main() {
+  vec3 c = texture(uTex, vUv).rgb;
+  if (uGlow > 0.0) {
+    float n = 0.0, m = 0.0, s = 0.0;
+    for (int i = 0; i < 8; i++) {
+      float ang = float(i) * 0.7853982;
+      vec2 dir = vec2(cos(ang), sin(ang));
+      n += highlightMask(texture(uTex, vUv + dir * uTexel * 4.0).rgb);
+      m += highlightMask(texture(uTex, vUv + dir * uTexel * 17.0).rgb);
+      s += highlightMask(texture(uTex, vUv + dir * uTexel * 38.0).rgb);
+    }
+    n /= 8.0; m /= 8.0; s /= 8.0;
+    float r = (n * 11.0 + m * 11.0 + s * 13.0) * uGlow / 255.0;
+    float g = (n * 3.0 + m * 6.0 + s * 10.0) * uGlow / 255.0;
+    float b = (n * 1.2 + m * 3.0 + s * 7.0) * uGlow / 255.0;
+    c.r += r * (1.0 - c.r);
+    c.g += g * (1.0 - c.g);
+    c.b += b * (1.0 - c.b);
+  }
+  if (uGrain > 0.0) {
+    float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float shape = pow(max(0.0, 4.0 * lum * (1.0 - lum)), 0.70) * (1.355 - 0.94 * lum);
+    float light = clamp((lum - 0.438) / 0.245, 0.0, 1.0);
+    shape *= 1.0 - 0.30 * light * light * (3.0 - 2.0 * light);
+    float a = uGrain * shape / 255.0;
+    vec2 p = gl_FragCoord.xy / max(0.1, uGrainScale);
+    float f = vnoise(p * 0.615 + vec2(1411.0, 561.0));
+    float mm = vnoise(p * 1.042 + vec2(528.0, 895.0));
+    float l = vnoise(p * 1.712 + vec2(2104.0, 206.0));
+    float k = vnoise(p * 2.937 + vec2(1557.0, 341.0));
+    float grain = 1.18 * (0.610 * f + 0.622 * mm + 0.407 * l + 0.262 * k);
+    grain = 3.95 * tanh(0.269 * grain);
+    float u = 0.158 * vnoise(p * 1.15 + vec2(1321.0, 187.0));
+    float v = 0.192 * vnoise(p * 1.30 + vec2(898.0, 744.0));
+    float dR = a * (grain + u);
+    float dG = a * (grain - 0.2972 * u - 0.101 * v);
+    float dB = a * (grain + v);
+    c.r = toneProtect(c.r, dR);
+    c.g = toneProtect(c.g, dG);
+    c.b = toneProtect(c.b, dB);
+  }
   vec2 dc = gl_FragCoord.xy + uDitherOffset;
   vec3 dither = vec3(
-    ditherHash(dc) + ditherHash(dc + vec2(17.0, 43.0)) - 1.0,
-    ditherHash(dc + vec2(37.0, 71.0)) + ditherHash(dc + vec2(89.0, 19.0)) - 1.0,
-    ditherHash(dc + vec2(113.0, 53.0)) + ditherHash(dc + vec2(151.0, 97.0)) - 1.0
+    hash21(dc) + hash21(dc + vec2(17.0, 43.0)) - 1.0,
+    hash21(dc + vec2(37.0, 71.0)) + hash21(dc + vec2(89.0, 19.0)) - 1.0,
+    hash21(dc + vec2(113.0, 53.0)) + hash21(dc + vec2(151.0, 97.0)) - 1.0
   );
   c = clamp(c + dither / 255.0, 0.0, 1.0);
-
   outColor = vec4(c, 1.0);
 }`;
 
@@ -741,6 +860,21 @@ export class LookRenderer {
     this.maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
 
     this.program = createProgram(gl, VERT, FRAG);
+    this.postProgram = createProgram(gl, VERT, POST_FRAG);
+    gl.getExtension('EXT_color_buffer_float');
+    this.postUniform = {};
+    for (const name of ['uTex', 'uTexel', 'uGlow', 'uGrain', 'uGrainScale', 'uDitherOffset']) {
+      this.postUniform[name] = gl.getUniformLocation(this.postProgram, name);
+    }
+    this.fbo = gl.createFramebuffer();
+    this.fboTex = gl.createTexture();
+    this.fboW = 0;
+    this.fboH = 0;
+    gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -813,6 +947,9 @@ export class LookRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 1, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0]));
+    this.camJpegTex = null;
+    this.camJpegW = 0;
+    this.camJpegH = 0;
     // Camera-preview look curve (unit 7): 256x1 R16F display-luminance mapping.
     // Kept in half floats so a smooth sky gradient does not inherit an 8-bit
     // stair-step from the fitted camera curve before the LUT amplifies it.
@@ -842,6 +979,29 @@ export class LookRenderer {
    * ({ data, width, height, preview }) whose full-resolution frame stays on the
    * CPU for exports while the (possibly downscaled) preview goes to the GPU.
    */
+  /** The camera's own embedded JPEG, used as the base when the camera look is on. */
+  setCameraJpeg(source) {
+    const gl = this.gl;
+    if (this.camJpegTex) { gl.deleteTexture(this.camJpegTex); this.camJpegTex = null; }
+    this.camJpegW = 0; this.camJpegH = 0;
+    if (!source) return;
+    const w = source.naturalWidth || source.width;
+    const h = source.naturalHeight || source.height;
+    if (!w || !h) return;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    this.camJpegTex = tex;
+    this.camJpegW = w;
+    this.camJpegH = h;
+  }
+
   setSource(source) {
     if (!source) return;
     if (source.kind === 'linear') {
@@ -1106,8 +1266,12 @@ export class LookRenderer {
     gl.viewport(0, 0, w, h);
     gl.useProgram(this.program);
 
+    // The camera look's embedded JPEG is display-ready: keep it on the normal
+    // sRGB shader path (no linearization of RAW noise, no fitted curve, no NR),
+    // so a LUT applied here matches the camera JPEG + same LUT.
+    const useCamJpeg = !!(adjust?.camLook && this.camJpegTex);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.imageTex);
+    gl.bindTexture(gl.TEXTURE_2D, useCamJpeg ? this.camJpegTex : this.imageTex);
 
     const stack = (luts || []).slice(0, 3);
     for (let i = 0; i < 3; i++) {
@@ -1127,7 +1291,7 @@ export class LookRenderer {
     // rectangle in the crop's own uv space, and tell the shader how to get
     // back to image space (guide lookups, letterbox test).
     let urect = rect;
-    const T = this.tileRect;
+    const T = useCamJpeg ? null : this.tileRect;
     if (T) {
       urect = {
         x: (rect.x - T.x) / T.w,
@@ -1140,17 +1304,17 @@ export class LookRenderer {
       gl.uniform4f(this.uniform.uTile, 0, 0, 1, 1);
     }
     gl.uniform4f(this.uniform.uRect, urect.x, urect.y, urect.w, urect.h);
-    gl.uniform1i(this.uniform.uLinearInput, this.linear ? 1 : 0);
-    gl.uniform1i(this.uniform.uHasGuide, this.hasGuide ? 1 : 0);
+    gl.uniform1i(this.uniform.uLinearInput, (!useCamJpeg && this.linear) ? 1 : 0);
+    gl.uniform1i(this.uniform.uHasGuide, (!useCamJpeg && this.hasGuide) ? 1 : 0);
     const gr = guideRect;
     gl.uniform4f(this.uniform.uGuideRect, gr ? gr.x : 0, gr ? gr.y : 0, gr ? gr.w : 1, gr ? gr.h : 1);
-    const localMapOn = this.hasLocalMap && !adjust?.noLocalTone && this.localMapKey === adjust?.localToneKey;
+    const localMapOn = !useCamJpeg && this.hasLocalMap && !adjust?.noLocalTone && this.localMapKey === adjust?.localToneKey;
     gl.uniform1i(this.uniform.uHasLocalMap, localMapOn ? 1 : 0);
     // LLF refinement is deliberately a fraction of the response: the guide-based
     // adaptive path must stay visible on its own (measured: LLF alone shifted the
     // night reference's bright pixels by only ~0.5 EV, which read as "no effect").
     gl.uniform1f(this.uniform.uLocalWeight, localMapOn ? LLF_WEIGHT : 0);
-    gl.uniform1i(this.uniform.uHasCamLook, (this.hasCamLook && adjust?.camLook) ? 1 : 0);
+    gl.uniform1i(this.uniform.uHasCamLook, (!useCamJpeg && this.hasCamLook && adjust?.camLook) ? 1 : 0);
     const satBands = this.camSatBands;
     if (satBands && satBands.length === 4) {
       gl.uniform4f(this.uniform.uCamSatBands, satBands[0], satBands[1], satBands[2], satBands[3]);
@@ -1165,10 +1329,10 @@ export class LookRenderer {
     gl.uniform1f(this.uniform.uVibrance, adjust?.vibrance || 0);
     gl.uniform1f(this.uniform.uSaturation, adjust?.saturation || 0);
     gl.uniform1i(this.uniform.uLogMode, adjust?.logMode || 0);
-    const nr = Math.max(0, Math.min(1, adjust?.nr || 0));
+    const nr = useCamJpeg ? 0 : Math.max(0, Math.min(1, adjust?.nr || 0));
     gl.uniform1f(this.uniform.uNr, nr);
-    gl.uniform1f(this.uniform.uNrColor, Math.max(0, Math.min(1, adjust?.nrColor || 0)));
-    gl.uniform2f(this.uniform.uTexel, 1 / Math.max(1, this.texW), 1 / Math.max(1, this.texH));
+    gl.uniform1f(this.uniform.uNrColor, useCamJpeg ? 0 : Math.max(0, Math.min(1, adjust?.nrColor || 0)));
+    gl.uniform2f(this.uniform.uTexel, 1 / Math.max(1, useCamJpeg ? this.camJpegW : this.texW), 1 / Math.max(1, useCamJpeg ? this.camJpegH : this.texH));
     // All six Basic sliders live in the per-image curve; the sigmoid stays at
     // its calibrated shape (it is the display transform, not a control).
     this._syncToneCurve(adjust || {});
@@ -1182,7 +1346,7 @@ export class LookRenderer {
     gl.uniform1f(this.uniform.uSigHue, SIGMOID.hue);
     // Detail recovery runs only on the linear RAW path (a JPEG has already been
     // sharpened by the camera); the export can turn it off at tile borders.
-    const detailOn = this.linear && !adjust?.noDetail;
+    const detailOn = !useCamJpeg && this.linear && !adjust?.noDetail;
     gl.uniform1f(this.uniform.uSig1, detailOn ? DETAIL.sigma1 : 0);
     gl.uniform1f(this.uniform.uAlpha1, DETAIL.alpha1);
     gl.uniform1f(this.uniform.uWeight1, detailOn ? DETAIL.weight1 : 0);
@@ -1195,8 +1359,44 @@ export class LookRenderer {
     gl.uniform1f(this.uniform.uDetGateHi, DETAIL.gateHi);
     gl.uniform2f(this.uniform.uDitherOffset, ditherOffset ? ditherOffset[0] || 0 : 0, ditherOffset ? ditherOffset[1] || 0 : 0);
 
+    this._ensureFbo(w, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.viewport(0, 0, w, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(this.postProgram);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+    gl.uniform1i(this.postUniform.uTex, 0);
+    gl.uniform2f(this.postUniform.uTexel, 1 / Math.max(1, w), 1 / Math.max(1, h));
+    gl.uniform1f(this.postUniform.uGlow, Math.max(0, Math.min(4, adjust?.glow || 0)));
+    gl.uniform1f(this.postUniform.uGrain, Math.max(0, Math.min(40, adjust?.grain || 0)));
+    gl.uniform1f(this.postUniform.uGrainScale, Math.max(0.1, Math.min(8, adjust?.grainScale || 1.24)));
+    gl.uniform2f(this.postUniform.uDitherOffset, ditherOffset ? ditherOffset[0] || 0 : 0, ditherOffset ? ditherOffset[1] || 0 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return this.canvas;
+  }
+
+  _ensureFbo(w, h) {
+    const gl = this.gl;
+    if (this.fboW === w && this.fboH === h) return;
+    // Never touch the FBO texture on a unit the main pass samples: binding it
+    // on TEXTURE0 would replace the source image and create a feedback loop.
+    gl.activeTexture(gl.TEXTURE8);
+    gl.bindTexture(gl.TEXTURE_2D, this.fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.fboTex, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.fboTex, 0);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.activeTexture(gl.TEXTURE0);
+    this.fboW = w;
+    this.fboH = h;
   }
 
   dispose() {
@@ -1206,7 +1406,10 @@ export class LookRenderer {
     if (this.toneTex) gl.deleteTexture(this.toneTex);
     if (this.guideTex) gl.deleteTexture(this.guideTex);
     if (this.localMapTex) gl.deleteTexture(this.localMapTex);
+    if (this.camJpegTex) gl.deleteTexture(this.camJpegTex);
     if (this.camLookTex) gl.deleteTexture(this.camLookTex);
+    if (this.fboTex) gl.deleteTexture(this.fboTex);
+    if (this.fbo) gl.deleteFramebuffer(this.fbo);
     for (const tex of this.lutTex.values()) gl.deleteTexture(tex);
     this.lutTex.clear();
   }
@@ -1225,6 +1428,7 @@ function createProgram(gl, vsSource, fsSource) {
   const program = gl.createProgram();
   gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+  gl.bindAttribLocation(program, 0, 'aPos');
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(gl.getProgramInfoLog(program) || 'program link failed');

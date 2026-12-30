@@ -132,14 +132,20 @@ export class RawUnsupported extends Error {
 }
 
 let rawWorker = null;
+let workerUrl = '/js/raw-worker.js';
 let nextId = 0;
+
+/** Use the content-hashed worker URL stamped into index.html by the Worker. */
+export function setRawWorkerUrl(url){
+  if (url && !rawWorker) workerUrl = url;
+}
 const pending = new Map();
 let warmPromise = null;
 let warmResolve = null;
 
 function getWorker() {
   if (rawWorker) return rawWorker;
-  rawWorker = new Worker('/js/raw-worker.js?v=3', { type: 'module' });
+  rawWorker = new Worker(workerUrl, { type: 'module' });
   rawWorker.onmessage = ({ data }) => {
     if (data?.type === 'warm') {
       const done = warmResolve;

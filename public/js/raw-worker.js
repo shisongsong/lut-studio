@@ -114,7 +114,7 @@ async function cameraStatsFromPreview(pv) {
     ctx.drawImage(bitmap, 0, 0, W, H);
     const stats = imageStats(ctx.getImageData(0, 0, W, H).data, W, H);
     bitmap.close?.();
-    return { cameraStats: stats, preview: null };
+    return { cameraStats: stats, preview: { bytes: pv.data, mime: pv.mimeType || 'image/jpeg', width: pv.width, height: pv.height, orientation: pv.orientation || 1 } };
   } catch {
     try { bitmap?.close?.(); } catch { /* ignore */ }
     return { cameraStats: null, preview: { bytes: pv.data, mime: pv.mimeType || 'image/jpeg' } };

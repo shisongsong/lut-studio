@@ -652,6 +652,12 @@ html.unsupported-browser .browser-fallback{display:block!important}
       <div class="dev-group-head"><span data-dev-label="detail">细节</span><em class="dev-auto" id="nrBadge">自动</em></div>
       <label class="dev-row"><span data-dev-label="nr">降噪</span><input type="range" data-dev="nr" min="0" max="100" value="0" step="1"><b>0</b></label>
     </section>
+    <section class="dev-group">
+      <div class="dev-group-head"><span data-dev-label="film">胶片</span></div>
+      <label class="dev-row"><span data-dev-label="glow">光晕</span><input type="range" data-dev="glow" min="0" max="4" value="0" step="0.05"><b>0</b></label>
+      <label class="dev-row"><span data-dev-label="grain">颗粒</span><input type="range" data-dev="grain" min="0" max="40" value="0" step="0.1"><b>0</b></label>
+      <label class="dev-row"><span data-dev-label="grainScale">颗粒尺寸</span><input type="range" data-dev="grainScale" min="0.1" max="8" value="1.24" step="0.01"><b>1.24</b></label>
+    </section>
     <p class="dev-hint" id="devHint">拖动即时看效果。白平衡吸管点画面里的灰/白。照片只在本机处理。</p>
   </div>
 </aside>
@@ -705,7 +711,10 @@ import { LOOKS, LUT_EDGE } from '/js/looks.js';
 import { LookRenderer, computeViewRect, LLF_WEIGHT } from '/js/renderer.js';
 import { t, displayName, displayMeta, CAT_EN } from '/js/i18n.js';
 import { loadLuts, saveLut, deleteLut } from '/js/lut-store.js';
-import { developRaw, extractRawPreview, prewarmRaw, RawUnsupported } from '/js/raw.js';
+import { developRaw, extractRawPreview, prewarmRaw, RawUnsupported, setRawWorkerUrl } from '/js/raw.js';
+// Stamped with the worker's content hash by src/worker.js, so the decoder
+// worker is cached immutably without a manual ?v= bump on every change.
+setRawWorkerUrl('/js/raw-worker.js');
 import { imageStats, buildCameraLookCurve, cameraLookGains } from '/js/camera-look.js';
 import { neutralAutoValues, cameraAutoTargets, solveCameraAutoTone } from '/js/auto-tone.js';
 import { evStats } from '/js/tone-curve.js';
@@ -800,7 +809,7 @@ const el = {
   profileSheet: $('#profileSheet'), profileTitle: $('#profileTitle'), profileStatus: $('#profileStatus'), profileList: $('#profileList'), profileNote: $('#profileNote'), profileClose: $('#profileClose'),
   exportSheet: $('#exportSheet'), exportClose: $('#exportClose'), qualityList: $('#qualityList'), exportConfirm: $('#exportConfirm'),
   exportPng: $('#exportPng'), exportPngLabel: $('#exportPngLabel'), exportPngHint: $('#exportPngHint'), exportBorder: $('#exportBorder'), exportVideo: $('#exportVideo'), exportBorderLabel: $('#exportBorderLabel'), exportBorderHint: $('#exportBorderHint'), exportVideoLabel: $('#exportVideoLabel'), exportVideoHint: $('#exportVideoHint'),
-  exportAnim: $('#exportAnim'), exportAnimCanvas: $('#exportAnimCanvas'), exportAnimStatus: $('#exportAnimStatus'), exportAnimSkip: $('#exportAnimSkip'),
+  exportAnim: $('#exportAnim'), exportAnimCanvas: $('#exportAnimCanvas'), exportAnimStatus: $('#exportAnimStatus'), exportAnimSkip: $('#exportAnimSkip'), 
   exportDone: $('#exportDone'), exportDoneTitle: $('#exportDoneTitle'), exportDoneMeta: $('#exportDoneMeta'), exportShareBtn: $('#exportShareBtn'), exportCopyBtn: $('#exportCopyBtn'), exportShareNote: $('#exportShareNote'),
   q50Dims: $('#q50Dims'), q75Dims: $('#q75Dims'), q100Dims: $('#q100Dims'),
 };
@@ -853,6 +862,7 @@ const state = {
   userPhoto: false,
   // Auto noise reduction: strength is measured from the frame, not a fixed formula.
   detail: { nr: 0, nrAuto: 0, manual: false },
+  film: { glow: 0, grain: 0, grainScale: 1.24 },
   imported: [],
   quality: 100,
   lang: localStorage.getItem('lut.lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en'),
@@ -1250,29 +1260,29 @@ async function streamLutPack(){
     if (headerOk) noteLutBytes(filled);
   };
 
-  if (typeof DecompressionStream === 'function') {
-    try {
-      setLoadTask('luts', { text: t(state.lang, 'lutLoading'), pct: 0 });
-      const res = await fetchWithTimeout('/luts.bin.gz', 120000);
-      if (res.ok && res.body) {
-        const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          take(value);
-        }
-        if (filled === expected) return true;
-        console.warn(`[lut pack] short stream: ${filled}/${expected}`);
+  let usePlain = typeof DecompressionStream !== 'function';
+  if (!usePlain) {
+    setLoadTask('luts', { text: t(state.lang, 'lutLoading'), pct: 0 });
+    const res = await fetchWithTimeout('/luts.bin.gz', 600000);
+    if (res.status === 404 || res.status === 415) {
+      usePlain = true;
+    } else if (!res.ok || !res.body) {
+      throw new Error(`LUT pack request failed (${res.status})`);
+    } else {
+      const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        take(value);
       }
-    } catch (err) {
-      // A truncated or garbled stream must not leave a half pack behind: the
-      // fallback below re-reads the whole file into the same buffer.
-      console.warn('[lut pack] stream failed, falling back', err);
+      if (filled === expected) return true;
+      throw new Error(`short LUT stream: ${filled}/${expected}`);
     }
   }
 
+  if (!usePlain) throw new Error('LUT pack could not be loaded');
   try {
-    const res = await fetchWithTimeout('/luts.bin', 120000);
+    const res = await fetchWithTimeout('/luts.bin', 600000);
     if (res.ok) {
       const plain = await readBodyWithProgress(res, t(state.lang, 'lutLoading'), { id: 'luts' });
       if (plain && plain.byteLength === expected) {
@@ -1578,6 +1588,7 @@ function makeCanvasSource(img){
 
 function releaseSource(src){
   if (src && src.kind === 'linear' && src.data) src.data = null;  // let 100+ MB go
+  if (src?.cameraJpeg?.close) try { src.cameraJpeg.close(); } catch { /* ignore */ }
 }
 
 /* half-float → float table, for reading the linear RAW frame on the CPU */
@@ -1945,9 +1956,12 @@ function adjFor(){
     blacks: t.blacks,
     nr: (state.detail.nr || 0) / 100,
     nrColor: Math.min(1, (state.detail.nr || 0) / 100 * 1.25),
+    glow: state.film.glow,
+    grain: state.film.grain,
+    grainScale: state.film.grainScale,
     localToneKey: localToneKeyFor(),
     // Per-photo camera-preview look (RAW only, hidden toggle in the panel).
-    camLook: !!state.cameraLook && !!state.cameraLookCurve,
+    camLook: !!state.cameraLook && (!!state.cameraLookCurve || !!source?.cameraJpeg),
   };
 }
 
@@ -3028,11 +3042,14 @@ function exposureNow() {
 
 function devValueText(key, v) {
   if (key === 'exposure') return (v > 0 ? '+' : '') + Number(v).toFixed(1);
+  if (key === 'glow' || key === 'grain' || key === 'grainScale') return Number(v).toFixed(2);
   return v > 0 ? `+${v}` : String(v);
 }
 
 function devValue(key) {
-  return key === 'nr' ? state.detail.nr : state.tone[key];
+  if (key === 'nr') return state.detail.nr;
+  if (Object.prototype.hasOwnProperty.call(state.film, key)) return state.film[key];
+  return state.tone[key];
 }
 
 function syncDevRow(input) {
@@ -3158,6 +3175,7 @@ function beginPhoto(autoEV = 0) {
 function resetDevelop() {
   for (const k of DEV_KEYS) state.tone[k] = 0;
   state.tone.exposure = 0;
+  state.film.glow = 0; state.film.grain = 0; state.film.grainScale = 1.24;
   state.detail.manual = false;
   recalcNr(true);
   syncDevUI();
@@ -3170,6 +3188,8 @@ function resetDevelopValue(key) {
   if (key === 'nr') {
     state.detail.manual = false;
     recalcNr(true);
+  } else if (Object.prototype.hasOwnProperty.call(state.film, key)) {
+    state.film[key] = key === 'grainScale' ? 1.24 : 0;
   } else if (Object.prototype.hasOwnProperty.call(state.tone, key)) {
     state.tone[key] = 0;
     if (key === 'exposure' && !state.detail.manual) scheduleNrRecalc();
@@ -3199,7 +3219,7 @@ function measureTone({ withLook = false, withTone = false, forceLook = false, si
     ...adjBase(),
     exposure: Number.isFinite(exposureOverride) ? exposureOverride : exposureNow(),
     noDetail: true, noLocalTone: true,
-    camLook: (forceLook || (withLook && state.cameraLook)) && !!state.cameraLookCurve,
+    camLook: (forceLook || (withLook && state.cameraLook)) && (!!state.cameraLookCurve || !!source?.cameraJpeg),
     // The camera-look fit must measure through the same denoise the stage uses:
     // the chroma denoise lowers the visible saturation (night reference: 0.35
     // measured without NR vs 0.30 with it), so fitting without it left the
@@ -3596,7 +3616,7 @@ function composePrint(photo, lang){
   const L = Math.max(w, h);
   const side = Math.max(10, Math.round(L * 0.032));
   const top = side;
-  const bottom = Math.max(52, Math.round(L * 0.15));
+  const bottom = Math.max(44, Math.round(L * 0.105));
   const W = w + side * 2, H = h + top + bottom;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d', { alpha: false });
@@ -3668,7 +3688,7 @@ function composePrint(photo, lang){
   const mono = '"SF Mono",ui-monospace,Menlo,Consolas,monospace';
   const title = currentPrintLookName(lang);
   const contentW = W - side * 2;
-  const baseline = capTop + bottom * 0.61;
+  const baseline = capTop + bottom * 0.58;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.font = `400 ${titlePx}px ${serif}`;
@@ -3719,11 +3739,11 @@ const EXPORT_ANIM_PHOTO = 1.3;
 const EXPORT_ANIM_TRANS = 0.45;
 const EXPORT_ANIM_DEMO_SINGLE = 2.8;
 const EXPORT_ANIM_DEMO_DUAL = 4.1;
-const EXPORT_ANIM_PRINT = 4.0;
-const EXPORT_ANIM_PAUSE = 0.3;
-const EXPORT_ANIM_SHAKE = 3.0;
-const EXPORT_ANIM_SETTLE = 0.6;
-const EXPORT_ANIM_ZOOM = 1.0;
+const EXPORT_ANIM_PRINT = 4.8;
+const EXPORT_ANIM_PAUSE = 0.55;
+const EXPORT_ANIM_SHAKE = 2.4;
+const EXPORT_ANIM_SETTLE = 0.85;
+const EXPORT_ANIM_ZOOM = 1.15;
 const EXPORT_ANIM_TAIL = 2.7;
 const EXPORT_ANIM_PRINT_TOTAL = EXPORT_ANIM_PRINT + EXPORT_ANIM_PAUSE + EXPORT_ANIM_SHAKE + EXPORT_ANIM_SETTLE + EXPORT_ANIM_ZOOM + EXPORT_ANIM_TAIL;
 
@@ -3775,6 +3795,28 @@ function printStudioBackground(aw, ah){
 
 function drawPrintBackground(ctx, aw, ah, print, time){
   ctx.drawImage(printStudioBackground(aw, ah), 0, 0);
+  // Very soft slow dust motes in the studio light: they keep the background
+  // alive during the long print without competing with the sheet.
+  const u = Math.min(aw, ah) / 100;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 16; i++){
+    const h1 = Math.sin(i * 12.9898) * 43758.5453;
+    const rx = h1 - Math.floor(h1);
+    const h2 = Math.sin(i * 78.233 + 1.7) * 43758.5453;
+    const ry = h2 - Math.floor(h2);
+    const drift = time * (0.9 + (i % 4) * 0.22);
+    const x = ((rx * aw + Math.sin(time * 0.22 + i) * aw * 0.012 + drift * u * 0.55) % (aw + 40)) - 20;
+    const y = ((ry * ah - drift * u * 0.42 + ah) % (ah + 40)) - 20;
+    const r = (0.65 + (i % 5) * 0.28) * u;
+    const a = (0.045 + 0.05 * ry) * (0.65 + 0.35 * Math.sin(time * 0.55 + i * 1.9));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+    g.addColorStop(0, `rgba(255,246,224,${Math.max(0, a).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(255,246,224,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount, printTop, slotY, isPrinting, curl = 0, wave = 0, phase = 0){
@@ -3826,8 +3868,8 @@ function drawAnimSheet(ctx, print, cx, cy, pw, ph, rotZ, rotX, rotY, sheenAmount
       ctx.globalCompositeOperation = 'screen';
       const band = ctx.createLinearGradient(0, ph / 2 - ph * 0.05, 0, ph / 2 + 2);
       band.addColorStop(0, 'rgba(255,250,240,0)');
-      band.addColorStop(0.8, 'rgba(255,250,240,.20)');
-      band.addColorStop(1, 'rgba(255,250,240,.42)');
+      band.addColorStop(0.8, 'rgba(255,250,240,.18)');
+      band.addColorStop(1, 'rgba(255,248,236,.34)');
       ctx.fillStyle = band;
       ctx.fillRect(-pw / 2, ph / 2 - ph * 0.05, pw, ph * 0.05 + 2);
     }
@@ -4428,11 +4470,15 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
   const activePrint = t < EXPORT_ANIM_PRINT;
   if (activePrint){
     const p = Math.max(0, Math.min(1, t / EXPORT_ANIM_PRINT));
-    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    // Smootherstep: the sheet eases out of the slot slowly at both ends instead
+    // of dropping fast and stopping abruptly.
+    const e = p * p * p * (p * (p * 6 - 15) + 10);
     const top = (slotY - ph) + (pyTop - (slotY - ph)) * e;
-    const jitterX = Math.sin(t * 96) * u * 0.055 + Math.sin(t * 41) * u * 0.035;
-    const jitterY = Math.sin(t * 63) * u * 0.035;
-    drawAnimSheet(ctx, print, aw / 2 + jitterX, top + ph / 2 + jitterY, pw, ph, 0, 0, 0, 0.17, top, slotY, true);
+    // A barely-there feed tremor at paper-roller frequencies, not a fast shiver.
+    const feed = Math.sin(Math.PI * p);
+    const jitterX = (Math.sin(t * 17) * 0.022 + Math.sin(t * 29) * 0.010) * u * feed;
+    const jitterY = Math.sin(t * 13) * 0.016 * u * feed;
+    drawAnimSheet(ctx, print, aw / 2 + jitterX, top + ph / 2 + jitterY, pw, ph, 0, 0, 0, 0.16 + 0.03 * p, top, slotY, true);
     drawPrinterSlot(ctx, aw, slotY, pw, u, 1);
     return;
   }
@@ -4455,18 +4501,18 @@ function drawPrintAnimationFrame(ctx, aw, ah, print, t){
   let rotZ = 0, rotX = 0, rotY = 0, env = 0, curl = 0, wave = 0, phase = 0;
   const tw = t - EXPORT_ANIM_PRINT - EXPORT_ANIM_PAUSE;
   if (tw > 0 && tw < EXPORT_ANIM_SHAKE){
-    env = smoothStep01(Math.min(1, tw / 0.42)) * Math.pow(Math.max(0, 1 - tw / EXPORT_ANIM_SHAKE), 1.25);
-    const flutter = Math.sin(2 * Math.PI * 0.93 * tw + 0.7);
-    rotZ = (1.45 * Math.PI / 180) * env * (Math.sin(2 * Math.PI * 0.54 * tw + 0.5) + 0.22 * Math.sin(2 * Math.PI * 1.42 * tw + 1.2));
-    rotX = (3.3 * Math.PI / 180) * env * (Math.sin(2 * Math.PI * 0.46 * tw + 1.05) + 0.18 * Math.sin(2 * Math.PI * 1.27 * tw + 0.2));
-    rotY = (4.2 * Math.PI / 180) * env * (Math.sin(2 * Math.PI * 0.41 * tw + 0.15) + 0.2 * flutter);
-    curl = env * (0.072 + 0.020 * Math.sin(2 * Math.PI * 0.5 * tw + 0.8));
-    wave = env * 0.016 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.37 * tw + 0.3));
-    phase = 2 * Math.PI * 0.52 * tw;
+    // Slow, shallow breathing sway like a sheet settling in still air.
+    env = smoothStep01(Math.min(1, tw / 0.65)) * Math.pow(Math.max(0, 1 - tw / EXPORT_ANIM_SHAKE), 1.45);
+    rotZ = (0.55 * Math.PI / 180) * env * (Math.sin(2 * Math.PI * 0.31 * tw + 0.45) + 0.20 * Math.sin(2 * Math.PI * 0.72 * tw + 1.1));
+    rotX = (1.55 * Math.PI / 180) * env * (Math.sin(2 * Math.PI * 0.26 * tw + 1.0) + 0.18 * Math.sin(2 * Math.PI * 0.61 * tw + 0.2));
+    rotY = (1.95 * Math.PI / 180) * env * (Math.sin(2 * Math.PI * 0.23 * tw + 0.15) + 0.18 * Math.sin(2 * Math.PI * 0.74 * tw + 0.7));
+    curl = env * (0.032 + 0.010 * Math.sin(2 * Math.PI * 0.28 * tw + 0.8));
+    wave = env * 0.009 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.22 * tw + 0.3));
+    phase = 2 * Math.PI * 0.30 * tw;
   }
-  const lift = -ah * (0.008 + 0.004 * env) * env;
-  const sheen = 0.17 + (env * 0.28);
-  const slotAlpha = Math.max(0, 1 - Math.max(0, t - EXPORT_ANIM_PRINT) / 0.55);
+  const lift = -ah * (0.006 + 0.003 * env) * env;
+  const sheen = 0.16 + (env * 0.20);
+  const slotAlpha = Math.max(0, 1 - Math.max(0, t - EXPORT_ANIM_PRINT) / 0.8);
   drawAnimSheet(ctx, print, aw / 2, finalCy + lift, pw, ph, rotZ, rotX, rotY, sheen, null, null, false, curl, wave, phase);
   drawPrinterSlot(ctx, aw, slotY, pw, u, slotAlpha);
 }
@@ -4849,6 +4895,15 @@ async function exportImage(quality){
   try {
     const out = document.createElement('canvas'); out.width = w; out.height = h;
     const ctx = out.getContext('2d', { alpha: false });
+    // With the camera look on and the camera's embedded JPEG available, the
+    // whole export is rendered from that full-resolution sRGB texture (no RAW
+    // tiles; the camera base is display-ready and already denoised).
+    if (linear && adj.camLook && renderer.camJpegTex) {
+      renderer.render(stack, adj, w, h, 'cover', null, null, [0, 0]);
+      ctx.drawImage(renderer.canvas, 0, 0, w, h);
+      busyUpdate({ progress: 0.9 });
+      await new Promise(r => setTimeout(r, 0));
+    } else {
     // A linear tile is RGB16F (6 bytes/px): 2048² keeps each upload at 25 MB.
     const T = Math.min(linear ? 2048 : 4096, renderer.maxTexture);
     const cols = Math.ceil(w / T), rows = Math.ceil(h / T);
@@ -4913,6 +4968,7 @@ async function exportImage(quality){
         busyUpdate({ progress: done / total * 0.9 });
         await new Promise(r => setTimeout(r, 0));
       }
+    }
     }
     renderer.setSource(source);
     const withBorder = el.exportBorder ? el.exportBorder.checked : true;
@@ -5119,6 +5175,12 @@ function bind(){
       renderSoon();
       return;
     }
+    if (Object.prototype.hasOwnProperty.call(state.film, key)) {
+      state.film[key] = Number(input.value);
+      syncDevRow(input);
+      renderSoon();
+      return;
+    }
     state.tone[key] = Number(input.value);
     syncDevRow(input);
     renderSoon();
@@ -5132,8 +5194,9 @@ function bind(){
     updateCamLookUI();
     syncAutoBtn();
     syncDevUI();
-    if (state.cameraLook) fitCameraLookFromStats();
-    if (!state.cameraLook || !state.cameraLookCurve) render({ instant: true });
+    if (state.cameraLook && !source?.cameraJpeg) fitCameraLookFromStats();
+    if (!state.cameraLook || (!state.cameraLookCurve && !source?.cameraJpeg)) render({ instant: true });
+    else if (source?.cameraJpeg) render({ instant: true });
     drawBase();
   });
   el.devReset.addEventListener('click', resetDevelop);
@@ -5148,8 +5211,9 @@ function bind(){
     syncAutoBtn();
     syncDevUI();
     recalcNr();
-    if (source?.cameraStats) fitCameraLookFromStats();
-    if (!state.cameraLook || !state.cameraLookCurve) render({ instant: true });
+    if (source?.cameraStats && !source?.cameraJpeg) fitCameraLookFromStats();
+    if (!state.cameraLook || (!state.cameraLookCurve && !source?.cameraJpeg)) render({ instant: true });
+    else if (source?.cameraJpeg) render({ instant: true });
     drawBase();
     toast(t(state.lang, state.autoBright ? 'autoBrightOn' : 'autoBrightOff'));
   });
@@ -5595,6 +5659,7 @@ function clearCameraLook(){
   cameraLookToken++;
   state.cameraLookCurve = null;
   renderer?.setCameraLook(null);
+  renderer?.setCameraJpeg?.(null);
   updateCamLookUI();
 }
 
@@ -5602,7 +5667,7 @@ let camLookBtnShown = null;
 function updateCamLookUI(){
   const btn = el.devCamLook;
   if (!btn) return;
-  const available = !!state.cameraLookCurve;
+  const available = !!state.cameraLookCurve || !!source?.cameraJpeg;
   const wasShown = camLookBtnShown;
   camLookBtnShown = available;
   btn.hidden = !available;
@@ -5632,6 +5697,9 @@ let cameraLookToken = 0;
 function fitCameraLookFromStats(){
   const camStats = source?.cameraStats;
   if (!camStats || !renderer) { clearCameraLook(); return; }
+  // When the camera's own embedded JPEG is available it is used directly as the
+  // camera-look base (no fitted luminance curve needed).
+  if (source?.cameraJpeg) { state.cameraLookCurve = null; renderer.setCameraLook(null); updateCamLookUI(); if (state.cameraLook) render({ instant: true }); return; }
   // Fit against the RAW baseline exposure only: the user's exposure slider is
   // an offset applied on top, and including it here made every AUTO toggle
   // after an exposure edit re-fit the camera curve to a different exposure.
@@ -5676,6 +5744,11 @@ let cameraStatsTimer = 0;
 function applyCameraStats(target, camStats, immediate = false){
   if (!target || source !== target || target.kind !== 'linear' || !camStats) return;
   target.cameraStats = camStats;
+  if (target.cameraJpeg) {
+    updateCamLookUI();
+    if (state.cameraLook) render({ instant: true });
+    return;
+  }
   if (immediate) { fitCameraLookFromStats(); return; }
   // Let the first frame paint and the opening animation settle before fitting
   // the camera look (the fit needs GPU read-backs).
@@ -5715,10 +5788,46 @@ async function prepareCameraLookFromPreview(target, preview){
   }
 }
 
+async function attachCameraJpeg(target, preview){
+  if (!target || source !== target || target.kind !== 'linear' || !preview?.bytes) return false;
+  if (target.cameraJpeg) return true;
+  try {
+    const blob = new Blob([preview.bytes], { type: preview.mime || 'image/jpeg' });
+    let bmp;
+    try {
+      bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    } catch {
+      bmp = await createImageBitmap(blob);
+    }
+    if (!bmp) return false;
+    if (source !== target || target.kind !== 'linear') { bmp.close?.(); return false; }
+    if (bmp.width !== target.width || bmp.height !== target.height) {
+      const fixed = orientBitmap(bmp, preview.orientation || 1);
+      if (fixed !== bmp) bmp.close?.();
+      bmp = fixed;
+    }
+    target.cameraJpeg = bmp;
+    if (renderer) renderer.setCameraJpeg(bmp);
+    updateCamLookUI();
+    if (state.cameraLook) render({ instant: true });
+    return true;
+  } catch (err) {
+    console.warn('[camera look] could not decode the embedded JPEG as base', err);
+    return false;
+  }
+}
+
 function applyCameraLookMessage(target, msg, immediate = false){
   if (!target || source !== target || target.kind !== 'linear' || !msg) return;
+  if (msg.preview?.bytes) {
+    attachCameraJpeg(target, msg.preview).then((ok) => {
+      if (msg.cameraStats) applyCameraStats(target, msg.cameraStats, true);
+      // No usable embedded JPEG: fall back to the fitted curve path.
+      else if (!ok && !target.cameraStats) fitCameraLookFromStats();
+    });
+    return;
+  }
   if (msg.cameraStats) applyCameraStats(target, msg.cameraStats, immediate);
-  else if (msg.preview?.bytes) prepareCameraLookFromPreview(target, msg.preview);
   else if (!target.cameraStats && state.autoBright && state.cameraLook) {
     // No embedded preview to fit a camera look: do not leave the frame anchored
     // at zero exposure with no look; restore the normal AUTO base exposure.
@@ -5788,6 +5897,11 @@ function applyLinearRaw(out, name, note){
   renderer.setSource(source);
   updateToneGuide(source);
   clearCameraLook();
+  if (out.cameraJpeg) {
+    source.cameraJpeg = out.cameraJpeg;
+    renderer.setCameraJpeg(out.cameraJpeg);
+    updateCamLookUI();
+  }
   afterSourceChanged(name);
   toast(note || t(state.lang, 'photoLoaded'));
   return source;
@@ -5979,8 +6093,20 @@ async function loadRaw(file){
         ? ` · ${t(state.lang, 'autoBright')} ${state.rawExposure >= 0 ? '+' : ''}${state.rawExposure.toFixed(1)} EV`
         : '';
       const tag = out.linear ? ` · ${t(state.lang, 'rawLinear')}` : '';
-      const note = `${t(state.lang, 'rawDeveloped')}${who} · ${bits}${ev}${tag} · ${(out.ms / 1000).toFixed(1)}s`;
+      let note = `${t(state.lang, 'rawDeveloped')}${who} · ${bits}${ev}${tag} · ${(out.ms / 1000).toFixed(1)}s`;
       if (out.linear) {
+        if (pendingCam?.preview?.bytes) {
+          try {
+            const blob = new Blob([pendingCam.preview.bytes], { type: pendingCam.preview.mime || 'image/jpeg' });
+            let bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+            if (bmp && (bmp.width !== out.width || bmp.height !== out.height)) {
+              const fixed = orientBitmap(bmp, pendingCam.preview.orientation || 1);
+              if (fixed !== bmp) bmp.close?.();
+              bmp = fixed;
+            }
+            if (bmp) { out.cameraJpeg = bmp; if (state.cameraLook) note += ` · ${t(state.lang, 'camBase')}`; }
+          } catch (err) { console.warn('could not decode camera JPEG base', err); }
+        }
         targetSource = applyLinearRaw(out, file.name, note);
         if (pendingCam) applyCameraLookMessage(targetSource, pendingCam, true);
       } else applyCanvasImage(out.bitmap, file.name, note);
