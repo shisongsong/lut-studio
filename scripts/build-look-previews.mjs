@@ -93,7 +93,7 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('#film .chip:not(.loading)').length > 1, null, { timeout: 60000 });
     await page.waitForFunction(
       () => {
-        const name = document.getElementById('lookName');
+        const name = document.getElementById('lookTitle');
         const layer = document.querySelector('#field canvas.layer:not(.off)');
         const base = document.getElementById('base');
         return name && name.textContent.trim() && layer && layer.width > 0 && base && base.width > 0;
@@ -125,7 +125,7 @@ try {
         return out.toDataURL('image/jpeg', 0.82);
       };
       return {
-        lookName: document.getElementById('lookName').textContent.trim(),
+        lookName: document.getElementById('lookTitle').textContent.replace('↗', '').trim(),
         width: W,
         height: H,
         before: exportCanvas(document.getElementById('base')),
@@ -147,7 +147,7 @@ try {
     const look = LOOKS.find((l) => l.id === id);
     if (!look) throw new Error(`unknown look ${id}`);
     const shot = await capture(`/?look=${id}`);
-    if (shot.lookName !== look.name) {
+    if (!shot.lookName.includes(look.name)) {
       console.warn(`  ! ${id}: editor shows "${shot.lookName}", expected "${look.name}"`);
     }
     const jpeg = decode(shot.after);

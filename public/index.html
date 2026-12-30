@@ -1199,7 +1199,7 @@ async function readBodyWithProgress(res, label, task){
  * Stream the LUT pack in.
  *
  * The pack is a "LUTD" header followed by one delta-coded block per look, in
- * LOOKS order, gzipped. Nothing about that layout needs all 1.34 MB before the
+ * LOOKS order, gzipped. Nothing about that layout needs all ~1.44 MB before the
  * first look works: gzip decompression is a stream, so block i is complete as
  * soon as header + (i+1)·block bytes are out. Decoding block by block turns a
  * slow link's "empty strip for ten seconds" into "the first looks after a
@@ -1242,6 +1242,25 @@ async function streamLutPack(){
   const buf = new Uint8Array(expected);
   let filled = 0;
   let headerOk = false;
+  // A retry starts from scratch: do not let a previous partial download keep
+  // reporting ready blocks from a buffer that is being replaced.
+  luts = null;
+  lutReadyCount = 0;
+  state.lutsReady = false;
+
+  const readChunk = (reader, stallMs = 45000) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reader.cancel().catch(() => {});
+      reject(new Error('LUT stream stalled'));
+    }, stallMs);
+    reader.read().then(({ done, value }) => {
+      clearTimeout(timer);
+      resolve({ done, value });
+    }, (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
 
   const checkHeader = () => {
     const v = new DataView(buf.buffer, 0, LUT_HEADER);
@@ -1263,7 +1282,7 @@ async function streamLutPack(){
   let usePlain = typeof DecompressionStream !== 'function';
   if (!usePlain) {
     setLoadTask('luts', { text: t(state.lang, 'lutLoading'), pct: 0 });
-    const res = await fetchWithTimeout('/luts.bin.gz', 600000);
+    const res = await fetchWithTimeout('/luts.bin.gz', 60000);
     if (res.status === 404 || res.status === 415) {
       usePlain = true;
     } else if (!res.ok || !res.body) {
@@ -1271,7 +1290,7 @@ async function streamLutPack(){
     } else {
       const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
       for (;;) {
-        const { done, value } = await reader.read();
+        const { done, value } = await readChunk(reader);
         if (done) break;
         take(value);
       }
@@ -1307,6 +1326,11 @@ async function init(){
   }
   applyLang(state.lang, { persist: false });
   renderer = new LookRenderer();
+  renderer.canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    toast(state.lang === 'zh' ? '图形上下文丢失，正在恢复…' : 'Graphics context lost, restoring…', 6000);
+  });
+  renderer.canvas.addEventListener('webglcontextrestored', () => { location.reload(); });
   sizeCanvases();
   buildFilm();
   buildCats();
@@ -1400,6 +1424,9 @@ async function loadLutsInBackground(){
     track('looks', { ms: Math.round(performance.now()), looks: LOOKS.length });
   } catch (err) {
     console.warn('[lut pack] load failed', err);
+    luts = null;
+    lutReadyCount = 0;
+    state.lutsReady = false;
     // A failed pack must not leave the strip shimmering forever: the pill turns
     // into a retry button and the chips go back to plain placeholders.
     el.film.querySelectorAll('.chip.loading').forEach((c) => c.classList.remove('loading'));
@@ -4904,8 +4931,15 @@ async function exportImage(quality){
       busyUpdate({ progress: 0.9 });
       await new Promise(r => setTimeout(r, 0));
     } else {
+    // Glow reads a 38 px neighbourhood in the post pass. Tiled exports need
+    // that much extra context around each tile (in output pixels) or the glow
+    // is cut off at every tile boundary.
+    const GLOW_M = (adj.glow || 0) > 0.001 ? Math.ceil(44 / scale) + 1 : 0;
     // A linear tile is RGB16F (6 bytes/px): 2048² keeps each upload at 25 MB.
-    const T = Math.min(linear ? 2048 : 4096, renderer.maxTexture);
+    // Reserve room for the glow margin so a margin-expanded tile can never
+    // exceed the GPU's maximum texture size.
+    const reserve = GLOW_M ? Math.ceil(44 / scale) * 2 + 4 : 0;
+    const T = Math.min(linear ? 2048 : 4096, Math.max(512, renderer.maxTexture - reserve));
     const cols = Math.ceil(w / T), rows = Math.ceil(h / T);
     const total = Math.max(1, cols * rows);
     let done = 0;
@@ -4919,8 +4953,8 @@ async function exportImage(quality){
           //
           // The detail stage reads a neighbourhood, so the tile is cropped with a
           // margin and only its interior is blitted — otherwise the local
-          // contrast would break at every tile border.
-          const M = 14; // native pixels around the tile
+          // contrast (and glow) would break at every tile border.
+          const M = Math.max(14, GLOW_M);
           const nx0 = Math.max(0, Math.round(tx / scale) - M);
           const ny0 = Math.max(0, Math.round(ty / scale) - M);
           const nx1 = Math.min(source.width, Math.round((tx + tw) / scale) + M);
@@ -4951,19 +4985,32 @@ async function exportImage(quality){
           await new Promise(r => setTimeout(r, 0));
           continue;
         } else {
+          const M = GLOW_M;
+          const sx0 = Math.max(0, Math.round(tx / scale) - M);
+          const sy0 = Math.max(0, Math.round(ty / scale) - M);
+          const sx1 = Math.min(source.width, Math.round((tx + tw) / scale) + M);
+          const sy1 = Math.min(source.height, Math.round((ty + th) / scale) + M);
+          const sw = Math.max(1, sx1 - sx0);
+          const sh = Math.max(1, sy1 - sy0);
+          const rw = Math.max(1, Math.round(sw * scale));
+          const rh = Math.max(1, Math.round(sh * scale));
           const crop = document.createElement('canvas');
-          crop.width = tw; crop.height = th;
+          crop.width = rw; crop.height = rh;
           crop.getContext('2d', { alpha: false }).drawImage(
             source.canvas,
-            tx / scale, ty / scale, tw / scale, th / scale,
-            0, 0, tw, th
+            sx0, sy0, sw, sh,
+            0, 0, rw, rh
           );
-          renderer.setSource({ kind: 'srgb', canvas: crop, width: tw, height: th });
-          renderer.render(stack, adj, tw, th, 'cover', null,
-            { x: tx / w, y: ty / h, w: tw / w, h: th / h },
+          renderer.setSource({ kind: 'srgb', canvas: crop, width: rw, height: rh });
+          renderer.render(stack, adj, rw, rh, 'cover', null,
+            { x: sx0 / source.width, y: sy0 / source.height, w: sw / source.width, h: sh / source.height },
             [tx, h - (ty + th)]);
+          const k = rw / sw;
+          ctx.drawImage(renderer.canvas,
+            (Math.round(tx / scale) - sx0) * k, (Math.round(ty / scale) - sy0) * k,
+            Math.max(1, Math.round(tw / scale)) * k, Math.max(1, Math.round(th / scale)) * k,
+            tx, ty, tw, th);
         }
-        ctx.drawImage(renderer.canvas, tx, ty);
         done++;
         busyUpdate({ progress: done / total * 0.9 });
         await new Promise(r => setTimeout(r, 0));
@@ -5907,9 +5954,12 @@ function applyLinearRaw(out, name, note){
   return source;
 }
 
+let loadSeq = 0;
+
 async function loadFile(file){
+  const token = ++loadSeq;
   if (/\.cube$/i.test(file.name)) { await handleImport([file]); return; }
-  if (RAW_EXT.test(file.name)) { await loadRaw(file); return; }
+  if (RAW_EXT.test(file.name)) { await loadRaw(file, token); return; }
   const mb = Math.round((file.size || 0) / 1048576);
   // Fail fast and visibly for files that were never going to open, instead of
   // showing a read/decode overlay first: the visitor gets the answer sooner, and
@@ -5930,6 +5980,7 @@ async function loadFile(file){
       const ab = await readFileBufferWithProgress(file, (p, loaded) => busyUpdate({
         progress: p, sub: `${file.name} · ${fmtBytes(loaded)} / ${fmtBytes(file.size)}`,
       }));
+      if (token !== loadSeq) return;
       blob = new Blob([ab], { type: file.type || 'image/jpeg' });
     }
     busyUpdate({ step: 1, progress: null, sub: `${file.name} · ${fmtBytes(file.size)}` });
@@ -5957,19 +6008,21 @@ async function loadFile(file){
         }, 25000);
       }),
     ]);
+    if (token !== loadSeq) return;
     state.rawMeta = null;
     beginPhoto(0);
     applyCanvasImage(img, file.name);
     track('photo', { kind: 'image', mb, ext: photoExt(file.name) });
     setDevelop(true);
   } catch (err) {
+    if (token !== loadSeq) return;
     const reason = err && err.name === 'TimeoutError' ? 'timeout'
       : /\.(heic|heif)$/i.test(file.name) ? 'heic'
         : /\.tiff?$/i.test(file.name) ? 'tiff'
           : 'decode';
     photoFail('image', reason, mb, photoExt(file.name));
     toast(t(state.lang, 'formatError'));
-  } finally { clearTimeout(timer); busyHide(); }
+  } finally { clearTimeout(timer); if (token === loadSeq) busyHide(); }
 }
 
 /** Draw a decoded embedded preview through its EXIF orientation. */
@@ -6012,7 +6065,9 @@ function syncAutoBtn(){
     : `${t(state.lang, 'autoBright')} · ${autoHint}${suffix}`;
 }
 
-async function loadRaw(file){
+async function loadRaw(file, token = ++loadSeq){
+  const stale = () => token !== loadSeq;
+  setRawPending(false);
   const size = fmtBytes(file.size);
   busyShow({
     title: t(state.lang, 'busyRaw'),
@@ -6042,6 +6097,7 @@ async function loadRaw(file){
       console.warn('could not stream the RAW file, reading it in one go', err);
       buffer = await file.arrayBuffer();
     }
+    if (stale()) return;
     busyUpdate({ step: 1, progress: null, sub: `${file.name} · ${size}` });
 
     // Show the camera JPEG embedded in the file as soon as the bytes are read,
@@ -6050,9 +6106,11 @@ async function loadRaw(file){
     // exports are all rendered from the full linear RAW once it arrives.
     try {
       const early = await extractRawPreview(buffer, 1600);
+      if (stale()) { early?.bitmap?.close?.(); return; }
       if (early?.bitmap) {
         const earlyImg = orientBitmap(early.bitmap, early.orientation);
         if (earlyImg !== early.bitmap) early.bitmap.close?.();
+        if (stale()) { earlyImg?.close?.(); return; }
         state.rawMeta = null;
         // Reset RAW-only exposure/tone state first: a previous RAW's +3 EV base
         // must never be applied to an already-display-ready camera JPEG.
@@ -6071,7 +6129,9 @@ async function loadRaw(file){
       // camera-JPEG statistics follow in a second worker message.
       const previewLongEdge = innerWidth <= 820 ? 1920 : 2560;
       out = await withTimeout(developRaw(buffer, { onCameraStats, previewLongEdge }), 60000, 'raw develop');
+      if (stale()) return;
     } catch (err) {
+      if (stale()) return;
       failure = err;
       reason = err instanceof RawUnsupported ? err.reason : err && err.name === 'TimeoutError' ? 'timeout' : null;
       if (!reason) console.warn('RAW development failed, falling back to the embedded preview', err);
@@ -6099,17 +6159,23 @@ async function loadRaw(file){
           try {
             const blob = new Blob([pendingCam.preview.bytes], { type: pendingCam.preview.mime || 'image/jpeg' });
             let bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+            if (stale()) { bmp?.close?.(); return; }
             if (bmp && (bmp.width !== out.width || bmp.height !== out.height)) {
               const fixed = orientBitmap(bmp, pendingCam.preview.orientation || 1);
               if (fixed !== bmp) bmp.close?.();
               bmp = fixed;
             }
+            if (stale()) { bmp?.close?.(); return; }
             if (bmp) { out.cameraJpeg = bmp; if (state.cameraLook) note += ` · ${t(state.lang, 'camBase')}`; }
           } catch (err) { console.warn('could not decode camera JPEG base', err); }
         }
+        if (stale()) return;
         targetSource = applyLinearRaw(out, file.name, note);
         if (pendingCam) applyCameraLookMessage(targetSource, pendingCam, true);
-      } else applyCanvasImage(out.bitmap, file.name, note);
+      } else {
+        if (stale()) return;
+        applyCanvasImage(out.bitmap, file.name, note);
+      }
       setRawPending(false);
       // A RAW is something you develop, not a wallpaper: land in the develop panel
       // with the camera's own render and no LUT in the way.
@@ -6134,6 +6200,7 @@ async function loadRaw(file){
           const rawBitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
           const oriented = orientBitmap(rawBitmap, fb.orientation);
           if (oriented !== rawBitmap) rawBitmap.close?.();
+          if (stale()) { oriented?.close?.(); return; }
           state.rawMeta = { model: '', width: oriented.width, height: oriented.height };
           beginPhoto(0);
           applyCanvasImage(oriented, file.name, `${t(state.lang, 'rawPreview')} · ${oriented.width} × ${oriented.height}`);
@@ -6144,9 +6211,11 @@ async function loadRaw(file){
         try {
           const rawBytes = await file.arrayBuffer();
           const full = await withTimeout(extractRawPreview(rawBytes, 0), 20000, 'raw preview full');
+          if (stale()) { full?.bitmap?.close?.(); return; }
           if (full?.bitmap) {
             const oriented = orientBitmap(full.bitmap, full.orientation);
             if (oriented !== full.bitmap) full.bitmap.close?.();
+            if (stale()) { oriented?.close?.(); return; }
             state.rawMeta = { model: '', width: oriented.width, height: oriented.height };
             beginPhoto(0);
             applyCanvasImage(oriented, file.name, `${t(state.lang, 'rawPreview')} · ${oriented.width} × ${oriented.height}`);
@@ -6181,6 +6250,7 @@ async function loadRaw(file){
         preview = { bitmap: oriented, width: oriented.width, height: oriented.height };
       } catch { /* try the byte scan below */ }
     }
+    if (stale()) { preview?.bitmap?.close?.(); return; }
     if (!preview) {
       let rawBytes = buffer;
       if (!rawBytes || rawBytes.detached || rawBytes.byteLength === 0) {
@@ -6200,6 +6270,7 @@ async function loadRaw(file){
       preview.width = oriented.width;
       preview.height = oriented.height;
     }
+    if (stale()) { preview.bitmap?.close?.(); return; }
     state.rawMeta = { model: '', width: preview.width, height: preview.height };
     beginPhoto(0);
     applyCanvasImage(preview.bitmap, file.name, `${t(state.lang, 'rawPreview')} · ${preview.width} × ${preview.height}`);
@@ -6209,6 +6280,7 @@ async function loadRaw(file){
     track('photo', { kind: 'raw-preview', mb: Math.round((file.size || 0) / 1048576), ext: photoExt(file.name) });
     setDevelop(true);
   } catch (err) {
+    if (stale()) return;
     if (previewShown) {
       setRawPending(false);
       toast(`${t(state.lang, 'rawPreview')}`, 3200);
@@ -6218,8 +6290,10 @@ async function loadRaw(file){
       toast(t(state.lang, 'rawUnsupported'));
     }
   } finally {
-    setRawPending(false);
-    busyHide();
+    if (token === loadSeq) {
+      setRawPending(false);
+      busyHide();
+    }
   }
 }
 

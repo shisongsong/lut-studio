@@ -276,6 +276,27 @@ for (const { look, index } of measured) {
   check('all looks: 3D grid second difference <= 70 levels', worstGrid.v <= 70, `worst ${worstGrid.v.toFixed(1)} (${worstGrid.id})`);
   check('all looks: no hard white clipping in cube (<= 2%)', worstHigh.v <= 2, `worst ${worstHigh.v.toFixed(2)}% (${worstHigh.id})`);
   check('all looks: neutral 128 grey stays within 100..156', worstMid.mid >= 100 && worstMid.mid <= 156, `worst ${worstMid.mid.toFixed(1)} (${worstMid.id})`);
+
+  // Every look's neutral ramp must stay monotone (a bump in the shadows or a
+  // dip in the highlights shows up as banding on grey skies and white walls).
+  let worstGrayInv = { v: 0, id: '' };
+  let worstGrayStep = { v: 0, id: '' };
+  for (let i = 0; i < LOOKS.length; i++) {
+    const table = decodeLook(i);
+    let prev = -1, inv = 0;
+    for (let v = 0; v <= 255; v++) {
+      const l = luma(sample(table, v, v, v));
+      if (prev >= 0) {
+        if (l < prev - 1) inv++;
+        const step = Math.abs(l - prev);
+        if (step > worstGrayStep.v) worstGrayStep = { v: step, id: LOOKS[i].id };
+      }
+      prev = l;
+    }
+    if (inv > worstGrayInv.v) worstGrayInv = { v: inv, id: LOOKS[i].id };
+  }
+  check('all looks: neutral grey ramp stays monotone', worstGrayInv.v === 0, `${worstGrayInv.v} inversions (${worstGrayInv.id})`);
+  check('all looks: neutral grey ramp has no jump > 8 levels', worstGrayStep.v <= 8, `worst ${worstGrayStep.v.toFixed(1)} (${worstGrayStep.id})`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

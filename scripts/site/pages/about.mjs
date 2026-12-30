@@ -37,7 +37,7 @@ export default {
 <p>自动色调用同一套实测锚点：相机风格开启时保留相机曝光，用百分位启发式给出目标位置，再按实际渲染直方图求解阴影/高光/白色/黑色滑块（不宣称复刻 Lightroom Auto）。曝光滑块是相对“打开时自动曝光”的偏移，0 表示保持打开时的亮度。预览和导出共用同一条管线，100% 导出以分块方式读取内存里的全分辨率帧。</p>
 
 <h2 id="looks">LUT</h2>
-<p>内置的 64 款 look 由本站原创配方生成 33³ 的立方体，打包时按行存差值再 gzip，整个包 1.34 MB，用到哪支解哪支。完整 64 款标准 <code>.cube</code> 包目前<a href="/download">限时免费、登录后可下载</a>；它们是对相应胶片或相机风格的近似，不是厂商发布的 LUT 数据，其中徕卡经典与徕卡现代是按真实徕卡参考照片实测拟合的。</p>
+<p>内置的 64 款 look 由本站原创配方生成 33³ 的立方体，打包时按行存差值再 gzip，整个包约 1.44 MB，用到哪支解哪支。完整 64 款标准 <code>.cube</code> 包目前<a href="/download">限时免费、登录后可下载</a>；它们是对相应胶片或相机风格的近似，不是厂商发布的 LUT 数据，其中徕卡经典与徕卡现代是按真实徕卡参考照片实测拟合的。</p>
 
 <h2 id="limits">边界</h2>
 <ul>
@@ -69,7 +69,7 @@ export default {
 <p>Auto Tone uses the same measured anchors: it takes a target placement from a percentile heuristic, then solves shadows/highlights/whites/blacks against the actual rendered histogram and never darkens or further clips the frame. The exposure slider is an offset from the as-opened auto exposure (0 keeps the baseline). At 100 % the export renders the in-memory full-resolution frame in tiles, so the JPEG matches the displayed pipeline.</p>
 
 <h2 id="looks">LUTs</h2>
-<p>The 64 built-in looks are generated from original recipes, baked to 33³ cubes and packed as per-row deltas plus gzip: 1.34 MB for the whole pack, decoded per look on demand. The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
+<p>The 64 built-in looks are generated from original recipes, baked to 33³ cubes and packed as per-row deltas plus gzip: about 1.44 MB for the whole pack, decoded per look on demand. The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
 
 <h2 id="limits">Limits</h2>
 <ul>

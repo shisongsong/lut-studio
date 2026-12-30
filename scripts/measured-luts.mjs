@@ -67,6 +67,26 @@ function normalizeExposure(raw) {
     const o = ((i * S + i) * S + i) * 3;
     fit(o, target(i / (S - 1)));
   }
+  // The diagonal fit alone leaves low-saturation neighbours near white with a
+  // slightly lower luma, so trilinear interpolation dipped a few levels around
+  // 240-250. Blend near-neutral nodes towards the same target luma as their
+  // input (using input saturation, so highly saturated colours keep the fitted
+  // response and cannot be over-amplified).
+  const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  for (let i = 0; i < n; i++) {
+    const o = i * 3;
+    const x = (i % S) / (S - 1), y = (Math.floor(i / S) % S) / (S - 1), z = (Math.floor(i / (S * S))) / (S - 1);
+    const mx = Math.max(x, y, z), mn = Math.min(x, y, z);
+    const sat = mx > 1e-6 ? (mx - mn) / mx : 0;
+    const w = 1 - smooth(0.12, 0.35, sat);
+    if (w <= 0) continue;
+    const Y = lumaOf(dst[o], dst[o + 1], dst[o + 2]);
+    const T = Y + (target(lumaOf(x, y, z)) - Y) * w;
+    fit(o, T);
+  }
   return dst;
 }
 

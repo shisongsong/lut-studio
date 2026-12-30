@@ -818,15 +818,15 @@ void main() {
     float light = clamp((lum - 0.438) / 0.245, 0.0, 1.0);
     shape *= 1.0 - 0.30 * light * light * (3.0 - 2.0 * light);
     float a = uGrain * shape / 255.0;
-    vec2 p = gl_FragCoord.xy / max(0.1, uGrainScale);
-    float f = vnoise(p * 0.615 + vec2(1411.0, 561.0));
-    float mm = vnoise(p * 1.042 + vec2(528.0, 895.0));
-    float l = vnoise(p * 1.712 + vec2(2104.0, 206.0));
-    float k = vnoise(p * 2.937 + vec2(1557.0, 341.0));
+    vec2 gp = (gl_FragCoord.xy + uDitherOffset) / max(0.1, uGrainScale);
+    float f = vnoise(gp * 0.615 + vec2(1411.0, 561.0));
+    float mm = vnoise(gp * 1.042 + vec2(528.0, 895.0));
+    float l = vnoise(gp * 1.712 + vec2(2104.0, 206.0));
+    float k = vnoise(gp * 2.937 + vec2(1557.0, 341.0));
     float grain = 1.18 * (0.610 * f + 0.622 * mm + 0.407 * l + 0.262 * k);
     grain = 3.95 * tanh(0.269 * grain);
-    float u = 0.158 * vnoise(p * 1.15 + vec2(1321.0, 187.0));
-    float v = 0.192 * vnoise(p * 1.30 + vec2(898.0, 744.0));
+    float u = 0.158 * vnoise(gp * 1.15 + vec2(1321.0, 187.0));
+    float v = 0.192 * vnoise(gp * 1.30 + vec2(898.0, 744.0));
     float dR = a * (grain + u);
     float dG = a * (grain - 0.2972 * u - 0.101 * v);
     float dB = a * (grain + v);
@@ -988,6 +988,17 @@ export class LookRenderer {
     const w = source.naturalWidth || source.width;
     const h = source.naturalHeight || source.height;
     if (!w || !h) return;
+    let upload = source;
+    let uw = w, uh = h;
+    if (Math.max(w, h) > this.maxTexture) {
+      const k = this.maxTexture / Math.max(w, h);
+      uw = Math.max(1, Math.round(w * k));
+      uh = Math.max(1, Math.round(h * k));
+      const c = document.createElement('canvas');
+      c.width = uw; c.height = uh;
+      c.getContext('2d', { alpha: false }).drawImage(source, 0, 0, uw, uh);
+      upload = c;
+    }
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -995,11 +1006,11 @@ export class LookRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, upload);
     gl.bindTexture(gl.TEXTURE_2D, null);
     this.camJpegTex = tex;
-    this.camJpegW = w;
-    this.camJpegH = h;
+    this.camJpegW = uw;
+    this.camJpegH = uh;
   }
 
   setSource(source) {

@@ -51,7 +51,7 @@ Repo root: `/Volumes/huanyin/Workstation/x-media/lut-studio`
 - **LUT pack**: 64 original looks generated from recipes in `scripts/looks.mjs`
   (cinema, film, black and white, warm/cool, vintage, airy, plus Leica,
   Hasselblad, Kodak, Fujifilm, Ricoh, Panasonic-inspired grades). Shipped as one
-  delta-coded 33³ pack: 9,199,880 bytes raw → 1,342,919 bytes gzipped, decoded
+  delta-coded 33³ pack: 9,199,880 bytes raw → 约 1,508,000 bytes gzipped, decoded
   lazily per look (~2 ms each). The same looks exist as standard `.cube` files.
   **These are original recipes that approximate the named stocks/profiles; they
   are not vendor LUT data.** Say exactly that if it comes up.
@@ -61,7 +61,7 @@ Repo root: `/Volumes/huanyin/Workstation/x-media/lut-studio`
   | 17³ | 0.226 | 20.8 | ~0.65 MB gzip |
   | 21³ | 0.182 | 11.6 | ~1.2 MB gzip |
   | 25³ | 0.128 | 11.3 | — |
-  | 33³ | 0 (exact vs authored) | 0 | 1.34 MB gzip delta-coded |
+  | 33³ | 0 (exact vs authored) | 0 | 1.44 MB gzip delta-coded |
   Error = trilinear interpolation against the authored 33³ cube, measured over
   a photo-derived query set. 65³ would be 274,625 entries per look, ~52 MB raw
   for 64 looks, for no visible gain.

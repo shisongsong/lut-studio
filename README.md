@@ -30,7 +30,7 @@ screenshot:
 
 - **64 original LUT looks** — cinema, film, B&W, Leica, Hasselblad, Kodak,
   Fujifilm, Ricoh, Lumix and more, all generated from the recipes in
-  `scripts/looks.mjs` and bundled as one delta-coded 33³ pack (1.34 MB gzipped).
+  `scripts/looks.mjs` and bundled as one delta-coded 33³ pack (about 1.44 MB gzipped).
   The complete 64-look `.cube` pack is free for a limited time but requires a
   free email account; `.cube` files are generated at deploy time and never
   committed to the repository.
@@ -344,7 +344,7 @@ app itself.
 - `public/js/looks.js` — the manifest: id, display names, category, filmstrip
   ordering.
 - `public/luts.bin` — 64 × 33³ delta-coded blocks behind an 8-byte header,
-  in manifest order (9.2 MB raw, 1.34 MB gzipped).
+  in manifest order (9.2 MB raw, about 1.44 MB gzipped).
 - `.cube` source files are intentionally not kept in this repository; the
   complete pack is generated into the deployed site at build time.
 - `src/worker.js` — a ~20 line Cloudflare Worker: serves the assets and

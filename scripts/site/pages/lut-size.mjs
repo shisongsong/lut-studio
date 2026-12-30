@@ -40,7 +40,7 @@ export default {
     <tr><td>17³</td><td>0.226</td><td>20.8</td><td>约 0.65 MB gzip</td></tr>
     <tr><td>21³</td><td>0.182</td><td>11.6</td><td>约 1.2 MB gzip</td></tr>
     <tr><td>25³</td><td>0.128</td><td>11.3</td><td>没有单独统计</td></tr>
-    <tr><td>33³</td><td>0（与母版完全一致）</td><td>0</td><td>1.34 MB gzip（差值编码）</td></tr>
+    <tr><td>33³</td><td>0（与母版完全一致）</td><td>0</td><td>约 1.44 MB gzip（差值编码）</td></tr>
   </tbody>
 </table>
 <p>真正有用的是平均误差和最大误差之间的落差。17³ 的平均误差只有 0.226 个色阶，典型像素看上去不会有事；最大误差 20.8 个色阶却足够在平滑的天空渐变上留下一条条台阶。21³ 把最大值压到 11.6，25³ 是 11.3，到 33³ 两项一起归零。均值好看不代表安全，判断够不够用要看最大值落在哪。</p>
@@ -57,15 +57,15 @@ export default {
 <p>65³ 每款 look 有 274,625 个节点，是 33³ 的 7.6 倍。64 款 look 全部算上约 52 MB 原始数据，下载、解压、显存都要跟着涨，但多出来的信息量是零：它只是在同一份 33³ 母版上采样得更密，不会比 33³ 离母版更近。33³ 已经把「和作者数据完全一致」做到了，再加密度只是把同一份折线画得更细。</p>
 <p>网页端还有一笔隐形成本：LUT 是作为 3D 纹理传给着色器的，边长翻一倍，纹理占用的显存就是 8 倍。多出来的那点插值精度没人看得见，带宽和显存却都要付。</p>
 
-<h2 id="pack">33³ 为什么只占 1.34 MB：差值编码</h2>
-<p>33³ 的原始体积并不小：35,937 个节点 × 4 字节 × 64 款 ≈ 9.2 MB。能塞进 1.34 MB 的 gzip 包，是因为 LUT 是平滑的三维渐变，同一行里相邻两个节点通常只差几个色阶。打包时每个节点存成「与左边邻居的差值」，再用 gzip 压缩，体积从 9,199,880 字节降到 1,342,919 字节；解码时按行累加就能无损还原。文件头里记着边长和 look 数量，版本对不上可以直接拒绝，而不是把坏数据交给着色器。</p>
-<p>这 64 款 look 在浏览器里是懒解码的：选中哪一款才解哪一款，一款约 2 ms。所以 1.34 MB 是网络传输量，不是启动时就要吃掉的显存——立方体也是按需上传的，一支 33³ 在 GPU 上约 140 KB。</p>
+<h2 id="pack">33³ 为什么只占约 1.44 MB：差值编码</h2>
+<p>33³ 的原始体积并不小：35,937 个节点 × 4 字节 × 64 款 ≈ 9.2 MB。能塞进约 1.44 MB 的 gzip 包，是因为 LUT 是平滑的三维渐变，同一行里相邻两个节点通常只差几个色阶。打包时每个节点存成「与左边邻居的差值」，再用 gzip 压缩，体积从 9,199,880 字节降到约 1,508,000 字节；解码时按行累加就能无损还原。文件头里记着边长和 look 数量，版本对不上可以直接拒绝，而不是把坏数据交给着色器。</p>
+<p>这 64 款 look 在浏览器里是懒解码的：选中哪一款才解哪一款，一款约 2 ms。所以约 1.44 MB 是网络传输量，不是启动时就要吃掉的显存——立方体也是按需上传的，一支 33³ 在 GPU 上约 140 KB。</p>
 
 <h2 id="pick">所以一张要上网页的 LUT 该做多大</h2>
 <dl class="facts">
   <div><dt>17³</dt><dd>包最小，均值不到 1 个色阶，最大值 20.8，渐变更容易出现台阶</dd></div>
   <div><dt>21³</dt><dd>最大误差减半到 11.6，整包约 1.2 MB gzip</dd></div>
-  <div><dt>33³</dt><dd>和作者写下的立方体零误差，整包 1.34 MB gzip</dd></div>
+  <div><dt>33³</dt><dd>和作者写下的立方体零误差，整包约 1.44 MB gzip</dd></div>
   <div><dt>65³</dt><dd>约 52 MB / 64 款，没有可见收益</dd></div>
 </dl>
 <p>选择的关键是母版在哪一档。母版本来就是 33³ 时，没必要为了省几十万字节降到 21³：差值编码之后，33³ 的整包只比 21³ 大一点，最大误差却从 11.6 个色阶直接归零。反过来，母版是 17³ 的，硬升成 33³ 也不会变准，只会让文件变大——体积要花在有信息量的地方。</p>
@@ -99,7 +99,7 @@ export default {
     <tr><td>17³</td><td>0.226</td><td>20.8</td><td>~0.65 MB gzip</td></tr>
     <tr><td>21³</td><td>0.182</td><td>11.6</td><td>~1.2 MB gzip</td></tr>
     <tr><td>25³</td><td>0.128</td><td>11.3</td><td>not measured separately</td></tr>
-    <tr><td>33³</td><td>0 (identical to authored)</td><td>0</td><td>1.34 MB gzip, delta-coded</td></tr>
+    <tr><td>33³</td><td>0 (identical to authored)</td><td>0</td><td>~1.44 MB gzip, delta-coded</td></tr>
   </tbody>
 </table>
 <p>The gap between mean and maximum is the part that matters. At 17³ the mean is 0.226 of a code value, so a typical pixel looks fine; the maximum of 20.8 is more than enough to leave visible steps across a smooth sky gradient. 21³ halves the worst case to 11.6, 25³ sits at 11.3, and 33³ takes both numbers to zero. A comfortable average does not mean a safe worst case.</p>
@@ -116,15 +116,15 @@ export default {
 <p>A 65³ look has 274,625 nodes, 7.6 times as many as 33³. Across 64 looks that is roughly 52 MB of raw data before compression, which every download, inflate and GPU upload has to pay for — and the extra information is zero. It is the same authored data sampled more densely, so it cannot get closer to the source than 33³ already is. Once the error against the authored cube is zero, more nodes only draw the same polyline in finer ink.</p>
 <p>On the web there is a second cost: the LUT is uploaded as a 3D texture, and doubling the edge multiplies its texture memory by eight. Nobody sees the extra interpolation accuracy; everybody pays the bandwidth.</p>
 
-<h2 id="pack">Why 33³ costs only 1.34 MB: delta coding</h2>
-<p>The raw size of 33³ is not small: 35,937 nodes × 4 bytes × 64 looks ≈ 9.2 MB. It fits in a 1.34 MB gzip pack because a LUT is a smooth 3D gradient, and neighbouring samples along a row usually differ by only a few code values. The pack stores each sample as its difference from the neighbour to the left, gzips the diffs, and shrinks the payload from 9,199,880 bytes to 1,342,919 bytes; the decoder adds the diffs back losslessly. A small header records the edge and look count, so a stale pack can be rejected instead of feeding bad data to the shader.</p>
-<p>The 64 looks are decoded lazily in the browser: only the look you select is inflated, at about 2 ms per look. The 1.34 MB is the network payload, not resident texture memory — cubes are uploaded on demand, and one 33³ cube is about 140 KB of GPU texture.</p>
+<h2 id="pack">Why 33³ costs only about 1.44 MB: delta coding</h2>
+<p>The raw size of 33³ is not small: 35,937 nodes × 4 bytes × 64 looks ≈ 9.2 MB. It fits in a ~1.44 MB gzip pack because a LUT is a smooth 3D gradient, and neighbouring samples along a row usually differ by only a few code values. The pack stores each sample as its difference from the neighbour to the left, gzips the diffs, and shrinks the payload from 9,199,880 bytes to about 1,508,000 bytes; the decoder adds the diffs back losslessly. A small header records the edge and look count, so a stale pack can be rejected instead of feeding bad data to the shader.</p>
+<p>The 64 looks are decoded lazily in the browser: only the look you select is inflated, at about 2 ms per look. The ~1.44 MB is the network payload, not resident texture memory — cubes are uploaded on demand, and one 33³ cube is about 140 KB of GPU texture.</p>
 
 <h2 id="pick">So how big should a web LUT be</h2>
 <dl class="facts">
   <div><dt>17³</dt><dd>smallest pack, mean under 1 code value, max 20.8, banding risk on gradients</dd></div>
   <div><dt>21³</dt><dd>worst case halved to 11.6, pack around 1.2 MB gzip</dd></div>
-  <div><dt>33³</dt><dd>zero error against the authored cube, 1.34 MB gzip</dd></div>
+  <div><dt>33³</dt><dd>zero error against the authored cube, about 1.44 MB gzip</dd></div>
   <div><dt>65³</dt><dd>about 52 MB for 64 looks, nothing visible gained</dd></div>
 </dl>
 <p>The decision follows the source cube. If the look was authored at 33³, do not drop to 21³ to save a few hundred kilobytes: with delta coding the whole 33³ pack is only slightly larger than the 21³ one, while the worst-case error goes from 11.6 code values to zero. If the source really is 17³, resampling it to 33³ does not make it accurate — it only makes the file bigger. Spend size where the information actually is.</p>
