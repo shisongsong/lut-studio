@@ -33,3 +33,4 @@ day,pv,uv,new_visitors,crawler_hits,top_path,top_referrer,lcp_p75_ms,inp_p75_ms,
 2026-12-26,581,129,112,795,/download,google.com,984,48,0.000,108
 2026-12-27,644,153,137,455,/download,google.com,1132,48,0.000,101
 2026-12-28,578,173,152,331,/download,google.com,900,56,0.000,55
+2026-12-29,602,151,137,431,/en/download,google.com,752,56,0.000,47
