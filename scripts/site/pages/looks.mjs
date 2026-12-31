@@ -122,8 +122,8 @@ export default {
     description: '按类别浏览 64 款内置 look：电影青橙、经典胶片、柯达、富士、理光、松下、徕卡与哈苏风格，附适用场景说明。',
     kicker: 'LUT 目录',
     h1: '64 款内置 look：实测的徕卡色，加上原创配方',
-    lede: '这些不是厂商发布的 LUT 文件。柯达、富士、理光、松下等风格是按色彩响应写的原创配方；其中<b>徕卡经典</b>和<b>徕卡现代</b>更进一步，是用真实 Leica 参考照片对（相机 JPEG ↔ 同机位 RAW 导出）实测拟合的 33³ LUT。',
-    body: `<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 用 33³ 精度打包，和下载到的立方体是同一份数据；完整 64 款 <code>.cube</code> 包目前<a href="/download">限时免费，登录后可下载</a>。</p>
+    lede: '这些不是厂商发布的 LUT 文件。柯达、富士、理光、松下等风格是按色彩响应写的原创配方；其中<b>徕卡经典</b>和<b>徕卡现代</b>是用真实 Leica 参考照片对实测拟合的 33³ LUT；<b>经典胶片</b>直接采用 FilmLab 的 smoothColor → 三次 B 样条 → deepPrint 65³ 生成链。',
+    body: `<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 的 33³ 节点以约 1.45 MB 打包，选中某支时再按需加载它的 65³ 显示立方体（63 支用三次 B 样条上采样，经典胶片直接是 FilmLab deepPrint 65³）；完整 64 款 <code>.cube</code> 包目前<a href="/download">限时免费，登录后可下载</a>。</p>
 ${rankingSection('zh')}
 ${pageCards('zh')}
 ${groups('zh')}
@@ -142,8 +142,8 @@ ${groups('zh')}
     description: 'Browse all 64 built-in looks by category: cinema, film, B&W, Kodak, Fujifilm, Ricoh, Panasonic, Leica and Hasselblad-inspired grades.',
     kicker: 'LOOK CATALOGUE',
     h1: '64 built-in looks: measured Leica colour plus original recipes',
-    lede: 'These are not vendor-published LUT files. Kodak, Fujifilm, Ricoh, Panasonic and the rest are original recipes written to match those colour responses; <b>Leica Classic</b> and <b>Leica Contemporary</b> go further and are 33³ LUTs fitted from real Leica reference pairs (camera JPEG ↔ untouched RAW export of the same shot).',
-    body: `<p>Every look has an adjustable strength, two looks can be stacked (a film base plus a slight highlight tint, for example), and the stack can be baked into one <code>.cube</code> for other software. The built-in pack is 33³, and it is the same data as the downloadable cubes; the complete 64-look <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>.</p>
+    lede: 'These are not vendor-published LUT files. Kodak, Fujifilm, Ricoh, Panasonic and the rest are original recipes written to match those colour responses; <b>Leica Classic</b> and <b>Leica Contemporary</b> go further and are 33³ LUTs fitted from real Leica reference pairs (camera JPEG ↔ untouched RAW export of the same shot); <b>Film Classic</b> uses FilmLab’s smoothColor → cubic B-spline → deepPrint 65³ chain directly.',
+    body: `<p>Every look has an adjustable strength, two looks can be stacked (a film base plus a slight highlight tint, for example), and the stack can be baked into one <code>.cube</code> for other software. The built-in 33³ nodes ship as a ~1.45 MB pack, and selecting a look lazily loads its 65³ display cube (cubic B-spline for the other 63, FilmLab's deepPrint 65³ for Film Classic); the complete 64-look <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>.</p>
 ${rankingSection('en')}
 ${pageCards('en')}
 ${groups('en')}

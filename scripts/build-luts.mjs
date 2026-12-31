@@ -4,7 +4,9 @@
  *
  * Source: ./luts-src — one 33³ .cube per look, generated at build time from the
  * recipes in scripts/looks.mjs by `npm run export:cubes` into a git-ignored
- * working directory. No ready-made cube files are kept in the repository.
+ * working directory. `film-classic` is the exception: it is FilmLab's 65³
+ * deepPrint cube, sampled down to the 33³ pack as a fallback and also emitted
+ * as `public/luts-film-classic-65.bin.gz` for the runtime.
  *
  * Vendor LUTs (Panasonic/FUJIFILM/Canon/Nikon/Sony) are intentionally NOT
  * included: their terms only allow local personal use, not public
@@ -15,6 +17,8 @@
  * trilinear filtering keeps the grades smooth.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LOOKS, LUT_EDGE } from '../public/js/looks.js';
@@ -63,6 +67,42 @@ function sample(values, srcSize, x, y, z) {
     const c0 = c00 * (1 - ty) + c10 * ty;
     const c1 = c01 * (1 - ty) + c11 * ty;
     out[c] = c0 * (1 - tz) + c1 * tz;
+  }
+  return out;
+}
+
+// FilmLab's sample65: 4×4×4 cubic B-spline from a 33³ table to a 65³ grid,
+// with edge-clamped indices. Applied to every 33³ look as its 65³ display cube.
+function upsample65(values) {
+  const SRC = 33, DST = 65;
+  const out = new Float32Array(DST ** 3 * 3);
+  const w = [0, 0, 0, 0];
+  const at = (r, g, b) => ((b * SRC + g) * SRC + r) * 3;
+  let o = 0;
+  for (let b = 0; b < DST; b++) {
+    const z = b * (SRC - 1) / (DST - 1), iz = Math.floor(z), tz = z - iz, uz = 1 - tz;
+    const wz = [uz * uz * uz / 6, (4 - 6 * tz * tz + 3 * tz * tz * tz) / 6, (4 - 6 * uz * uz + 3 * uz * uz * uz) / 6, tz * tz * tz / 6];
+    const izs = [0, 0, 0, 0].map((_, j) => Math.max(0, Math.min(SRC - 1, iz - 1 + j)));
+    for (let g = 0; g < DST; g++) {
+      const y = g * (SRC - 1) / (DST - 1), iy = Math.floor(y), ty = y - iy, uy = 1 - ty;
+      const wy = [uy * uy * uy / 6, (4 - 6 * ty * ty + 3 * ty * ty * ty) / 6, (4 - 6 * uy * uy + 3 * uy * uy * uy) / 6, ty * ty * ty / 6];
+      const iys = [0, 0, 0, 0].map((_, j) => Math.max(0, Math.min(SRC - 1, iy - 1 + j)));
+      for (let r = 0; r < DST; r++) {
+        const x = r * (SRC - 1) / (DST - 1), ix = Math.floor(x), tx = x - ix, ux = 1 - tx;
+        const wx = [ux * ux * ux / 6, (4 - 6 * tx * tx + 3 * tx * tx * tx) / 6, (4 - 6 * ux * ux + 3 * ux * ux * ux) / 6, tx * tx * tx / 6];
+        const ixs = [0, 0, 0, 0].map((_, j) => Math.max(0, Math.min(SRC - 1, ix - 1 + j)));
+        let cr = 0, cg = 0, cb = 0;
+        for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) {
+          const wyz = wy[j] * wz[k];
+          for (let i = 0; i < 4; i++) {
+            const ww = wx[i] * wyz;
+            const p = at(ixs[i], iys[j], izs[k]);
+            cr += values[p] * ww; cg += values[p + 1] * ww; cb += values[p + 2] * ww;
+          }
+        }
+        out[o++] = cr; out[o++] = cg; out[o++] = cb;
+      }
+    }
   }
   return out;
 }
@@ -126,3 +166,54 @@ mkdirSync(join(ROOT, 'public'), { recursive: true });
 const target = join(ROOT, 'public', 'luts.bin');
 writeFileSync(target, pack);
 console.log(`\nwrote ${target} · ${LOOKS.length} looks · ${SIZE}³ · delta-coded · ${(pack.length / 1024).toFixed(0)} KB`);
+
+// 65³ display cubes for every look, loaded lazily per look by the page.
+// film-classic is FilmLab's exact deepPrint 65³; the other 63 are the same
+// 33³ nodes passed through FilmLab's cubic B-spline sample65. Each file is
+// delta-coded RGBA + gzip (~10-20 KB), so selecting a look upgrades its
+// interpolation without inflating the initial pack.
+{
+  const dir = join(ROOT, 'public', 'luts65');
+  mkdirSync(dir, { recursive: true });
+  let total = 0;
+  const hashes = {};
+  for (const look of LOOKS) {
+    const { size, values } = parseCube(readFileSync(join(SRC, `${look.id}.cube`), 'utf8'));
+    const S = 65;
+    let src;
+    if (size === S) {
+      src = values; // film-classic: already the FilmLab deep65 cube
+    } else if (size === 33) {
+      src = upsample65(values);
+    } else {
+      throw new Error(`${look.id}: unsupported LUT size ${size}`);
+    }
+    const rgba = Buffer.alloc(S ** 3 * 4);
+    for (let i = 0; i < S ** 3; i++) {
+      const o = i * 4, v = i * 3;
+      rgba[o] = Math.max(0, Math.min(255, Math.round(src[v] * 255)));
+      rgba[o + 1] = Math.max(0, Math.min(255, Math.round(src[v + 1] * 255)));
+      rgba[o + 2] = Math.max(0, Math.min(255, Math.round(src[v + 2] * 255)));
+      rgba[o + 3] = 255;
+    }
+    const delta = Buffer.alloc(S ** 3 * 4);
+    const rowBytes = S * 4;
+    for (let row = 0; row < S * S; row++) {
+      const o = row * rowBytes;
+      for (let c = 0; c < 4; c++) delta[o + c] = rgba[o + c];
+      for (let x = 1; x < S; x++) {
+        const i = o + x * 4;
+        for (let c = 0; c < 3; c++) delta[i + c] = (rgba[i + c] - rgba[i - 4 + c]) & 0xff;
+        delta[i + 3] = 0;
+      }
+    }
+    const gz = gzipSync(delta, { level: 9 });
+    writeFileSync(join(dir, `${look.id}.bin.gz`), gz);
+    hashes[look.id] = createHash('sha256').update(gz).digest('hex').slice(0, 8);
+    total += gz.length;
+  }
+  const mapPath = join(ROOT, 'public', 'js', 'luts65-versions.js');
+  writeFileSync(mapPath, `export const LUT65_VERSIONS = ${JSON.stringify(hashes, null, 0)};\n`);
+  console.log(`wrote ${dir}/ · ${LOOKS.length} × 65³ display cubes · ${(total / 1024).toFixed(0)} KB gz`);
+  console.log(`wrote ${mapPath}`);
+}

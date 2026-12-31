@@ -368,7 +368,7 @@ a.rank-name:hover{color:var(--accent)}
 <p>Auto Tone uses the same measured anchors: it takes a target placement from a percentile heuristic, then solves shadows/highlights/whites/blacks against the actual rendered histogram and never darkens or further clips the frame. The exposure slider is an offset from the as-opened auto exposure (0 keeps the baseline). At 100 % the export renders the in-memory full-resolution frame in tiles, so the JPEG matches the displayed pipeline.</p>
 
 <h2 id="looks">LUTs</h2>
-<p>The 64 built-in looks are generated from original recipes, baked to 33³ cubes and packed as per-row deltas plus gzip: about 1.44 MB for the whole pack, decoded per look on demand. The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
+<p>Of the 64 built-in looks, 63 are generated from original recipes and baked to 33³ cubes, while Film Classic uses FilmLab's 65³ chain directly; the 33³ pack is about 1.45 MB with per-row deltas plus gzip; selecting a look lazily loads its 65³ display cube (cubic B-spline resampling, or FilmLab's deepPrint 65³ for Film Classic). The complete 64-look standard <code>.cube</code> pack is <a href="/en/download">free for a limited time, with a login</a>. They approximate the named film stocks and camera profiles and are not vendor-published LUT data; Leica Classic and Leica Contemporary are fitted from real Leica reference photographs.</p>
 
 <h2 id="limits">Limits</h2>
 <ul>

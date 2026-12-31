@@ -30,7 +30,7 @@ screenshot:
 
 - **64 original LUT looks** — cinema, film, B&W, Leica, Hasselblad, Kodak,
   Fujifilm, Ricoh, Lumix and more, all generated from the recipes in
-  `scripts/looks.mjs` and bundled as one delta-coded 33³ pack (about 1.44 MB gzipped).
+  `scripts/looks.mjs` and bundled as one delta-coded 33³ pack (about 1.45 MB gzipped). `film-classic` is ported from FilmLab (`scripts/filmlab-lut.mjs`: smoothColor → cubic B-spline 65³ → deepPrint) and also ships as a ~0.19 MB 65³ override.
   The complete 64-look `.cube` pack is free for a limited time but requires a
   free email account; `.cube` files are generated at deploy time and never
   committed to the repository.

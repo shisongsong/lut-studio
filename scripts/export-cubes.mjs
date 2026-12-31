@@ -20,6 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GRADES, gradeLook } from './looks.mjs';
 import { measuredCubeText } from './measured-luts.mjs';
+import { filmLabLuts } from './filmlab-lut.mjs';
 import { LOOKS } from '../public/js/looks.js';
 
 const SIZE = 33;
@@ -33,7 +34,15 @@ const fmt = (v) => clamp01(v).toFixed(5);
 const byId = new Map(GRADES.map((g) => [g.id, g]));
 
 mkdirSync(OUT, { recursive: true });
+const filmLabOriginal = join(ROOT, 'assets', 'filmlab', 'film-classic.cube');
 for (const look of LOOKS) {
+  if (look.id === 'film-classic') {
+    // FilmLab's own chain: smoothColor 33³ -> cubic B-spline 65³ -> deepPrint.
+    const { deep } = filmLabLuts(readFileSync(filmLabOriginal, 'utf8'));
+    writeFileSync(join(OUT, `${look.id}.cube`), deep);
+    console.log('generated FilmLab deep65 luts-src/' + look.id + '.cube');
+    continue;
+  }
   const grade = byId.get(look.id);
   if (!grade) throw new Error(`no recipe for ${look.id}`);
   if (grade.measured) {

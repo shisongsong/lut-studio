@@ -87,18 +87,24 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
 
-  const capture = async (url) => {
+  const capture = async (url, requireLook = false) => {
     await page.goto(`${BASE}${url}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     // Ready = the filmstrip has real chips and the base canvas has been painted.
     await page.waitForFunction(() => document.querySelectorAll('#film .chip:not(.loading)').length > 1, null, { timeout: 60000 });
     await page.waitForFunction(
-      () => {
+      (mustLook) => {
         const name = document.getElementById('lookTitle');
         const layer = document.querySelector('#field canvas.layer:not(.off)');
         const base = document.getElementById('base');
-        return name && name.textContent.trim() && layer && layer.width > 0 && base && base.width > 0;
+        const title = name && name.textContent.trim();
+        if (mustLook && (!title || title === '原片' || title === 'Original')) return false;
+        if (mustLook) {
+          const st = window.__ltLut && window.__ltLut().stack;
+          if (!st || !st.length || st[0].size !== 65) return false;
+        }
+        return title && layer && layer.width > 0 && base && base.width > 0;
       },
-      null,
+      requireLook,
       { timeout: 120000 }
     );
     // Two frames so the crossfade and the histogram have settled.
@@ -146,7 +152,7 @@ try {
   for (const id of ids) {
     const look = LOOKS.find((l) => l.id === id);
     if (!look) throw new Error(`unknown look ${id}`);
-    const shot = await capture(`/?look=${id}`);
+    const shot = await capture(`/?look=${id}`, true);
     if (!shot.lookName.includes(look.name)) {
       console.warn(`  ! ${id}: editor shows "${shot.lookName}", expected "${look.name}"`);
     }

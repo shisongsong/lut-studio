@@ -760,6 +760,7 @@ uniform vec2 uTexel;
 uniform float uGlow;
 uniform float uGrain;
 uniform float uGrainScale;
+uniform float uGrainFactor;
 uniform vec2 uDitherOffset;
 in vec2 vUv;
 out vec4 outColor;
@@ -818,7 +819,10 @@ void main() {
     float light = clamp((lum - 0.438) / 0.245, 0.0, 1.0);
     shape *= 1.0 - 0.30 * light * light * (3.0 - 2.0 * light);
     float a = uGrain * shape / 255.0;
-    vec2 gp = (gl_FragCoord.xy + uDitherOffset) / max(0.1, uGrainScale);
+    // Grain is anchored to native image pixels (uGrainFactor = image px per
+    // output px), so its size relative to the photo is the same in the preview
+    // and at every export scale/tile. Dither stays in output pixels.
+    vec2 gp = (gl_FragCoord.xy + uDitherOffset) * uGrainFactor / max(0.1, uGrainScale);
     float f = vnoise(gp * 0.615 + vec2(1411.0, 561.0));
     float mm = vnoise(gp * 1.042 + vec2(528.0, 895.0));
     float l = vnoise(gp * 1.712 + vec2(2104.0, 206.0));
@@ -863,7 +867,7 @@ export class LookRenderer {
     this.postProgram = createProgram(gl, VERT, POST_FRAG);
     gl.getExtension('EXT_color_buffer_float');
     this.postUniform = {};
-    for (const name of ['uTex', 'uTexel', 'uGlow', 'uGrain', 'uGrainScale', 'uDitherOffset']) {
+    for (const name of ['uTex', 'uTexel', 'uGlow', 'uGrain', 'uGrainScale', 'uGrainFactor', 'uDitherOffset']) {
       this.postUniform[name] = gl.getUniformLocation(this.postProgram, name);
     }
     this.fbo = gl.createFramebuffer();
@@ -1184,6 +1188,13 @@ export class LookRenderer {
     this.hasLocalMap = true;
   }
 
+  dropLut(id) {
+    const tex = this.lutTex.get(id);
+    if (!tex) return;
+    this.gl.deleteTexture(tex);
+    this.lutTex.delete(id);
+  }
+
   _lutTexture(id, parsed) {
     let tex = this.lutTex.get(id);
     if (tex) return tex;
@@ -1385,6 +1396,10 @@ export class LookRenderer {
     gl.uniform1f(this.postUniform.uGlow, Math.max(0, Math.min(4, adjust?.glow || 0)));
     gl.uniform1f(this.postUniform.uGrain, Math.max(0, Math.min(40, adjust?.grain || 0)));
     gl.uniform1f(this.postUniform.uGrainScale, Math.max(0.1, Math.min(8, adjust?.grainScale || 1.24)));
+    const grainFactor = Number.isFinite(adjust?.grainFactor)
+      ? adjust.grainFactor
+      : this.imgW / Math.max(1, w);
+    gl.uniform1f(this.postUniform.uGrainFactor, Math.max(0.01, Math.min(64, grainFactor)));
     gl.uniform2f(this.postUniform.uDitherOffset, ditherOffset ? ditherOffset[0] || 0 : 0, ditherOffset ? ditherOffset[1] || 0 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return this.canvas;

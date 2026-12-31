@@ -39,6 +39,7 @@ for (const file of readdirSync(join(PUBLIC, 'js'))) {
 }
 expected.add('/luts.bin.gz');
 expected.add('/luts.bin');
+try { for (const file of readdirSync(join(PUBLIC, 'luts65'))) if (file.endsWith('.bin.gz')) expected.add('/luts65/' + file); } catch { /* optional */ }
 const walk = (rel) => {
   for (const entry of readdirSync(join(PUBLIC, rel), { withFileTypes: true })) {
     const child = `${rel}/${entry.name}`;

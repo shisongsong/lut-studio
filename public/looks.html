@@ -747,10 +747,10 @@ a.rank-name:hover{color:var(--accent)}
 <div class="wrap">
   <p class="crumbs"><a href="/">首页</a><span>/</span>64 款内置 look：实测的徕卡色，加上原创配方</p><p class="kicker">LUT 目录</p>
   <h1>64 款内置 look：实测的徕卡色，加上原创配方</h1>
-  <p class="lede">这些不是厂商发布的 LUT 文件。柯达、富士、理光、松下等风格是按色彩响应写的原创配方；其中<b>徕卡经典</b>和<b>徕卡现代</b>更进一步，是用真实 Leica 参考照片对（相机 JPEG ↔ 同机位 RAW 导出）实测拟合的 33³ LUT。</p>
+  <p class="lede">这些不是厂商发布的 LUT 文件。柯达、富士、理光、松下等风格是按色彩响应写的原创配方；其中<b>徕卡经典</b>和<b>徕卡现代</b>是用真实 Leica 参考照片对实测拟合的 33³ LUT；<b>经典胶片</b>直接采用 FilmLab 的 smoothColor → 三次 B 样条 → deepPrint 65³ 生成链。</p>
   <p class="crumbs"><span>更新 2026-12-19</span></p>
 </div>
-<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 用 33³ 精度打包，和下载到的立方体是同一份数据；完整 64 款 <code>.cube</code> 包目前<a href="/download">限时免费，登录后可下载</a>。</p>
+<p>每一款都能调强度，也可以把两款叠在一起（比如一层胶片底子加一层轻微的高光偏色），再合并成一个 <code>.cube</code> 导出。内置 look 的 33³ 节点以约 1.45 MB 打包，选中某支时再按需加载它的 65³ 显示立方体（63 支用三次 B 样条上采样，经典胶片直接是 FilmLab deepPrint 65³）；完整 64 款 <code>.cube</code> 包目前<a href="/download">限时免费，登录后可下载</a>。</p>
 <section class="rank-panel" data-look-rank aria-labelledby="ranking">
   <h2 id="ranking">单支下载榜</h2>
   <p class="rank-note">按单支 .cube 的成功下载人数排序，随页面动态更新。</p>

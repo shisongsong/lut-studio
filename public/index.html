@@ -708,6 +708,7 @@ html.unsupported-browser .browser-fallback{display:block!important}
 
 <script type="module">
 import { LOOKS, LUT_EDGE } from '/js/looks.js';
+import { LUT65_VERSIONS } from '/js/luts65-versions.js';
 import { LookRenderer, computeViewRect, LLF_WEIGHT } from '/js/renderer.js';
 import { t, displayName, displayMeta, CAT_EN } from '/js/i18n.js';
 import { loadLuts, saveLut, deleteLut } from '/js/lut-store.js';
@@ -1211,6 +1212,24 @@ const LUT_HEADER = 8;
 const LUT_BLOCK = LUT_EDGE ** 3 * 4;
 let lutReadyCount = 0;     // blocks whose bytes have fully arrived
 let lutRepaintTimer = 0;
+// FilmLab's film-classic final cube is 65³; it overrides the 33³ pack block of
+// the same id once the small override file arrives.
+const lutOverrides = new Map();
+const lutOverridePromises = new Map();
+
+const readStreamChunk = (reader, stallMs = 45000) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => {
+    reader.cancel().catch(() => {});
+    reject(new Error('LUT stream stalled'));
+  }, stallMs);
+  reader.read().then(({ done, value }) => {
+    clearTimeout(timer);
+    resolve({ done, value });
+  }, (err) => {
+    clearTimeout(timer);
+    reject(err);
+  });
+});
 
 /** How many looks are usable right now; repaint the strip as more arrive. */
 function noteLutBytes(filled){
@@ -1248,20 +1267,6 @@ async function streamLutPack(){
   lutReadyCount = 0;
   state.lutsReady = false;
 
-  const readChunk = (reader, stallMs = 45000) => new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reader.cancel().catch(() => {});
-      reject(new Error('LUT stream stalled'));
-    }, stallMs);
-    reader.read().then(({ done, value }) => {
-      clearTimeout(timer);
-      resolve({ done, value });
-    }, (err) => {
-      clearTimeout(timer);
-      reject(err);
-    });
-  });
-
   const checkHeader = () => {
     const v = new DataView(buf.buffer, 0, LUT_HEADER);
     const magic = String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2), v.getUint8(3));
@@ -1290,7 +1295,7 @@ async function streamLutPack(){
     } else {
       const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
       for (;;) {
-        const { done, value } = await readChunk(reader);
+        const { done, value } = await readStreamChunk(reader);
         if (done) break;
         take(value);
       }
@@ -1408,8 +1413,57 @@ async function loadDemoImage(){
   }
 }
 
+async function loadLook65(id){
+  if (lutOverrides.has(id)) return true;
+  if (lutOverridePromises.has(id)) return lutOverridePromises.get(id);
+  if (!LOOKS.some(l => l.id === id)) return false;
+  const task = (async () => {
+    if (typeof DecompressionStream !== 'function') return false;
+    const S = 65, expected = S * S * S * 4;
+    const v = LUT65_VERSIONS[id] ? `?v=${LUT65_VERSIONS[id]}` : '';
+    const res = await fetchWithTimeout(`/luts65/${id}.bin.gz${v}`, 60000);
+    if (!res.ok || !res.body) return false;
+    const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+    const raw = new Uint8Array(expected);
+    let filled = 0;
+    for (;;) {
+      const { done, value } = await readStreamChunk(reader);
+      if (done) break;
+      if (filled + value.length > expected) throw new Error('65³ display cube larger than expected');
+      raw.set(value, filled);
+      filled += value.length;
+    }
+    if (filled !== expected) throw new Error(`short 65³ display cube: ${filled}/${expected}`);
+    const out = new Uint8Array(expected);
+    const rowBytes = S * 4;
+    for (let row = 0; row < S * S; row++) {
+      const o = row * rowBytes;
+      out[o] = raw[o]; out[o + 1] = raw[o + 1]; out[o + 2] = raw[o + 2]; out[o + 3] = 255;
+      for (let x = 1; x < S; x++) {
+        const i = o + x * 4;
+        out[i] = (out[i - 4] + raw[i]) & 255;
+        out[i + 1] = (out[i - 3] + raw[i + 1]) & 255;
+        out[i + 2] = (out[i - 2] + raw[i + 2]) & 255;
+        out[i + 3] = 255;
+      }
+    }
+    lutOverrides.set(id, { size: S, data: out });
+    renderer?.dropLut(id);
+    if (state.lutsReady) { render({ instant: true }); renderFilmThumbs(); }
+    return true;
+  })().catch((err) => {
+    console.warn(`[lut65] ${id} unavailable, keeping 33³ interpolation`, err);
+    return false;
+  }).finally(() => { lutOverridePromises.delete(id); });
+  lutOverridePromises.set(id, task);
+  return task;
+}
+
 async function loadLutsInBackground(){
   try {
+    for (const id of lutOverrides.keys()) renderer?.dropLut(id);
+    lutOverrides.clear();
+    lutOverridePromises.clear();
     setLoadTask('luts', { text: t(state.lang, 'lutLoading'), pct: null });
     await streamLutPack();
     lutReadyCount = LOOKS.length;
@@ -1790,6 +1844,8 @@ function decodeLut(index){
 }
 
 function lutData(id){
+  const over = lutOverrides.get(id);
+  if (over) return over;
   const mine = state.imported.find(l => l.id === id);
   if (mine) return { size: mine.size, data: mine.data };
   if (!luts) return null;
@@ -2023,6 +2079,9 @@ window.__ltLut = () => {
   const st = currentStack();
   return {
     ready: !!state.lutsReady,
+    readyCount: lutReadyCount,
+    overrides: [...lutOverrides.keys()],
+    deepLinkDone,
     header: window.__lutHeader || null,
     edge: LUT_EDGE,
     looks: LOOKS.length,
@@ -2856,7 +2915,7 @@ function renderFilmThumbs(){
 
 function selectLook(id, slot = 'A'){
   const pendingIndex = LOOKS.findIndex(l => l.id === id);
-  if (pendingIndex >= 0 && pendingIndex >= lutReadyCount) {
+  if (pendingIndex >= 0 && pendingIndex >= lutReadyCount && !lutData(id)) {
     toast(t(state.lang, 'lookLoading'));
     return;
   }
@@ -2871,6 +2930,7 @@ function selectLook(id, slot = 'A'){
   }
   updateLogUI();
   render();
+  loadLook65(id);
   setLookText();
   updateActiveChip();
   centerChip(id);
@@ -4910,6 +4970,9 @@ async function exportImage(quality){
   const stack = currentStack();
   const adj = adjFor();
   const scale = quality / 100;
+  // Grain lives in native image pixels; this keeps tile alignment and makes
+  // 100 % / 50 % exports show the same grain size relative to the photo.
+  adj.grainFactor = 1 / scale;
   const w = Math.max(2, Math.round(source.width * scale));
   const h = Math.max(2, Math.round(source.height * scale));
   const linear = source.kind === 'linear';

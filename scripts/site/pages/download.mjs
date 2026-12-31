@@ -64,8 +64,8 @@ export default {
       title: lang === 'zh' ? `登录后免费下载全部 ${LOOKS.length} 款 LUT（.cube）` : `Download all ${LOOKS.length} LUTs (.cube) — free with a login`,
       description:
         lang === 'zh'
-          ? `全部 ${LOOKS.length} 款内置 look 打包成标准 33³ .cube：电影、胶片、黑白与相机风格。限时免费，登录后即可下载；可导入 Resolve、Premiere、Photoshop。`
-          : `All ${LOOKS.length} built-in 33³ looks in one .cube pack: cinema, film, B&W and camera-inspired grades. Free for a limited time; log in with an email to download.`,
+          ? `全部 ${LOOKS.length} 款内置 look 打包成标准 .cube（63 支 33³ + 经典胶片 65³）：电影、胶片、黑白与相机风格。限时免费，登录后即可下载；可导入 Resolve、Premiere、Photoshop。`
+          : `All ${LOOKS.length} built-in looks in one .cube pack (63 at 33³ plus Film Classic at 65³): cinema, film, B&W and camera-inspired grades. Free for a limited time; log in with an email to download.`,
       path: lang === 'zh' ? '/download' : '/en/download',
       image: '/photos/home-desktop.jpg',
       updated: '2026-12-20',
@@ -74,10 +74,10 @@ export default {
   ],
   zh: {
     title: `登录后免费下载全部 ${LOOKS.length} 款 LUT（.cube）`,
-    description: `${LOOKS.length} 款原创 33³ LUT 打包：电影、胶片、黑白与相机风格。限时免费，用邮箱登录后下载，可导入 Resolve、Premiere、Photoshop。`,
+    description: `${LOOKS.length} 款内置 LUT 打包，含 FilmLab 65³ 经典胶片；电影、胶片、黑白与相机风格，限时免费登录下载。`,
     kicker: '限时免费 · 登录下载',
     h1: `全部 ${LOOKS.length} 款 look，打包成 .cube`,
-    lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 33³ .cube，一个压缩包。目前限时免费，但下载前需要用邮箱注册或登录一个免费账号；登录后即可下载导入 Resolve、Premiere、Photoshop 或任何支持 .cube 的软件。`,
+    lede: `站里能套的每一款 look 都在这里：${LOOKS.length} 个标准 .cube（63 支 33³ + 经典胶片 65³），一个压缩包。目前限时免费，但下载前需要用邮箱注册或登录一个免费账号；登录后即可下载导入 Resolve、Premiere、Photoshop 或任何支持 .cube 的软件。`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack data-download-cta data-cta-out="登录后下载 .zip${packMB ? `（${packMB} MB）` : ''}" data-cta-in="下载 .zip${packMB ? `（${packMB} MB）` : ''}">登录 / 注册后下载 .zip${packMB ? `（${packMB} MB）` : ''}</a></p>
 <p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>限时免费 · 登录后下载</span><span data-pack-stat hidden>已有 <b data-stat-pack-count></b> 人下载</span></p>
 <div class="service-strip">
@@ -101,7 +101,7 @@ export default {
 
 <h2 id="what">里面是什么</h2>
 ${lookTable('zh')}
-<p>每款都是 <code>LUT_3D_SIZE 33</code>、<code>DOMAIN_MIN 0 0 0</code>、<code>DOMAIN_MAX 1 1 1</code> 的标准 3D LUT，输入按 sRGB / Rec.709 处理。33³ 共 35,937 个节点。</p>
+<p>每款都是 <code>DOMAIN_MIN 0 0 0</code>、<code>DOMAIN_MAX 1 1 1</code> 的标准 3D LUT，输入按 sRGB / Rec.709 处理。<b>经典胶片</b>（<code>film-classic</code>）是 FilmLab 处理链生成的 <code>LUT_3D_SIZE 65</code>（65³，274,625 节点），其余 63 支为 33³（35,937 节点）。</p>
 <figure class="figure"><img src="/photos/home-desktop.jpg" width="1400" height="875" alt="LUT ARCHIVE 在浏览器里的编辑界面：底部是 look 胶片条，画布上是一张套了 look 的照片" loading="lazy"><figcaption>先在浏览器里预览：把照片拖进编辑器，套上 look，再决定要不要下载完整包。</figcaption></figure>
 
 <h2 id="install">怎么装到别的软件</h2>
@@ -127,7 +127,7 @@ ${lookTable('zh')}
 <ul>
 <li>编辑器一次处理一张照片：没有批量、没有目录管理、没有云同步。</li>
 <li>LUT 只是色彩映射，回不来已经过曝的死白像素；RAW 的高光恢复发生在 LUT 之前。</li>
-<li>33³ 是为这套配方选的：换成 65³ 只是体积翻倍，看不出差别。</li>
+<li>其余 63 支 33³ 是为本站配方选的；经典胶片是唯一 65³，因为 FilmLab 的 deepPrint 在 65³ 网格上烘焙。</li>
 <li>完整包里不含任何照片，也不含任何需要联网才能用的东西。</li>
 </ul>
 
@@ -135,7 +135,7 @@ ${lookTable('zh')}
 <p>不确定哪一支适合你的照片？<a href="/">打开编辑器</a>，把 RAW 或 JPEG 拖进去，在底部的 look 条上逐个套一遍再导出对比——全部在本机完成，照片不会上传。常用的几支也可以直接深链打开：<a href="/?look=cinema-teal">电影青橙</a>、<a href="/?look=kodak-portra-400">柯达 Portra 400</a>、<a href="/?look=mono-classic">中性黑白</a>。</p>
 <p>相关：<a href="/services">定制 LUT 与商业调色服务</a> · <a href="/looks">完整 look 目录</a> · <a href="/guides/what-is-lut">LUT 是什么</a> · <a href="/guides/raw-in-browser">在浏览器里打开 RAW</a> · <a href="/guides/lut-size">LUT 要做多精细</a> · <a href="/faq">常见问题</a></p>`,
     faq: [
-      ['这些 LUT 是官方 LUT 吗？', '不是。它们是本站自己写的配方生成的原创 33³ LUT，风格上参考了胶片与相机的外观；不含胶片扫描数据，也不含任何厂商发布的 LUT 数据。'],
+      ['这些 LUT 是官方 LUT 吗？', '不是。除经典胶片移植自 FilmLab 的原创处理链外，其余是本站自己写的 33³ 配方生成的 LUT，风格上参考了胶片与相机的外观；不含胶片扫描数据，也不含任何厂商发布的 LUT 数据。'],
       ['现在是免费的吗？', '现在是限时免费下载，但需要先用邮箱注册并登录（免费），登录后点上面的按钮即可；编辑器预览和套 look 不需要登录。之后可能改为付费或调整分发方式，会提前在页面说明。'],
       ['为什么下载要登录？', '为了知道谁下载了 LUT，并在有新 look 或服务时能通知到你。注册只需邮箱和密码，密码只保存加盐哈希，不保存明文；不勾选更新通知也不会影响下载。'],
       ['可以商用吗？', '可以，个人与商业项目均可，不需要署名。.cube 文件以 MITNC-1.0 授权，除 Anthropic 及其关联方与系统外可自由再分发或转售，但须保留许可条款；代码和站点本身仍为专有。'],
@@ -145,10 +145,10 @@ ${lookTable('zh')}
   },
   en: {
     title: `Download all ${LOOKS.length} LUTs (.cube) — free with a login`,
-    description: `All ${LOOKS.length} built-in 33³ looks in one .cube pack. Free for a limited time; sign in with an email to download for Resolve, Premiere and Photoshop.`,
+    description: `All ${LOOKS.length} built-in LUTs in one .cube pack, including FilmLab 65³ Film Classic. Free with email login; use in Resolve, Premiere, Photoshop.`,
     kicker: 'LIMITED-TIME FREE · LOGIN REQUIRED',
     h1: `Every look, as standard .cube files`,
-    lede: `Every look this site can apply is in this pack: ${LOOKS.length} standard 33³ .cube files in one archive. It is free for a limited time, but downloading needs a free email account: sign up or log in, then load the files in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
+    lede: `Every look this site can apply is in this pack: ${LOOKS.length} standard .cube files (63 at 33³ plus Film Classic at 65³) in one archive. It is free for a limited time, but downloading needs a free email account: sign up or log in, then load the files in Resolve, Premiere, Photoshop or anything else that reads .cube.`,
     body: `<p><a class="btn" href="/download/lut-archive-${LOOKS.length}-luts.zip" download data-download-pack data-download-cta data-cta-out="Log in to download the .zip${packMB ? ` (${packMB} MB)` : ''}" data-cta-in="Download the .zip${packMB ? ` (${packMB} MB)` : ''}">Log in / sign up to download the .zip${packMB ? ` (${packMB} MB)` : ''}</a></p>
 <p class="dl-proof"><span class="dl-proof-dot" aria-hidden="true"></span><span data-pack-stat-fallback>Free for a limited time · login required</span><span data-pack-stat hidden>Downloaded by <b data-stat-pack-count></b> people</span></p>
 <div class="service-strip">
@@ -172,7 +172,7 @@ ${lookTable('zh')}
 
 <h2 id="what">What is inside</h2>
 ${lookTable('en')}
-<p>Each file is a standard 3D LUT with <code>LUT_3D_SIZE 33</code>, <code>DOMAIN_MIN 0 0 0</code> and <code>DOMAIN_MAX 1 1 1</code>, expecting sRGB / Rec.709 input. 33³ means 35,937 nodes.</p>
+<p>Each file is a standard 3D LUT with <code>DOMAIN_MIN 0 0 0</code> and <code>DOMAIN_MAX 1 1 1</code>, expecting sRGB / Rec.709 input. <b>Film Classic</b> (<code>film-classic</code>) is a 65³ <code>LUT_3D_SIZE 65</code> built with FilmLab's chain (274,625 nodes); the other 63 are 33³ (35,937 nodes).</p>
 <figure class="figure"><img src="/photos/home-desktop.jpg" width="1400" height="875" alt="The LUT ARCHIVE editor in a browser with the look filmstrip along the bottom and a graded photo on the canvas" loading="lazy"><figcaption>Preview first: drop a photo into the editor, try a look, then decide whether to download the complete pack.</figcaption></figure>
 
 <h2 id="install">Installing it elsewhere</h2>
@@ -198,7 +198,7 @@ ${lookTable('en')}
 <ul>
 <li>The editor processes one photo at a time: no batch, no catalogue, no cloud sync.</li>
 <li>A LUT is a colour mapping and cannot recover clipped white; RAW highlight recovery happens before the LUT.</li>
-<li>33³ was chosen for this recipe set: 65³ doubles the size for no visible gain.</li>
+<li>The other 63 are 33³ for this recipe set; Film Classic is the only 65³ because FilmLab's deepPrint is baked on a 65³ grid.</li>
 <li>The complete pack contains no photos and needs no network connection to use.</li>
 </ul>
 
@@ -206,7 +206,7 @@ ${lookTable('en')}
 <p>Not sure which one fits your photo? <a href="/">Open the editor</a>, drop in a RAW or JPEG, run through the look strip and export a comparison — all local, nothing uploaded. The popular ones also open directly through a deep link: <a href="/?look=cinema-teal">Cinema Teal</a>, <a href="/?look=kodak-portra-400">Kodak Portra 400</a>, <a href="/?look=mono-classic">Mono Classic</a>.</p>
 <p>Related: <a href="/en/services">custom LUT and commercial grading</a> · <a href="/en/looks">the full look catalogue</a> · <a href="/en/guides/what-is-lut">what a LUT is</a> · <a href="/en/guides/raw-in-browser">opening a RAW in the browser</a> · <a href="/en/guides/lut-size">how precise a LUT must be</a> · <a href="/en/faq">FAQ</a></p>`,
     faq: [
-      ['Are these official camera or film LUTs?', 'No. They are original 33³ LUTs generated from recipes written for this site, inspired by film and camera looks. They contain no film scan and no vendor-published LUT data.'],
+      ['Are these official camera or film LUTs?', 'No. Film Classic is ported from FilmLab\'s original processing chain; the rest are 33³ LUTs generated from recipes written for this site, inspired by film and camera looks. They contain no film scan and no vendor-published LUT data.'],
       ['Is it free right now?', 'Yes, for a limited time, but you need a free email account and to be logged in before downloading with the button above; previewing and applying looks in the editor still needs no login. If it changes to paid or changes distribution later, this page will say so first.'],
       ['Why do I need to log in to download?', 'So the project can see who downloaded the LUTs and reach you about new looks or services. Signing up only needs an email and password; passwords are stored as salted hashes, never in plain text, and leaving the optional updates box unchecked does not affect downloading.'],
       ['Can I use them commercially?', 'Yes, for personal and commercial projects without attribution. The .cube files are licensed under MITNC-1.0: everyone except Anthropic, its affiliates and systems may redistribute or resell them provided the licence terms stay with copies. The code and site remain proprietary.'],

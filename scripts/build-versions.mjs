@@ -23,6 +23,7 @@ for (const file of readdirSync(join(PUBLIC, 'js'))) {
   if (file.endsWith('.js')) targets.push(join(PUBLIC, 'js', file));
 }
 targets.push(join(PUBLIC, 'luts.bin.gz'), join(PUBLIC, 'luts.bin'));
+try { for (const file of readdirSync(join(PUBLIC, 'luts65'))) if (file.endsWith('.bin.gz')) targets.push(join(PUBLIC, 'luts65', file)); } catch { /* optional */ }
 function collectPhotos(rel) {
   for (const entry of readdirSync(join(PUBLIC, rel), { withFileTypes: true })) {
     const child = `${rel}/${entry.name}`;

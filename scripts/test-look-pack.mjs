@@ -15,7 +15,8 @@
  *   - blacks and whites are not crushed to 0/255 on the neutral ramp.
  *
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LOOKS } from '../public/js/looks.js';
@@ -155,6 +156,45 @@ for (const { look, index } of measured) {
   const white = luma(sample(table, 250, 250, 250));
   check(`${look.id}: neutral ramp keeps black and white`, black > 0 && black < 12 && white > 225 && white < 254,
     `black=${black.toFixed(0)} white=${white.toFixed(0)}`);
+}
+
+// ---- 65³ display cubes -----------------------------------------------------
+// Every look has a lazily loaded 65³ display cube: film-classic is FilmLab's
+// exact deepPrint 65³; the other 63 are cubic B-spline resamplings of the 33³
+// pack nodes. The 33³ pack remains the fallback block.
+{
+  const dir = join(ROOT, 'public', 'luts65');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.bin.gz'));
+  check('65³ display cubes exist for every look', LOOKS.every((l) => files.includes(`${l.id}.bin.gz`)) && files.length === LOOKS.length, `${files.length}/${LOOKS.length}`);
+  const raw = gunzipSync(readFileSync(join(dir, 'film-classic.bin.gz')));
+  const S = 65, expected = S * S * S * 4;
+  check('film-classic 65³ override has the expected byte length', raw.length === expected, `${raw.length} vs ${expected}`);
+  if (raw.length === expected) {
+    const table = new Uint8Array(expected);
+    const rowBytes = S * 4;
+    for (let row = 0; row < S * S; row++) {
+      const o = row * rowBytes;
+      table[o] = raw[o]; table[o + 1] = raw[o + 1]; table[o + 2] = raw[o + 2]; table[o + 3] = 255;
+      for (let x = 1; x < S; x++) {
+        const i = o + x * 4;
+        table[i] = (table[i - 4] + raw[i]) & 0xff;
+        table[i + 1] = (table[i - 3] + raw[i + 1]) & 0xff;
+        table[i + 2] = (table[i - 2] + raw[i + 2]) & 0xff;
+        table[i + 3] = 255;
+      }
+    }
+    const at65 = (r, g, b) => {
+      const o = ((b * S + g) * S + r) * 4;
+      return [table[o], table[o + 1], table[o + 2]];
+    };
+    const mid = at65(32, 32, 32);
+    const midY = luma(mid);
+    check('film-classic 65³ override: neutral 128 stays natural', midY > 100 && midY < 160, `luma=${midY.toFixed(1)}`);
+    const black = at65(0, 0, 0);
+    const white = at65(64, 64, 64);
+    check('film-classic 65³ override: Film Classic identity endpoints', luma(black) < 40 && luma(white) > 200,
+      `black=${luma(black).toFixed(0)} white=${luma(white).toFixed(0)}`);
+  }
 }
 
 // ---- structural smoothness / gamut checks (all 64 looks) ------------------
