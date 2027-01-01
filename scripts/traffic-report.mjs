@@ -530,16 +530,39 @@ async function prune() {
       console.error(`prune ${table} failed: ${String(error.message).split('\n')[0]}`);
     }
   }
+  // Login-gate tables. `download_limits` (legacy per-file limits), `auth_limits`
+  // (login/register rate-limit counters, one row per hashed IP+action) and the
+  // two OAuth handshake tables all store expires_at as epoch seconds. The worker
+  // only clears them opportunistically when the same key is used again, so
+  // expired rows pile up: 2027-01-01 there were 615 dead auth_limits rows and
+  // 3 dead oauth_pending rows. Removing an expired row is behaviour-neutral —
+  // the worker's own checks treat anything with expires_at <= now as absent.
+  const nowSec = Math.floor(Date.now() / 1000);
+  for (const table of ['download_limits', 'auth_limits', 'oauth_pending', 'oauth_states']) {
+    try {
+      await run(
+        'npx',
+        ['wrangler', 'd1', 'execute', DB, '--remote', '--command', `DELETE FROM ${table} WHERE expires_at <= ${nowSec}`],
+        { maxBuffer: 8 * 1024 * 1024 }
+      );
+      console.log(`pruned expired ${table} rows`);
+    } catch (error) {
+      console.error(`prune ${table} failed: ${String(error.message).split('\n')[0]}`);
+    }
+  }
+  // sessions.expires_at is epoch milliseconds (created as Date.now() + maxAge*1000).
+  // Expired sessions are already refused by getAuthUser; deleting them only saves
+  // space. The worker clears them with a one-day grace on session creation; this
+  // monthly sweep catches anything left behind.
   try {
-    const now = Math.floor(Date.now() / 1000);
     await run(
       'npx',
-      ['wrangler', 'd1', 'execute', DB, '--remote', '--command', `DELETE FROM download_limits WHERE expires_at <= ${now}`],
+      ['wrangler', 'd1', 'execute', DB, '--remote', '--command', `DELETE FROM sessions WHERE expires_at <= ${Date.now()}`],
       { maxBuffer: 8 * 1024 * 1024 }
     );
-    console.log('pruned expired download_limits rows');
+    console.log('pruned expired sessions rows');
   } catch (error) {
-    console.error(`prune download_limits failed: ${String(error.message).split('\n')[0]}`);
+    console.error(`prune sessions failed: ${String(error.message).split('\n')[0]}`);
   }
 }
 

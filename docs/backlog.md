@@ -12,23 +12,19 @@ funnel step), that wins.
 
 ## Blocked on someone other than the code (ask / wait)
 
-- **A1 — Cloudflare AI-crawler + robots gate.** **Partial workaround shipped
-  2026-11-25:** the Worker is also published on
-  `lut-studio.shi1400875096.workers.dev` (`workers_dev: true`), a host outside the
-  zone so the AI-bot policy does not apply; canonical tags still point at the
-  real domain. Caveats: workers.dev is DNS-poisoned/unreachable from mainland
-  China, and a zone-blocked crawler cannot read our `llms.txt` to find the
-  mirror — it needs an external link (GitHub README) as a discovery path.
-  Unverified from this machine (DNS for workers.dev resolves to poisoned IPs);
-  remove the hostname once the dashboard policy is fixed. Details follow.
-  Verified 2026-11-25: ClaudeBot,
-  GPTBot and PerplexityBot get **HTTP 403** from the edge, and Cloudflare's
-  *managed* robots.txt block (prepended to ours) tells **Baiduspider**, GPTBot,
-  ClaudeBot, CCBot, Bytespider, KimiBot and others `Disallow: /`. Our own
-  `public/robots.txt` allows all of them; the managed block still overrides it.
-  Fix is dashboard-only (zone `openanthropic.com` → AI Crawl Control → disable
-  managed robots.txt; Security → Bots → AI crawler access → Allow). Until then
-  every AI-search/Baidu effort is dead on arrival. Verify after the change:
+- **A1 — Cloudflare AI-crawler gate. Still open on 2027-01-01.** GPTBot gets
+  **HTTP 403** at the edge on every path including `/llms.txt` (re-checked daily
+  by `node scripts/prod-health.mjs`). The 2026-11-25 workers.dev mirror is
+  **gone**: `wrangler.jsonc` now sets `workers_dev: false` and
+  `preview_urls: false` (since the login-gate launch 12-19/20), so there is no
+  outside-the-zone route left for blocked crawlers. The observed posture is now
+  **selective, not "all AI blocked"**: in the week 12-22 → 12-28 `perplexitybot`
+  fetched 168 distinct paths while `gptbot` got 7 hits (164 the week before);
+  `public/robots.txt` allows regular crawlers and the Worker guard blocks
+  Anthropic crawlers only. Baidu coverage is still ~zero. What to allow is the
+  owner's call; the fix is dashboard-only (zone `openanthropic.com` → AI Crawl
+  Control → managed robots; Security → Bots → AI crawler access → Allow).
+  Verify after any change:
   ```sh
   for ua in "ClaudeBot/1.0" "GPTBot/1.2" "PerplexityBot/1.0" "Baiduspider/2.0"; do
     curl -s -o /dev/null -w "%{http_code} " -A "Mozilla/5.0 (compatible; $ua)" \
@@ -406,8 +402,23 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2026-12-29)
+## Watch (current as of 2027-01-01)
 
+- **Monthly maintenance 2027-01-01 (done).** `--prune`: visits/events/vitals/
+  bot_hits/leads/subscribers older than 2026-07-05 deleted (nothing that old
+  existed); `download_limits` 0 rows. Extended `--prune` to the login-gate
+  tables and ran it: **auth_limits 615 → 0, oauth_pending 3 → 0**, oauth_states 0,
+  sessions 578 all still valid (expiry is epoch ms, auth tables epoch s). D1
+  `info`: **9.31 MB**, 18 tables; row counts visits 13 969, events 13 062,
+  bot_hits 14 277, vitals 8 616, users 547, sessions 578, download_counts 870,
+  newsletter-style `subscribers` 238, `subscriptions` 3, `oauth_accounts` 70,
+  leads 0. Assets: **public/ 127 MB (download/ 80 MB zip+cubes, luts65/ 7.3 MB)**
+  — the 65³ overlays added 7.3 MB on 12-30, nothing anomalous. `wrangler tail`
+  failed again (ECONNRESET), so 5xx were checked through the Cloudflare GraphQL
+  analytics API with the wrangler OAuth token: last 24 h **9 609 requests,
+  0 errors** (8 877 subrequests). `prod-health` all green, GPTBot 403.
+  Backlog: refreshed the stale A1 entry (the workers.dev mirror description was
+  obsolete). See `docs/research/monthly-2027-01.md`.
 - **Run `node scripts/prod-health.mjs` after every deploy (added 2026-12-29).**
   One command checks the pages, `/login`, `/api/stats`, the anonymous download
   gate (302) and — the point of it — the **download assets via HEAD**
