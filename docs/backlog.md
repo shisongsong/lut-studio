@@ -402,7 +402,27 @@ funnel step), that wins.
   probe showed the rows painted after the button won the hit test, so the extra
   area was not actually tappable (see B3).
 
-## Watch (current as of 2027-01-01)
+## Watch (current as of 2027-01-02)
+
+- **BLOCKED 2027-01-02 — wrangler OAuth is dead; daily data report and deploys
+  cannot run until re-login.** Symptom: every `npx wrangler d1 execute … --remote`
+  fails with "non-interactive environment: set CLOUDFLARE_API_TOKEN"; the daily
+  report then prints `query failed … this report is incomplete` and correctly
+  **does not** append a history row. Diagnosis: the stored access token gets
+  HTTP 403 `Invalid access token` from the Cloudflare API, and refreshing with the
+  stored `refresh_token` at `https://dash.cloudflare.com/oauth2/token`
+  (client_id `54d11594-84e4-41aa-b438-e81b8fa78ee7`) returns **400 invalid_grant**
+  — the refresh token was last rewritten 2027-01-01 14:35 local by a wrangler
+  run in another project (`~/…/x-media/lut2any/looks-shop`) and is now
+  unusable. No `CLOUDFLARE_API_TOKEN`, `.dev.vars` or other credential exists
+  on this machine. **Owner action:** `cd …/lut-studio && npx wrangler login`
+  (or export a `CLOUDFLARE_API_TOKEN` with D1 edit + Workers Scripts + Account
+  Analytics read). What still works without it: `node scripts/prod-health.mjs`,
+  plain curl, D1-backed **public** stats only, git. What does not: the traffic
+  report, SEO/IndexNow D1 jobs, `npm run deploy`.
+- **Not re-verifiable today:** 2027-01-01 PV/UV/accounts/downloads — the report
+  could not read D1, so the 01-01 row is missing from `traffic-history.csv`
+  (next successful run backfills it via `--append`).
 
 - **Monthly maintenance 2027-01-01 (done).** `--prune`: visits/events/vitals/
   bot_hits/leads/subscribers older than 2026-07-05 deleted (nothing that old
